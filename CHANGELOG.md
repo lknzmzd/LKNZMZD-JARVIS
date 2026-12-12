@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.19 — Multimodal Intelligence (candidate)
+
+Added explicit image-plus-text analysis, local preview, authenticated per-request consent, approved NVIDIA provider/model binding, local provider diagnostics, and an editable local follow-up draft. No automatic uploads, memory ingestion or command execution. [Release notes](V10_19_MULTIMODAL_INTELLIGENCE.md).
+
 ## V10.18 — Spatial Intelligence & Interactive Windows (candidate)
 
 Added three independently movable floating panels, focus and layering, separately enabled two-hand resizing, bounded geometry and layout reset. Reuses local hand tracking, without backend or command permission changes. [Release notes](V10_18_SPATIAL_WORKSPACE.md).

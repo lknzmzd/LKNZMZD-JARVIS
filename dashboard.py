@@ -1393,6 +1393,43 @@ def api_command():
         return _error("Command failed; no automatic replay was attempted.", status_code=500)
 
 
+@app.route("/api/vision/image/config")
+def api_image_analysis_config():
+    from multimodal import configuration, diagnostics
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in before using image analysis.", status_code=401)
+    return _ok(configuration=configuration(), diagnostics=diagnostics())
+
+
+@app.route("/api/vision/image/analyze", methods=["POST"])
+def api_image_analysis():
+    from multimodal import MAX_BODY, analyze_image
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in before using image analysis.", status_code=401)
+    if request.content_length is None or request.content_length > MAX_BODY:
+        return _error("Image request exceeds the supported size.", status_code=413)
+    if not request.is_json:
+        return _error("Expected JSON.", status_code=415)
+    payload, status = analyze_image(_body(), authenticated=True)
+    if status != 200:
+        return _error(payload["error"], status_code=status)
+    try:
+        current = _verified_personal_session()
+    except PermissionError:
+        current = None
+    if not current or current.get("name") != session.get("name"):
+        return _error("Operator session expired; image response discarded.", status_code=401)
+    return _ok(**payload)
+
+
 @app.route("/api/voice/status")
 def api_voice_status():
     try:

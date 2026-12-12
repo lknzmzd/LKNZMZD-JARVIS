@@ -64,3 +64,7 @@ Sign in, open **Gesture interface**, start the camera, and click **Enable gestur
 ## Spatial workspace (V10.18 candidate)
 
 Sign in, open **Spatial workspace**, start the camera and enable gestures. Pinch and drag any floating panel to move it. Click or keyboard-activate a panel to focus it. Optionally click **Enable two-hand resize**, show both hands with thumb and index separated briefly, pinch both and hold, then move hands apart or together. Release both to rearm. **Reset layout** restores panel positions and sizes. These controls do not submit commands. See [spatial release notes](../V10_18_SPATIAL_WORKSPACE.md).
+
+## Image analysis (V10.19 candidate)
+
+Sign in, select Auto / commands or Cloud Chat, open **Image analysis**, choose a non-confidential JPEG/PNG, type a question, review the configured NVIDIA model, approve that image and question, then click Analyze. No automatic cloud submission or chat/memory storage. The optional follow-up creates an editable Local Ollama draft; Ollama must be configured. Diagnostics show local configuration and last recorded outcomes, not a live connection check. See [release notes](../V10_19_MULTIMODAL_INTELLIGENCE.md).
