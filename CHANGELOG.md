@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.16 — Cockpit, Login & Hand Tracking (candidate)
+
+Reorganized navigation and status dialogs, constrained the primary dashboard to the viewport, scaled the reactor, improved operator login and added opt-in local hand landmarks. [Release notes](V10_16_COCKPIT_HAND_TRACKING.md).
+
 ## V10.15 — Voice Intelligence (candidate)
 
 Replaced dashboard microphone auto-execution with authenticated, consent-gated dictation and editable drafts. Added language selection, bounded Python capture, stale transcript protection and explicit local-only browser voice playback. Legacy CLI voice mode is unchanged. [Release notes](V10_15_VOICE_INTELLIGENCE.md).
