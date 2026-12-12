@@ -126,7 +126,7 @@ function createHandTracker(d){
     buttons:active=>{by('handtrack-start').disabled=active;by('handtrack-stop').disabled=!active;if(!active){authorizedToken=null;window.jarvisGestureInterface?.setTracking(false);}}
   });
   window.jarvisHandTracking=tracker;
-  by('handtrack-start').addEventListener('click',()=>{if(!state.auth?.token){status('Sign in before starting hand tracking.');return;}void tracker.start();});
+  by('handtrack-start').addEventListener('click',()=>{if(!state.auth?.token){status('Sign in before starting hand tracking.');return;}if(window.jarvisWorkspaceProfiles?.busy()){status('Wait for the workspace profile request to finish.');return;}void tracker.start();});
   by('handtrack-stop').addEventListener('click',()=>tracker.stop());
   dialog.addEventListener('close',()=>tracker.stop());
   dialog.addEventListener('cancel',()=>tracker.stop());
