@@ -26,7 +26,7 @@ function telemetryPaths(rows,key){
   });flush();return paths;
 }
 (function(){
-  let sample=null,lastAt=0,pending=null,generation=0;
+  let sample=null,lastAt=0,pending=null,generation=0,failed=false;
   const history=telemetryHistory();
   const by=id=>document.getElementById(id);
   const text=(id,value)=>{const n=by(id);if(n)n.textContent=value;};
@@ -51,7 +51,7 @@ function telemetryPaths(rows,key){
     kv('network-kv',[['RECEIVE',telemetryBytes(rx,true)],['SEND',telemetryBytes(tx,true)],['TOTAL',rate]]);
     kv('diagnostic-kv',[['CPU THREADS',count(t.cpu_logical_count)],['PROCESSES',count(t.process_count)],['DISK USED',telemetryPercent(t.disk_percent)]]);
     kv('temperature-list',[['CPU',telemetryTemperature(t.cpu_temperature_c)],['NVIDIA GPU 0',telemetryTemperature(gpu.temperature_c)]]);
-    text('telemetry-note',!sample?'Sign in to load local host telemetry.':!Object.keys(t).length?'Telemetry stale — awaiting fresh sample.':!t.os_collector?'Install psutil for OS readings.':'Host readings · sampled '+new Date(t.sampled_at*1000).toLocaleTimeString());
+    text('telemetry-note',!sample?(!state.auth?.token?'Sign in to load local host telemetry.':failed?'Telemetry unavailable — check local server and sign-in.':'Waiting for host measurements.'):!Object.keys(t).length?'Telemetry stale — awaiting fresh sample.':!t.os_collector?'Install psutil for OS readings.':'Host readings · sampled '+new Date(t.sampled_at*1000).toLocaleTimeString());
     const battery=telemetryPercent(t.battery_percent);
     text('battery-stat',battery);text('battery-detail',typeof t.battery_plugged==='boolean'?(t.battery_plugged?'AC power':'On battery'):'Sensor unavailable');
     kv('system-telemetry-values',[
@@ -72,20 +72,20 @@ function telemetryPaths(rows,key){
     }
   }
   function reset(){
-    generation++;if(pending)pending.abort();pending=null;sample=null;lastAt=0;history.clear();render();
+    generation++;if(pending)pending.abort();pending=null;sample=null;lastAt=0;failed=false;history.clear();render();
   }
   async function poll(){
     if(!state.auth?.token){reset();return;}
     if(document.hidden)return;
-    if(pending)return;
+    if(pending){render();return;}
     const ticket=generation,token=state.auth.token,controller=new AbortController();pending=controller;
     const timeout=setTimeout(()=>controller.abort(),5000);
     try{
       const data=await api('/api/system/telemetry',{signal:controller.signal});
       if(ticket!==generation||state.auth?.token!==token)return;
       if(!data.telemetry||!Number.isFinite(data.telemetry.sampled_at)||!Number.isInteger(data.telemetry.sequence)||data.telemetry.sequence<1)throw Error('Invalid sample');
-      sample=data.telemetry;lastAt=performance.now();history.push(sample);
-    }catch{if(ticket===generation){sample=null;history.clear();}}
+      sample=data.telemetry;lastAt=performance.now();failed=false;history.push(sample);
+    }catch{if(ticket===generation){sample=null;failed=true;history.clear();}}
     finally{clearTimeout(timeout);if(pending===controller)pending=null;if(ticket===generation)render();}
   }
   window.jarvisTelemetry={poll,reset,render};
