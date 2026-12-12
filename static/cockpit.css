@@ -92,3 +92,18 @@ html,body{height:100%;min-height:0;overflow:hidden;color-scheme:dark}
 #system-telemetry-values{overflow-wrap:anywhere;gap:8px}
 #temperature-list{display:grid;grid-template-columns:1fr auto;gap:7px}
 #storage-stat{overflow-wrap:anywhere;font-size:12px}
+
+/* V10.21: profile controls and opt-in compact command center. */
+.workspace-profiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin:10px 0;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:11px}
+.workspace-profile-heading,.workspace-profile-actions,#workspace-profile-status,#workspace-profile-save{grid-column:1/-1}
+.workspace-profile-heading{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--cyan)}
+.workspace-profile-heading span{color:var(--muted);overflow-wrap:anywhere}
+.workspace-profile-actions{display:flex;gap:5px;flex-wrap:wrap}
+.workspace-profiles input,.workspace-profiles select{min-width:0;width:100%;margin:0;font-size:11px;color:var(--text);background:#071722}
+.workspace-profiles label{color:var(--muted)}
+#workspace-profile-status{margin:0;overflow-wrap:anywhere;color:var(--muted)}
+html[data-workspace-density=compact] #page-dashboard .hud-core-wrap{width:min(100%,90px)}
+html[data-workspace-density=compact] #page-dashboard .hud-stat{padding:4px 6px}
+html[data-workspace-density=compact] #page-dashboard .hud-stat small,html[data-workspace-density=compact] #page-dashboard .hud-reactor-copy p{display:none}
+html[data-workspace-density=compact] #page-dashboard .hud-main{gap:4px;padding:6px}
+html[data-workspace-density=compact] #page-dashboard .hud-hero-grid{gap:6px}
