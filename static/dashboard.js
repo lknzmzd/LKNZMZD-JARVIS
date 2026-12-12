@@ -200,8 +200,8 @@ function populateParticleField(id){
     const s = document.createElement('span');
     const radius = 36 + Math.random() * 112;
     const angle = Math.random() * Math.PI * 2;
-    s.style.left = `${124 + Math.cos(angle) * radius}px`;
-    s.style.top = `${124 + Math.sin(angle) * radius}px`;
+    s.style.left = `${50 + Math.cos(angle) * radius / 3.2}%`;
+    s.style.top = `${50 + Math.sin(angle) * radius / 3.2}%`;
     s.style.opacity = (0.28 + Math.random() * 0.7).toFixed(2);
     field.appendChild(s);
   }
