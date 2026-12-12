@@ -2388,10 +2388,13 @@ def api_auth_operators():
 
 @app.route("/api/auth/login", methods=["POST"])
 def api_auth_login():
-    name = str(_body_value("name", "")).strip()
-    pin = str(_body_value("pin", "")).strip()
-    if not name or not pin:
-        return _error("name and pin are required")
+    name_value = _body_value("name", "")
+    pin = _body_value("pin", "")
+    if not isinstance(name_value, str) or not isinstance(pin, str):
+        return _error("name and pin must be text")
+    name = name_value.strip()
+    if not name or not pin or len(pin) > 128:
+        return _error("name and a PIN/passphrase of at most 128 characters are required")
     session = login_operator(name, pin)
     if not session:
         return _error("Invalid credentials", status_code=403)

@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.15 — Voice Intelligence (candidate)** | Experimental personal AI assistant
+**Core V10.16 — Cockpit, Login & Hand Tracking (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -14,6 +14,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - Flask HUD, WebSocket status updates, command console and separate Operations view.
 - Authenticated local read-only workflows: preview, bounded arithmetic chaining, system/time/disk/battery inspection and stop-on-failure.
 - Consent-gated multilingual voice dictation, editable transcripts and explicit local speech playback.
+- Viewport-fit cockpit, on-demand status panels, clearer local operator login and optional browser hand tracking.
 - Existing skill registry, approval workflows, simulation-mode hardware and optional voice/Spotify integrations.
 
 This is a research/development system, not a production security or autonomous hardware controller. Some HUD telemetry is simulated. Cloud services require separate credentials and availability; not all legacy endpoints have been audited.
@@ -65,7 +66,7 @@ python -m pip install pytest
 python -m pytest -q tests
 ```
 
-The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.15 release notes](V10_15_VOICE_INTELLIGENCE.md). Run the optional browser simulation with `node tests/test_voice_ui.cjs`.
+The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.16 release notes](V10_16_COCKPIT_HAND_TRACKING.md). Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulation with `node tests/test_voice_ui.cjs`.
 
 ## Licensing
 

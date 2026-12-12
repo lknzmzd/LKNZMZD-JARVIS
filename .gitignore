@@ -46,3 +46,6 @@ dist/
 *.7z
 .DS_Store
 Thumbs.db
+
+# Optional downloaded hand tracking runtime (local only)
+/static/vendor/
