@@ -77,18 +77,42 @@ function fitSpatialWindow(rect,area,scale=1){
     ['move','move-provider','move-memory'].forEach((key,i)=>apply(panels[key],{x:gap+(w+gap)*i,y:(a.height-h)/2,width:w,height:h}));
     initialized=true;oldSize=a;focus('move');cancelInput();
   }
+  function capture(){
+    const a=oldSize;if(!initialized||!a||!a.width||!a.height||!dialog.open)return null;
+    const rects={};
+    for(const [key,node] of Object.entries(panels)){
+      const r=rectOf(node);
+      const width=Math.min(1,r.width/a.width),height=Math.min(1,r.height/a.height);
+      rects[key]={x:Math.max(0,Math.min(1-width,r.x/a.width)),y:Math.max(0,Math.min(1-height,r.y/a.height)),width,height};
+    }
+    return {panels:rects,order:order.slice()};
+  }
+  function restore(layout){
+    const a=size();if(!dialog.open||!a.width||!a.height)return false;
+    for(const key of Object.keys(panels)){
+      const r=layout.panels[key];
+      apply(panels[key],{x:r.x*a.width,y:r.y*a.height,width:r.width*a.width,height:r.height*a.height});
+    }
+    order=layout.order.slice();focus(order[order.length-1]);
+    initialized=true;oldSize=a;cancelInput();return true;
+  }
+  function forget(){
+    initialized=false;oldSize=null;order=['move-provider','move-memory','move'];selected='move';
+    cancelInput();
+    for(const node of Object.values(panels)){
+      for(const prop of ['left','top','width','height','transform','zIndex'])node.style[prop]='';
+      node.classList.remove('spatial-focused');
+    }
+    focusLabel.textContent=names.move;
+    if(dialog.open)reset();
+  }
   function reflow(){
     if(!dialog.open)return;
     const a=size();if(!a.width||!a.height)return;
     if(!initialized||!oldSize){reset();return;}
     if(a.width===oldSize.width&&a.height===oldSize.height)return;
-    const sx=a.width/oldSize.width,sy=a.height/oldSize.height;
-    for(const node of Object.values(panels)){
-      const r=rectOf(node);
-      const w=Math.min(a.width,r.width),h=Math.min(a.height,r.height);
-      apply(node,{x:Math.max(0,Math.min(a.width-w,r.x*sx)),y:Math.max(0,Math.min(a.height-h,r.y*sy)),width:w,height:h});
-    }
-    oldSize=a;cancelInput();
+    const layout=capture();
+    if(layout)restore(layout);else reset();
   }
   function clearHover(){for(const node of Object.values(panels))node.classList.remove('gesture-hover');}
   function hit(x,y){
@@ -148,5 +172,5 @@ function fitSpatialWindow(rect,area,scale=1){
   dialog.addEventListener('close',()=>setGestureEnabled(false));
   window.addEventListener('resize',()=>{reflow();});
   setInterval(()=>{if(dialog.open)sync();},1000);
-  window.jarvisSpatialInterface={hit,beginDrag,move,endDrag,endScale,cancelInput,setGestureEnabled,twoHands,reset,clearHover,reflow};
+  window.jarvisSpatialInterface={hit,beginDrag,move,endDrag,endScale,cancelInput,setGestureEnabled,twoHands,reset,clearHover,reflow,capture,restore,forget};
 })();
