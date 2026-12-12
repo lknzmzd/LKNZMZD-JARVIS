@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.15 — Voice Intelligence (candidate)
+
+Replaced dashboard microphone auto-execution with authenticated, consent-gated dictation and editable drafts. Added language selection, bounded Python capture, stale transcript protection and explicit local-only browser voice playback. Legacy CLI voice mode is unchanged. [Release notes](V10_15_VOICE_INTELLIGENCE.md).
+
 ## V10.14 — Intelligent Tool Orchestration (candidate)
 
 Added explicit authenticated local workflows with full-plan validation, preview-only mode, bounded arithmetic and numeric result chaining, per-step outcomes and stop-on-failure. No cloud or physical actions in the new workflow engine. Existing legacy execution paths are unchanged. [Release notes](V10_14_TOOL_ORCHESTRATION.md).

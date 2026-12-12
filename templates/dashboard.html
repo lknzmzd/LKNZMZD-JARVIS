@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.14 // Operator Console</title>
+  <title>JARVIS CORE V10.15 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
 </head>
 <body>
@@ -16,7 +16,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.14 // HUD</div>
+          <div class="brand-sub">CORE OS V10.15 // HUD</div>
         </div>
       </div>
 
@@ -138,6 +138,14 @@
                       <option value="local">Local Ollama only</option>
                     </select>
                   </label>
+                  <label>Voice language
+                    <select id="voice-language" aria-label="Dictation language">
+                      <option value="en-US">English</option><option value="de-DE">Deutsch</option>
+                      <option value="tr-TR">Türkçe</option><option value="az-AZ">Azərbaycanca</option>
+                      <option value="ru-RU">Русский</option><option value="zh-CN">中文</option>
+                    </select>
+                  </label>
+                  <button id="read-reply" class="mini-btn" title="Read or stop the latest reply using a local system voice">Read / stop</button>
                   <button id="reload-thread" class="mini-btn">Load saved chat</button>
                 </div>
               </div>
@@ -145,7 +153,7 @@
               <div id="terminal" class="terminal command-terminal" role="log" aria-live="polite"><div class="message jarvis"><b>JARVIS</b><span>Command center online. Workspace synchronized.</span></div></div>
               <form id="command-form" class="command-form hud-command-form">
                 <textarea id="command-input" rows="2" autocomplete="off" aria-label="Command or question" placeholder="Ask JARVIS, control the workspace, or issue a system command…"></textarea>
-                <button id="mic-btn" type="button" class="mic">MIC</button>
+                <button id="mic-btn" type="button" class="mic" title="Dictate a draft; review before sending">DICTATE</button>
                 <button type="submit">Send</button>
                 <button id="clear-terminal" type="button" class="ghost" title="Clear visible messages only">Clear view</button>
               </form>
