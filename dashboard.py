@@ -345,6 +345,10 @@ def _run_personal_dashboard_command(command: str, *, source: str = "dashboard") 
         conversation = validate_conversation(session, request.headers.get("X-Conversation-ID", "main") if has_request_context() else "main")
     except PermissionError:
         return {"command": command, "result": "Operator session expired. Sign in again; no command was executed.", "route": "auth_required"}
+    from tool_orchestration import dispatch_workflow
+    workflow = dispatch_workflow(command, authenticated=bool(session and session.get("name")))
+    if workflow is not None:
+        return {"command": command, **workflow}
     with operator_scope(session, conversation):
         result = personal_command(command)
         if result is not None:

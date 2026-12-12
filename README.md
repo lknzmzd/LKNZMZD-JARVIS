@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.13 — HUD Command Center** | Experimental personal AI assistant
+**Core V10.14 — Intelligent Tool Orchestration (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -12,6 +12,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - Operator-scoped SQLite facts, conversation history, memory revisions, profile fields and bounded relationship search.
 - Named conversations, approved response styles, streaming in cloud-chat mode and formatted code.
 - Flask HUD, WebSocket status updates, command console and separate Operations view.
+- Authenticated local read-only workflows: preview, bounded arithmetic chaining, system/time/disk/battery inspection and stop-on-failure.
 - Existing skill registry, approval workflows, simulation-mode hardware and optional voice/Spotify integrations.
 
 This is a research/development system, not a production security or autonomous hardware controller. Some HUD telemetry is simulated. Cloud services require separate credentials and availability; not all legacy endpoints have been audited.
@@ -63,7 +64,7 @@ python -m pip install pytest
 python -m pytest -q tests
 ```
 
-The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.13 release notes](V10_13_HUD_COMMAND_CENTER.md).
+The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.14 release notes](V10_14_TOOL_ORCHESTRATION.md).
 
 ## Licensing
 
