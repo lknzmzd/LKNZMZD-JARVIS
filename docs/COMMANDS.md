@@ -56,3 +56,7 @@ Sign in, choose a voice language, and click **DICTATE**. Read the cloud audio no
 ## Hand tracking (V10.16 candidate)
 
 Run `python setup_hand_tracking.py` once with Node.js/npm installed, then restart the dashboard. Sign in, open **Hand tracking**, click **Start camera**, and grant camera permission. Show one or two hands; pinch detection is a visual indicator, not an action. Stop the camera or close the dialog when finished. Tracking is separate from NVIDIA vision and sends no frames to the server through this module. See [release notes](../V10_16_COCKPIT_HAND_TRACKING.md).
+
+## Gesture Interface (V10.17 candidate)
+
+Sign in, open **Gesture interface**, start the camera, and click **Enable gestures** separately. One visible hand controls the dedicated surface. With thumb and index apart, hover a target, then pinch and hold until selected; release before selecting again. Rotate Left/Right moves the core by 30 degrees; Reset restores it. Pinch and drag the floating core to move it. Chats and Status open existing panels and stop the camera. Stop Tracking releases the camera. No command execution or OS pointer control is available from gestures. Tracking and the previous assets are local; see [gesture release notes](../V10_17_GESTURE_INTERFACE.md).
