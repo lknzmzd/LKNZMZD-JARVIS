@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.16 // Operator Console</title>
+  <title>JARVIS CORE V10.17 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
 </head>
 <body>
   <div class="background-grid"></div>
@@ -17,7 +18,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.16 // HUD</div>
+          <div class="brand-sub">CORE OS V10.17 // HUD</div>
         </div>
       </div>
 
@@ -43,7 +44,7 @@
         <button class="nav-tab" data-page="tools">Tools</button>
         <button class="nav-tab" data-page="config">Config</button>
       </nav>
-        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Hand tracking</button></div>
+        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Gesture interface</button></div>
       </div>
       <main>
       <section class="page active" id="page-dashboard">
@@ -391,12 +392,45 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
               </div></div>
   </dialog>
   <dialog id="handtrack-dialog" class="cockpit-dialog handtrack-dialog glass neon-frame" aria-labelledby="handtrack-title">
-    <div class="dialog-heading"><h2 id="handtrack-title">Hand tracking</h2><button type="button" data-close-dialog="handtrack-dialog">Close</button></div>
+    <div class="dialog-heading"><h2 id="handtrack-title">Gesture interface</h2><button type="button" data-close-dialog="handtrack-dialog">Close</button></div>
     <div class="dialog-body handtrack-body">
-      <p class="muted-note">Opt-in camera preview. Hand landmarks are processed in this browser using locally installed MediaPipe assets. No camera frames are sent to the JARVIS server. Gestures are visual indicators only.</p>
-      <video id="handtrack-video" autoplay muted playsinline hidden></video>
-      <canvas id="handtrack-canvas" width="640" height="360" aria-label="Live hand landmark preview"></canvas>
-      <div class="handtrack-controls"><button type="button" id="handtrack-start">Start camera</button><button type="button" id="handtrack-stop" disabled>Stop camera</button><span id="handtrack-status" role="status">Idle.</span></div>
+      <p class="muted-note">Local camera processing. Start the camera and enable gestures separately. Only the controls in this surface respond to gestures; no commands, security or hardware actions can be triggered.</p>
+      <div class="gesture-layout">
+        <div class="gesture-preview">
+          <video id="handtrack-video" autoplay muted playsinline hidden></video>
+          <canvas id="handtrack-canvas" width="640" height="360" aria-label="Live hand landmark preview"></canvas>
+          <div class="handtrack-controls"><button type="button" id="handtrack-start">Start camera</button><button type="button" id="handtrack-stop" disabled>Stop camera</button><span id="handtrack-status" role="status">Idle.</span></div>
+          <div class="gesture-guide">
+            <b>One hand · index finger moves cursor</b>
+            <p>Separate thumb and index finger, hover over a control, then pinch and hold briefly. Release before selecting again. Pinch and drag the hologram to move it. Two hands or loss of tracking pauses gesture input.</p>
+          </div>
+          <button type="button" id="gesture-toggle" aria-pressed="false" disabled>Enable gestures</button>
+        </div>
+        <div class="gesture-workspace">
+          <div class="gesture-heading"><span>GESTURE CONTROL SURFACE</span><span id="gesture-state" role="status">Gesture control off.</span></div>
+          <div id="gesture-surface" aria-label="Gesture control surface">
+            <div class="gesture-button-row">
+              <button type="button" id="gesture-rotate-left">Rotate left</button>
+              <button type="button" id="gesture-reset">Reset core</button>
+              <button type="button" id="gesture-rotate-right">Rotate right</button>
+            </div>
+            <div id="gesture-drag-area">
+              <div id="gesture-tile">
+                <div class="gesture-tile-label">JARVIS CORE <span id="gesture-angle">0°</span></div>
+                <div id="gesture-orb"><i></i><i></i><i></i><span></span></div>
+                <div class="gesture-tile-hint">PINCH + DRAG</div>
+              </div>
+            </div>
+            <div class="gesture-button-row">
+              <button type="button" id="gesture-chats">Open chats</button>
+              <button type="button" id="gesture-status">Open status</button>
+              <button type="button" id="gesture-stop">Stop tracking</button>
+            </div>
+            <div id="gesture-cursor" hidden aria-hidden="true"></div>
+          </div>
+          <p class="muted-note">Opening another panel releases the camera. Mouse and keyboard can still use the ordinary buttons.</p>
+        </div>
+      </div>
     </div>
   </dialog>
   <div id="login-overlay" class="overlay hidden"><div class="modal glass neon-frame auth-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
@@ -413,5 +447,6 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <div id="toast" class="toast hidden"></div>
   <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
   <script src="{{ url_for('static', filename='hand_tracking.js') }}"></script>
+  <script src="{{ url_for('static', filename='gesture_interface.js') }}"></script>
 </body>
 </html>
