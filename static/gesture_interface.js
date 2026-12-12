@@ -169,5 +169,5 @@ function boundGestureTile(x,y,areaWidth,areaHeight,tileWidth,tileHeight){
   window.addEventListener('resize',()=>{if(position&&dialog.open)moveTile(position.x,position.y);resetPointer(enabled?'Point at a control.':'Gesture control off.');});
   // Missing inference frames must not leave the cursor or a held pinch armed.
   setInterval(()=>{if(enabled&&performance.now()-lastFrame>500)resetPointer('Waiting for a fresh camera frame.');},250);
-  window.jarvisGestureInterface={frame,setTracking};
+  window.jarvisGestureInterface={frame,setTracking,getAngle:()=>angle,restoreAngle:value=>{if(Number.isInteger(value)&&value>=0&&value<360)setAngle(value);}};
 })();

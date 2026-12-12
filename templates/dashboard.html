@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.20 // Operator Console</title>
+  <title>JARVIS CORE V10.21 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.20 // HUD</div>
+          <div class="brand-sub">CORE OS V10.21 // HUD</div>
         </div>
       </div>
 
@@ -442,8 +442,20 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
             </div>
             <div id="gesture-cursor" hidden aria-hidden="true"></div>
           </div>
+          <section class="workspace-profiles" aria-label="Saved workspace profiles">
+            <div class="workspace-profile-heading">SAVED WORKSPACES <span>Active: <b id="workspace-profile-active">None</b></span></div>
+            <label for="workspace-profile-list">Saved profile</label>
+            <select id="workspace-profile-list" disabled><option value="">Choose saved profile</option></select>
+            <div class="workspace-profile-actions"><button type="button" id="workspace-profile-load" disabled>Load &amp; activate</button><button type="button" id="workspace-profile-delete" disabled>Delete</button><button type="button" id="workspace-profile-refresh" disabled>Reload</button></div>
+            <label for="workspace-profile-name">Save current layout as</label>
+            <input id="workspace-profile-name" maxlength="32" placeholder="e.g. Engineering" disabled>
+            <label for="workspace-density">Command Center density</label>
+            <select id="workspace-density" disabled><option value="standard">Standard</option><option value="compact">Compact</option></select>
+            <button type="button" id="workspace-profile-save" disabled>Save current layout</button>
+            <p id="workspace-profile-status" role="status">Sign in to save or load profiles.</p>
+          </section>
           <div class="spatial-footer"><span>Focused: <b id="spatial-focus">AI core</b></span><button type="button" id="spatial-reset-layout">Reset layout</button></div>
-          <p class="muted-note">Opening Chats or Status releases the camera. Panel positions and sizes are temporary. Click or keyboard-focus a panel to select it for resizing.</p>
+          <p class="muted-note">Opening Chats or Status releases the camera. Save a named profile to restore panel positions, sizes, focus, rotation and dashboard density next time. Unsaved changes remain temporary. Click or keyboard-focus a panel to select it for resizing.</p>
         </div>
       </div>
     </div>
@@ -492,5 +504,6 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='spatial_interface.js') }}"></script>
   <script src="{{ url_for('static', filename='multimodal.js') }}"></script>
   <script src="{{ url_for('static', filename='telemetry.js') }}"></script>
+  <script src="{{ url_for('static', filename='workspace_profiles.js') }}"></script>
 </body>
 </html>

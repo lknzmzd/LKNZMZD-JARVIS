@@ -1393,6 +1393,37 @@ def api_command():
         return _error("Command failed; no automatic replay was attempted.", status_code=500)
 
 
+@app.route("/api/workspace/profiles", methods=["GET", "PUT"])
+def api_workspace_profiles():
+    from workspace_profiles import store, Conflict
+    import sqlite3
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in to manage workspace profiles.", status_code=401)
+    try:
+        if request.method == "GET":
+            value = store.read(session)
+        else:
+            if request.content_length is None or request.content_length > 32768:
+                return _error("Workspace payload must be at most 32 KiB.", status_code=413)
+            body = _body()
+            if set(body) != {"revision", "active", "profiles"}:
+                return _error("Invalid workspace fields.")
+            value = store.write(session, body["revision"], {"active": body["active"], "profiles": body["profiles"]})
+    except Conflict as exc:
+        return _error(str(exc), status_code=409)
+    except ValueError as exc:
+        return _error(str(exc) if request.method == "PUT" else "Saved workspace data is invalid.", status_code=400)
+    except (sqlite3.Error, OSError):
+        return _error("Local workspace storage unavailable.", status_code=503)
+    response = _ok(workspace=value)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/api/system/telemetry")
 def api_system_telemetry():
     from system_telemetry import collector

@@ -36,6 +36,7 @@ function setAuthSession(session){
   const changed = (state.auth?.token || null) !== (session?.token || null);
   state.auth = session || null;
   if(changed){
+    window.jarvisWorkspaceProfiles?.reset();
     window.jarvisTelemetry?.reset();
     window.jarvisImageAnalysis?.reset();
     window.jarvisHandTracking?.stop();
@@ -813,6 +814,7 @@ async function loginOperator(name, pin){
   setAuthSession(data.session);
   $('login-overlay').classList.add('hidden');
   toast(`Signed in as ${data.session.name}`);
+  await window.jarvisWorkspaceProfiles?.load();
   await loadThreads(); await openThread('main');
   await refreshCurrentPage();
 }
@@ -1053,7 +1055,7 @@ function startWebSocket(){
 }
 async function init(){
   hydrateAuth(); makeParticles(); setupMusicBars(); renderTemps(); bindActions(); tickClock();
-  await loadAuthSession(); await loadThreads(); await loadOperators(); await loadCore(); await loadSpotify();
+  await loadAuthSession(); await window.jarvisWorkspaceProfiles?.load(); await loadThreads(); await loadOperators(); await loadCore(); await loadSpotify();
   if(state.auth?.token)await openThread('main');
   startWebSocket();
   window.jarvisTelemetry?.poll();

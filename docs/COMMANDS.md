@@ -72,3 +72,7 @@ Sign in, select Auto / commands or Cloud Chat, open **Image analysis**, choose a
 ## Real host telemetry (V10.20 candidate)
 
 Install updated requirements, sign in, and open **System → Measured host telemetry**. Main and Operations readouts use host measurements; CPU and network rates need two samples. Optional NVIDIA GPU index 0 metrics require `python -m pip install nvidia-ml-py` and compatible drivers. Unsupported sensors display N/A. The read-only collector does not send these metrics to cloud or save them to memory. See [release notes](../V10_20_REAL_TELEMETRY.md).
+
+## Persistent spatial workspace (V10.21 candidate)
+
+Sign in, open **Spatial workspace**, arrange the floating panels, choose dashboard density, name a profile, and click **Save current layout**. Up to eight profiles per operator are stored in the private local SQLite database. Use **Load & activate** to restore a profile or **Delete** to remove it. Only explicit saves persist gesture changes. The active profile restores after sign-in; geometry restores when the spatial dialog opens. See [release notes](../V10_21_PERSISTENT_WORKSPACE.md).
