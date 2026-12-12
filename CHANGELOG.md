@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.17 — Gesture Interface (candidate)
+
+Added explicit gesture enablement, mirrored cursor, deliberate one-shot pinch selection, bounded hologram dragging, synchronized core rotation, safe navigation shortcuts, and tracking-loss resets. Reuses V10.16 local hand assets. [Release notes](V10_17_GESTURE_INTERFACE.md).
+
 ## V10.16 — Cockpit, Login & Hand Tracking (candidate)
 
 Reorganized navigation and status dialogs, constrained the primary dashboard to the viewport, scaled the reactor, improved operator login and added opt-in local hand landmarks. [Release notes](V10_16_COCKPIT_HAND_TRACKING.md).
