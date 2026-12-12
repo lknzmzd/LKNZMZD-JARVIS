@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.15 // Operator Console</title>
+  <title>JARVIS CORE V10.16 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
 </head>
 <body>
   <div class="background-grid"></div>
@@ -16,7 +17,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.15 // HUD</div>
+          <div class="brand-sub">CORE OS V10.16 // HUD</div>
         </div>
       </div>
 
@@ -31,9 +32,8 @@
     </header>
 
     <div class="workspace">
-      <aside class="workspace-sidebar glass neon-frame" aria-label="Workspace navigation">
-        <div class="workspace-label">WORKSPACE</div>
-      <nav class="top-nav" id="top-nav">
+      <div class="workspace-dock glass neon-frame">
+        <nav class="top-nav" id="top-nav">
         <button class="nav-tab active" data-page="dashboard">Command Center</button>
         <button class="nav-tab" data-page="operations">Operations</button>
         <button class="nav-tab" data-page="system">System</button>
@@ -43,42 +43,16 @@
         <button class="nav-tab" data-page="tools">Tools</button>
         <button class="nav-tab" data-page="config">Config</button>
       </nav>
-
-
-        <div class="thread-heading"><span>CONVERSATIONS</span><button id="new-thread" class="mini-btn" title="New conversation">+</button></div>
-        <div class="thread-heading"><button id="rename-thread" class="mini-btn" title="Rename selected conversation">Rename</button><button id="delete-thread" class="mini-btn" title="Delete selected conversation">Delete</button></div><div id="thread-list" class="thread-list"><button class="thread-button active" data-thread="main">Main conversation</button></div>
-        <div class="sidebar-note" id="thread-note">Sign in for saved conversations.</div>
-      </aside>
+        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Hand tracking</button></div>
+      </div>
       <main>
       <section class="page active" id="page-dashboard">
         <div class="command-center-layout">
-          <section class="hud-column hud-left">
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>System Overview</span><small>core telemetry</small></div>
-              <div class="hud-ring-row">
-                <div class="hud-ring"><span id="hud-health-score">--</span><em>health</em></div>
-                <div id="hud-system-overview" class="hud-mini-list"></div>
-              </div>
-            </div>
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>Connected Devices</span><small>live status</small></div>
-              <div id="hud-devices" class="hud-list"></div>
-            </div>
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>Workspace Loaded</span><small>operator scope</small></div>
-              <div id="hud-workspace" class="hud-list"></div>
-            </div>
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>Important Alerts</span><small>priority queue</small></div>
-              <div id="hud-important-alerts" class="hud-list compact"></div>
-            </div>
-          </section>
-
           <section class="hud-main glass neon-frame">
             <div class="hud-header-row">
               <div>
                 <div class="workspace-label">COMMAND CENTER</div>
-                <h1>One command. Entire workspace loaded.</h1>
+                <h1>JARVIS Command Center</h1>
                 <p id="hud-command-subtitle">Adaptive reasoning, memory, security and tools in one cockpit.</p>
               </div>
               <div class="hud-chip-row">
@@ -112,16 +86,7 @@
                 </div>
               </div>
 
-              <div class="hud-side-stack">
-                <div class="hud-panel glass neon-frame side-compact">
-                  <div class="panel-title"><span>AI Readiness</span><small id="hud-readiness-sub">--</small></div>
-                  <div id="hud-readiness" class="hud-list"></div>
-                </div>
-                <div class="hud-panel glass neon-frame side-compact">
-                  <div class="panel-title"><span>Current Workspace</span><small>active context</small></div>
-                  <div id="hud-current-workspace" class="hud-list"></div>
-                </div>
-              </div>
+
             </div>
 
             <div class="hud-console-frame glass neon-frame">
@@ -168,34 +133,6 @@
             </div>
           </section>
 
-          <section class="hud-column hud-right">
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>Active Tasks</span><small>work queue</small></div>
-              <div id="hud-active-tasks" class="task-list compact"></div>
-            </div>
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>Current Operations</span><small>running modules</small></div>
-              <div id="hud-current-ops" class="hud-list"></div>
-            </div>
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>Needs You</span><small>approvals & blockers</small></div>
-              <div id="hud-needs-you" class="hud-list compact"></div>
-            </div>
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>LLM Status</span><small>providers</small></div>
-              <div id="hud-llm-status" class="hud-provider-list"></div>
-            </div>
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>Quick Actions</span><small id="operator-meta">guest</small></div>
-              <div id="quick-actions" class="action-grid hud-action-grid">
-                <button data-queue="door.lock">Lock Door</button><button data-queue="door.unlock">Unlock Door</button><button data-queue="lights.on">Lights On</button><button data-queue="lights.off">Lights Off</button><button data-queue="security.enable_home">Arm Home</button><button data-queue="security.disable">Disarm</button><button data-queue="autonomy.start">Start Autonomy</button><button data-queue="autonomy.stop">Stop Autonomy</button><button data-queue="system.emergency_stop" class="warn">Emergency Stop</button><button data-queue="system.lockdown" class="danger">Lockdown</button>
-              </div>
-            </div>
-            <div class="hud-panel glass neon-frame">
-              <div class="panel-title"><span>Recent Activity</span><small>event stream</small></div>
-              <div id="events-feed" class="alert-list compact"></div>
-            </div>
-          </section>
         </div>
       </section>
 
@@ -383,8 +320,98 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
     </div>
   </div>
 
-  <div id="login-overlay" class="overlay hidden"><div class="modal glass neon-frame auth-modal"><div class="panel-title"><span>Operator Login</span><button id="close-login" class="mini-btn ghost">Close</button></div><form id="login-form" class="auth-form"><label>Operator</label><select id="operator-select"></select><label>PIN</label><input id="operator-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter PIN"><button type="submit">Sign In</button></form><p class="muted-note">Use your existing credentials. To rotate demo PINs, stop JARVIS and run set_operator_pin.py.</p></div></div>
+  <dialog id="conversation-dialog" class="cockpit-dialog glass neon-frame" aria-labelledby="conversation-title">
+    <div class="dialog-heading"><h2 id="conversation-title">Conversations</h2><button type="button" data-close-dialog="conversation-dialog">Close</button></div>
+    <div class="dialog-body"><div class="thread-heading"><span>CONVERSATIONS</span><button id="new-thread" class="mini-btn" title="New conversation">+</button></div>
+        <div class="thread-heading"><button id="rename-thread" class="mini-btn" title="Rename selected conversation">Rename</button><button id="delete-thread" class="mini-btn" title="Delete selected conversation">Delete</button></div><div id="thread-list" class="thread-list"><button class="thread-button active" data-thread="main">Main conversation</button></div>
+        <div class="sidebar-note" id="thread-note">Sign in for saved conversations.</div>
+      </div>
+  </dialog>
+  <dialog id="details-dialog" class="cockpit-dialog details-dialog glass neon-frame" aria-labelledby="details-title">
+    <div class="dialog-heading"><h2 id="details-title">System and operational details</h2><button type="button" data-close-dialog="details-dialog">Close</button></div>
+    <div class="dialog-body details-grid">          <section class="hud-column hud-left">
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>System Overview</span><small>core telemetry</small></div>
+              <div class="hud-ring-row">
+                <div class="hud-ring"><span id="hud-health-score">--</span><em>health</em></div>
+                <div id="hud-system-overview" class="hud-mini-list"></div>
+              </div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Connected Devices</span><small>live status</small></div>
+              <div id="hud-devices" class="hud-list"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Workspace Loaded</span><small>operator scope</small></div>
+              <div id="hud-workspace" class="hud-list"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Important Alerts</span><small>priority queue</small></div>
+              <div id="hud-important-alerts" class="hud-list compact"></div>
+            </div>
+          </section>
+
+          <section class="hud-column hud-right">
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Active Tasks</span><small>work queue</small></div>
+              <div id="hud-active-tasks" class="task-list compact"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Current Operations</span><small>running modules</small></div>
+              <div id="hud-current-ops" class="hud-list"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Needs You</span><small>approvals & blockers</small></div>
+              <div id="hud-needs-you" class="hud-list compact"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>LLM Status</span><small>providers</small></div>
+              <div id="hud-llm-status" class="hud-provider-list"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Quick Actions</span><small id="operator-meta">guest</small></div>
+              <div id="quick-actions" class="action-grid hud-action-grid">
+                <button data-queue="door.lock">Lock Door</button><button data-queue="door.unlock">Unlock Door</button><button data-queue="lights.on">Lights On</button><button data-queue="lights.off">Lights Off</button><button data-queue="security.enable_home">Arm Home</button><button data-queue="security.disable">Disarm</button><button data-queue="autonomy.start">Start Autonomy</button><button data-queue="autonomy.stop">Stop Autonomy</button><button data-queue="system.emergency_stop" class="warn">Emergency Stop</button><button data-queue="system.lockdown" class="danger">Lockdown</button>
+              </div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Recent Activity</span><small>event stream</small></div>
+              <div id="events-feed" class="alert-list compact"></div>
+            </div>
+          </section>
+              <div class="hud-side-stack">
+                <div class="hud-panel glass neon-frame side-compact">
+                  <div class="panel-title"><span>AI Readiness</span><small id="hud-readiness-sub">--</small></div>
+                  <div id="hud-readiness" class="hud-list"></div>
+                </div>
+                <div class="hud-panel glass neon-frame side-compact">
+                  <div class="panel-title"><span>Current Workspace</span><small>active context</small></div>
+                  <div id="hud-current-workspace" class="hud-list"></div>
+                </div>
+              </div></div>
+  </dialog>
+  <dialog id="handtrack-dialog" class="cockpit-dialog handtrack-dialog glass neon-frame" aria-labelledby="handtrack-title">
+    <div class="dialog-heading"><h2 id="handtrack-title">Hand tracking</h2><button type="button" data-close-dialog="handtrack-dialog">Close</button></div>
+    <div class="dialog-body handtrack-body">
+      <p class="muted-note">Opt-in camera preview. Hand landmarks are processed in this browser using locally installed MediaPipe assets. No camera frames are sent to the JARVIS server. Gestures are visual indicators only.</p>
+      <video id="handtrack-video" autoplay muted playsinline hidden></video>
+      <canvas id="handtrack-canvas" width="640" height="360" aria-label="Live hand landmark preview"></canvas>
+      <div class="handtrack-controls"><button type="button" id="handtrack-start">Start camera</button><button type="button" id="handtrack-stop" disabled>Stop camera</button><span id="handtrack-status" role="status">Idle.</span></div>
+    </div>
+  </dialog>
+  <div id="login-overlay" class="overlay hidden"><div class="modal glass neon-frame auth-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="panel-title"><span id="login-title">Operator Login</span><button id="close-login" type="button" class="mini-btn ghost">Close</button></div>
+    <form id="login-form" class="auth-form">
+      <label for="operator-select">Existing operator</label><select id="operator-select"><option value="">Choose an account (optional)</option></select>
+      <label for="operator-name">Operator name</label><input id="operator-name" type="text" autocomplete="username" required placeholder="Enter your operator name">
+      <label for="operator-pin">PIN / passphrase</label><input id="operator-pin" type="password" autocomplete="current-password" required placeholder="Enter PIN or passphrase">
+      <button id="login-submit" type="submit">Sign in</button>
+    </form>
+    <p id="login-help" class="muted-note" role="status">Loading local operator accounts…</p>
+    <p id="login-error" role="alert"></p>
+  </div></div>
   <div id="toast" class="toast hidden"></div>
   <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+  <script src="{{ url_for('static', filename='hand_tracking.js') }}"></script>
 </body>
 </html>
