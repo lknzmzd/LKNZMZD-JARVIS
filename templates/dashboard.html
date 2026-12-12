@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.18 // Operator Console</title>
+  <title>JARVIS CORE V10.19 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='spatial_interface.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='multimodal.css') }}">
 </head>
 <body>
   <div class="background-grid"></div>
@@ -19,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.18 // HUD</div>
+          <div class="brand-sub">CORE OS V10.19 // HUD</div>
         </div>
       </div>
 
@@ -45,7 +46,7 @@
         <button class="nav-tab" data-page="tools">Tools</button>
         <button class="nav-tab" data-page="config">Config</button>
       </nav>
-        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button></div>
+        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button></div>
       </div>
       <main>
       <section class="page active" id="page-dashboard">
@@ -446,6 +447,31 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
       </div>
     </div>
   </dialog>
+  <dialog id="image-analysis-dialog" class="cockpit-dialog image-analysis-dialog glass neon-frame" aria-labelledby="image-analysis-title">
+    <div class="dialog-heading"><h2 id="image-analysis-title">Multimodal intelligence / image analysis</h2><button type="button" data-close-dialog="image-analysis-dialog">Close</button></div>
+    <div class="dialog-body image-analysis-body">
+      <p class="muted-note">Choose one JPEG or PNG and review it locally. Nothing is uploaded until you approve the image and question and press Analyze. NVIDIA receives the image and question only. Do not select confidential workplace images or pictures of other people without authorization.</p>
+      <div class="image-analysis-grid">
+        <section>
+          <label for="vision-file">Image file (maximum 3 MB)</label>
+          <input id="vision-file" type="file" accept="image/jpeg,image/png">
+          <div class="vision-preview"><img id="vision-preview-image" alt="Selected image preview" hidden><span id="vision-preview-empty">No image selected</span></div>
+          <button type="button" id="vision-clear">Clear image and question</button>
+        </section>
+        <section>
+          <div class="vision-provider-line"><span>Destination / model</span><strong id="vision-model">Checking configuration…</strong><button type="button" id="vision-refresh">Refresh</button></div>
+          <label for="vision-question">Question and any context you choose to share</label>
+          <textarea id="vision-question" maxlength="2000" rows="3" placeholder="What can you infer from the visible details?"></textarea>
+          <label class="vision-consent"><input id="vision-consent" type="checkbox" disabled> I approve sending this image and question to the NVIDIA model shown above.</label>
+          <button type="button" id="vision-submit" disabled>Analyze image</button>
+          <p id="vision-status" role="status">Idle.</p>
+          <div id="vision-answer" class="vision-answer" aria-label="Image analysis result"></div>
+          <div class="vision-actions"><button type="button" id="vision-copy" disabled>Copy answer</button><button type="button" id="vision-draft" disabled>Prepare local chat draft</button></div>
+          <p class="muted-note">The result is an observation, not verified memory. The draft button uses Local Ollama mode and never sends it automatically. Closing clears the preview and discards late results; an already submitted upload cannot be recalled.</p>
+        </section>
+      </div>
+    </div>
+  </dialog>
   <div id="login-overlay" class="overlay hidden"><div class="modal glass neon-frame auth-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
     <div class="panel-title"><span id="login-title">Operator Login</span><button id="close-login" type="button" class="mini-btn ghost">Close</button></div>
     <form id="login-form" class="auth-form">
@@ -462,5 +488,6 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='hand_tracking.js') }}"></script>
   <script src="{{ url_for('static', filename='gesture_interface.js') }}"></script>
   <script src="{{ url_for('static', filename='spatial_interface.js') }}"></script>
+  <script src="{{ url_for('static', filename='multimodal.js') }}"></script>
 </body>
 </html>
