@@ -114,9 +114,9 @@ class Telemetry:
             if api is not None:
                 cpu = safe(lambda: cpu_counters(api.cpu_times()))
                 net = safe(lambda: api.net_io_counters(nowrap=False))
-                net = (net.bytes_sent, net.bytes_recv) if net is not None else None
+                net = safe(lambda: (net.bytes_sent, net.bytes_recv)) if net is not None else None
                 memory = safe(api.virtual_memory)
-                disk = safe(lambda: api.disk_usage(str(Path(__file__).resolve().anchor)))
+                disk = safe(lambda: api.disk_usage(str(Path(__file__).resolve().parent)))
                 battery = safe(lambda: api.sensors_battery())
             elapsed = now-self.previous_time if self.previous_time is not None else 0
             tx, rx = network_rates(self.previous_net, net, elapsed)
