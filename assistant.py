@@ -281,14 +281,18 @@ def _compact_camera_image(image_data_url):
         raise RuntimeError('Invalid camera image') from None
 
 
-def ask_jarvis_about_camera(question: str, image_data_url: str) -> str:
+def ask_jarvis_about_camera(question: str, image_data_url: str, *, expected_nvidia_model=None) -> str:
     """Explicit console camera questions only; one upload, no automatic retry/fallback."""
     provider = camera_vision_provider()
+    if expected_nvidia_model is not None and provider != 'nvidia':
+        raise RuntimeError('Approved NVIDIA vision provider is unavailable')
     if provider is None:
         raise RuntimeError('Camera vision unavailable. To enable NVIDIA camera analysis, run python setup_nvidia_vision.py and restart JARVIS.')
     if provider == 'openai':
         return ask_jarvis_about_image(question, image_data_url)
     model = camera_model()
+    if expected_nvidia_model is not None and model != expected_nvidia_model:
+        raise RuntimeError('Approved NVIDIA vision model changed')
     url = _compact_camera_image(image_data_url)
     timeout = camera_timeout()
     started = monotonic()
