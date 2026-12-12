@@ -1,0 +1,9 @@
+Flask>=3.0,<4
+flask-sock>=0.7,<1
+simple-websocket>=1.0,<2
+python-dotenv>=1.0,<2
+openai>=1.0,<3
+pydantic>=2,<3
+httpx>=0.27,<1
+pillow>=10,<13
+numpy>=1.26,<3

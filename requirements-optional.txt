@@ -1,0 +1,10 @@
+# Optional runtime extras. Install only what your machine supports.
+SpeechRecognition>=3.10
+pyttsx3>=2.90
+opencv-python>=4.8
+pyautogui>=0.9
+pyserial>=3.5
+keyboard>=0.13
+PyAudio>=0.2.14; platform_system != "Linux"
+pywin32>=306; platform_system == "Windows"
+pypiwin32>=223; platform_system == "Windows"

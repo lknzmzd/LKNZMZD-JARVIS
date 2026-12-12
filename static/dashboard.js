@@ -1,0 +1,1067 @@
+const state = {
+  auth: null,
+  ws: null,
+  startedAt: Date.now(),
+  page: 'dashboard',
+  thread: 'main',
+  busy: false,
+  threads: [],
+  health: null,
+  overview: null,
+  brain: null,
+  skills: null,
+  semantic: null,
+  knowledge: null,
+  spotify: null,
+  operatorsLoaded: false
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (value) => String(value ?? '').replace(/[&<>'"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const json = (value) => JSON.stringify(value ?? {}, null, 2);
+const pct = (n) => Math.max(0, Math.min(100, Number(n) || 0));
+const boolText = (v) => v ? 'ONLINE' : 'OFFLINE';
+
+function has(id){ return Boolean($(id)); }
+function setText(id, value){ const el = $(id); if(el) el.textContent = value ?? '--'; }
+function setHTML(id, value){ const el = $(id); if(el) el.innerHTML = value ?? ''; }
+function setJSON(id, value){ const el = $(id); if(el) el.textContent = json(value); }
+
+function hydrateAuth(){
+  try { state.auth = JSON.parse(localStorage.getItem('jarvisOperatorSession') || 'null'); }
+  catch { state.auth = null; }
+  renderAuth();
+}
+function setAuthSession(session){
+  const changed = (state.auth?.token || null) !== (session?.token || null);
+  state.auth = session || null;
+  if(changed){
+    state.thread = 'main'; state.threads = []; renderThreads();
+    setText('chat-route','Auto selects existing command routes.');
+    setHTML('terminal', '<div class="message jarvis"><b>JARVIS</b><span>Operator changed. Console cleared.</span></div>');
+    setText('personal-intelligence-summary', 'Refresh for current operator.');
+    setText('personal-facts-list','Sign in to view your facts.');setText('personal-fact-detail','');if(has('personal-facts-query'))$('personal-facts-query').value='';
+    if(has('command-input')) $('command-input').value = '';
+  }
+  if(state.auth) localStorage.setItem('jarvisOperatorSession', JSON.stringify(state.auth));
+  else localStorage.removeItem('jarvisOperatorSession');
+  renderAuth();
+}
+function renderAuth(){
+  const chip = $('auth-chip');
+  if(!chip) return;
+  if(state.auth){ chip.textContent = `${state.auth.name} // ${state.auth.role}`; chip.classList.add('signed'); }
+  else { chip.textContent = 'Not signed in'; chip.classList.remove('signed'); }
+}
+
+async function api(path, options={}){
+  const headers = {'Content-Type':'application/json', ...(options.headers || {})};
+  if(state.auth?.token) headers['X-Operator-Token'] = state.auth.token;
+  headers['X-Conversation-ID'] = state.thread || 'main';
+  const response = await fetch(path, {...options, headers});
+  const data = await response.json().catch(() => ({ok:false, error:'Invalid JSON response'}));
+  if(!response.ok || data.ok === false) throw new Error(data.error || `${response.status} ${response.statusText}`);
+  return data;
+}
+async function softApi(path, options={}){
+  try { return await api(path, options); }
+  catch(error){ return {ok:false, error:String(error.message || error), path}; }
+}
+function toast(message, error=false){
+  const t = $('toast'); if(!t) return;
+  t.textContent = message;
+  t.className = `toast ${error ? 'error' : ''}`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.add('hidden'), 3600);
+}
+// DOM-only rendering: provider/user text is never interpreted as HTML.
+function element(tag, cls, text){
+  const node=document.createElement(tag); if(cls) node.className=cls;
+  if(text!==undefined) node.textContent=text; return node;
+}
+function copyButton(text){
+  const btn=element('button','mini-btn message-copy','Copy'); btn.type='button';
+  btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1500);}catch{toast('Clipboard unavailable.',true);}}); return btn;
+}
+function renderInline(parent,text){
+  const re=/(`[^`\n]+`|\*\*[^*\n]+\*\*)/g; let end=0;
+  for(const match of text.matchAll(re)){
+    parent.append(document.createTextNode(text.slice(end,match.index)));
+    parent.append(match[0].startsWith('`')?element('code','',match[0].slice(1,-1)):element('strong','',match[0].slice(2,-2)));
+    end=match.index+match[0].length;
+  }
+  parent.append(document.createTextNode(text.slice(end)));
+}
+function codeBlock(lang,code){
+  const wrap=element('div','code-message'), head=element('div','code-message-head'), pre=element('pre'), content=element('code');
+  head.append(element('span','',lang||'code'),copyButton(code));
+  // Lightweight highlighting; preserve exact whitespace and text.
+  const token=/(#[^\n]*|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:def|return|if|else|elif|for|while|class|import|from|try|except|raise|print|const|let|function|async|await|true|false|True|False|None|null)\b)/g;
+  let end=0;
+  for(const m of code.matchAll(token)){content.append(document.createTextNode(code.slice(end,m.index)));content.append(element('span',m[0].startsWith('#')||m[0].startsWith('//')?'code-comment':/^['"]/.test(m[0])?'code-string':'code-keyword',m[0]));end=m.index+m[0].length;}
+  content.append(document.createTextNode(code.slice(end)));pre.append(content);wrap.append(head,pre);return wrap;
+}
+function renderMessageBody(body,text,markdown){
+  body.replaceChildren(); text=String(text??'');
+  if(!markdown){body.textContent=text;return;}
+  const fence=/```([\w+-]*)[ \t]*\r?\n([\s\S]*?)```/g;let end=0;
+  for(const m of text.matchAll(fence)){renderInline(body,text.slice(end,m.index));body.append(codeBlock(m[1],m[2].replace(/\r?\n$/,'')));end=m.index+m[0].length;}
+  renderInline(body,text.slice(end));
+}
+function logMessage(role,text,error=false){
+  const term=$('terminal');if(!term)return;
+  const near=term.scrollHeight-term.scrollTop-term.clientHeight<60;
+  const div=element('div',`message ${error?'error':role}`), body=element('div','message-body');
+  div.append(element('b','',role==='user'?'YOU':'JARVIS'),body);
+  renderMessageBody(body,text,role!=='user');
+  if(role!=='user')div.append(copyButton(String(text??'')));
+  term.append(div);if(near||role==='user')term.scrollTop=term.scrollHeight;
+  return body;
+}
+function renderThreads(){
+  const root=$('thread-list'); if(!root)return;
+  root.replaceChildren(); const items=state.threads.length?state.threads:[{id:'main',title:'Main conversation'}];
+  for(const item of items){const btn=element('button','thread-button'+(state.thread===item.id?' active':''),item.title);btn.type='button';btn.dataset.thread=item.id;btn.title=item.title;btn.disabled=state.busy;root.append(btn);}
+  $('new-thread').disabled=state.busy||!state.auth?.token;
+  $('reload-thread').disabled=state.busy||!state.auth?.token;
+  for(const id of ['rename-thread','delete-thread'])if(has(id))$(id).disabled=state.busy||!state.auth?.token||state.thread==='main';
+  setText('thread-note',state.auth?.token?'Only eligible saved cloud chat is restored. Personal facts stay separate.':'Sign in for saved conversations.');
+}
+async function loadThreads(){
+  const token=state.auth?.token;if(!token){state.threads=[];renderThreads();return;}
+  const data=await softApi('/api/personal/conversations');if(state.auth?.token!==token)return;
+  if(data.ok===false){toast(data.error,true);return;}
+  state.threads=data.items||[];if(!state.threads.some(x=>x.id===state.thread))state.thread='main';renderThreads();
+}
+async function openThread(id){
+  if(state.busy||!state.auth?.token)return;
+  const token=state.auth.token;state.thread=id;setBusy(true);$('terminal').replaceChildren();
+  const data=await softApi(`/api/personal/conversations/${encodeURIComponent(id)}/turns`);
+  setBusy(false);
+  if(state.auth?.token!==token||state.thread!==id)return;
+  if(data.ok===false){toast(data.error,true);return;}
+  $('terminal').replaceChildren();
+  for(const turn of data.items||[]){logMessage('user',turn.question);logMessage('jarvis',`[${turn.provider}] ${turn.answer}`);}
+  if(!data.items?.length)logMessage('jarvis','No saved cloud chat in this conversation. Ask me something.');
+  $('terminal').scrollTop=$('terminal').scrollHeight;
+  if(state.page!=='dashboard')await switchPage('dashboard');
+}
+async function newThread(){
+  if(state.busy||!state.auth?.token)return;
+  const title=window.prompt('Name your conversation','New conversation');if(title===null)return;
+  const token=state.auth.token;
+  const data=await api('/api/personal/conversations',{method:'POST',body:JSON.stringify({title})});
+  if(state.auth?.token!==token)return;
+  await loadThreads();if(state.auth?.token===token)await openThread(data.conversation.id);
+}
+async function manageThread(remove=false){
+  if(state.busy||!state.auth?.token||state.thread==='main')return;
+  const token=state.auth.token,id=state.thread;
+  const current=state.threads.find(t=>t.id===id);
+  let title;
+  if(remove){if(!window.confirm('Delete this conversation and its saved turns? Personal facts are not deleted.'))return;}
+  else{title=window.prompt('Rename conversation',current?.title||'');if(title===null)return;}
+  setBusy(true);
+  try{await api(`/api/personal/conversations/${encodeURIComponent(id)}`,{method:remove?'DELETE':'PATCH',body:JSON.stringify({title})});}
+  finally{setBusy(false);}
+  if(state.auth?.token!==token)return;
+  if(remove){state.thread='main';$('terminal').replaceChildren();}
+  await loadThreads();if(remove&&state.auth?.token===token)await openThread('main');
+}
+let personalFactsGeneration=0;
+async function loadPersonalFacts(){
+  const token=state.auth?.token, generation=++personalFactsGeneration;
+  const root=$('personal-facts-list');if(!root)return;
+  root.replaceChildren();setText('personal-fact-detail','');
+  if(!token){root.textContent='Sign in to view your facts.';return;}
+  const data=await softApi(`/api/personal/facts?q=${encodeURIComponent($('personal-facts-query').value.trim())}`);
+  if(state.auth?.token!==token||generation!==personalFactsGeneration)return;
+  if(data.ok===false){root.textContent=data.error;return;}
+  for(const fact of data.items||[]){
+    const item=element('div','memory-item');item.append(element('b','',`#${fact.id} · ${fact.kind}`),element('div','',fact.text),element('div','meta',`Operator-reported · ${new Date(fact.updated*1000).toLocaleString()}`));
+    const history=element('button','mini-btn','History'),forget=element('button','mini-btn','Forget');
+    history.onclick=async()=>{const result=await softApi(`/api/personal/facts/${fact.id}`);if(state.auth?.token!==token||generation!==personalFactsGeneration)return;
+      if(result.ok===false){setText('personal-fact-detail',result.error);return;}
+      const f=result.fact;setText('personal-fact-detail',[`Current: ${f.current}`,...f.revisions.map(r=>`Previous: ${r.value} · ${new Date(r.valid_from*1000).toLocaleString()} → ${new Date(r.valid_to*1000).toLocaleString()}`),...(!f.revisions.length?['No earlier values recorded.']:[])].join('\n'));};
+    forget.onclick=async()=>{if(state.auth?.token!==token||!window.confirm(`Forget fact #${fact.id} and its revision history?`))return;const result=await softApi(`/api/personal/facts/${fact.id}`,{method:'DELETE'});if(state.auth?.token!==token)return;if(result.ok===false)toast(result.error,true);else await loadPersonalFacts();};
+    item.append(history,forget);root.append(item);
+  }
+  if(!data.items?.length)root.textContent='No matching personal facts.';
+}
+function setBusy(busy){state.busy=busy;setText('chat-status',busy?'PROCESSING…':'READY');$('command-form').querySelectorAll('button,textarea').forEach(el=>el.disabled=busy);$('chat-mode').disabled=busy;renderThreads();}
+
+function populateParticleField(id){
+  const field = $(id);
+  if(!field || field.dataset.ready) return;
+  field.dataset.ready = '1';
+  for(let i=0; i<90; i++){
+    const s = document.createElement('span');
+    const radius = 36 + Math.random() * 112;
+    const angle = Math.random() * Math.PI * 2;
+    s.style.left = `${124 + Math.cos(angle) * radius}px`;
+    s.style.top = `${124 + Math.sin(angle) * radius}px`;
+    s.style.opacity = (0.28 + Math.random() * 0.7).toFixed(2);
+    field.appendChild(s);
+  }
+}
+function makeParticles(){
+  populateParticleField('particle-field');
+  populateParticleField('particle-field-dashboard');
+}
+function sparkline(values, color='var(--cyan)'){
+  const points = values.map((v,i) => `${(i/(values.length-1))*100},${100-pct(v)}`).join(' ');
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/><polyline points="0,100 ${points} 100,100" fill="rgba(72,245,255,.08)" stroke="none"/></svg>`;
+}
+function syntheticSeries(seed=1, len=24){
+  let x = seed * 17;
+  return Array.from({length:len}, () => { x = (x*9301+49297)%233280; return 18 + (x/233280)*74; });
+}
+function card(label, value, sub=''){
+  return `<div class="status-card"><span>${esc(label)}</span><b>${esc(value)}</b>${sub ? `<div class="meta">${esc(sub)}</div>` : ''}</div>`;
+}
+function renderList(items, empty='No records.', mapper=null){
+  if(!Array.isArray(items) || !items.length) return `<div class="task"><strong>${esc(empty)}</strong></div>`;
+  return items.map(mapper || ((item) => `<div class="task"><strong>${esc(item.title || item.name || item.action || item.id || 'item')}</strong><div class="meta">${esc(item.status || item.created_at_iso || '')}</div></div>`)).join('');
+}
+
+function renderTemps(){
+  const rows = [['CPU','45C'],['GPU','42C'],['BOARD','36C'],['MEMORY','39C']];
+  setHTML('temperature-list', rows.map(([n,t]) => `<div class="spark-row"><span>${n}</span><b>${t}</b><div class="spark"></div></div>`).join(''));
+  setHTML('performance-chart', sparkline(syntheticSeries(5), 'var(--cyan)') + sparkline(syntheticSeries(9), 'var(--amber)') + sparkline(syntheticSeries(13), 'var(--green)'));
+}
+function renderTopbar(){
+  const top = state.overview?.topbar || {};
+  const summary = state.health?.summary || {};
+  setText('system-state-chip', top.autonomy_running ? 'autonomy active' : 'standby');
+  setText('core-subtitle', `${String(top.mode || 'normal').toUpperCase()} - ${top.security_enabled ? 'PROTECTING' : 'MONITORING'} - ${top.hardware_connected ? 'HARDWARE LINKED' : 'SIM MODE'}`);
+  const score = summary.ok ? 98 : 74;
+  setText('system-score', `${score}%`);
+}
+function renderAgents(){
+  const top = state.overview?.topbar || {};
+  const security = state.overview?.security || {};
+  const occupancy = state.overview?.occupancy || {};
+  const health = state.health?.summary || {};
+  const skills = state.brain?.skills || state.skills || {};
+  const agents = [
+    ['RECON','SURVEILLANCE',`${state.overview?.cameras?.length || 0} STREAMS`,health.vision_ready?'ACTIVE':'STANDBY','R',''],
+    ['ANALYST','DATA INTEL',`${skills.skill_count || 0} SKILLS`,'ACTIVE','A',''],
+    ['MEDIC','HEALTH SYSTEM',health.ok?'100%':'CHECK','ACTIVE','M',''],
+    ['ENGINEER','SYSTEMS',health.hardware_ready?'LINKED':'SIM','ACTIVE','E',''],
+    ['SECURITY','THREAT DEFENSE',security.armed_mode || top.security_mode || 'OFF',security.enabled?'ACTIVE':'MONITOR','S','amber'],
+    ['NAVIGATOR','ROUTING',top.mode || 'NORMAL','ACTIVE','N',''],
+    ['COMMS','RELAY',state.ws?.readyState === WebSocket.OPEN ? 'LIVE' : 'POLL','ACTIVE','C',''],
+    ['SENTINEL','AI GUARDIAN',occupancy.occupied ? 'PRESENT' : 'CLEAR','ACTIVE','X','']
+  ];
+  setHTML('agent-cards', agents.map(a => `<div class="agent-card ${a[5]}"><div class="agent-icon">${esc(a[4])}</div><div class="agent-info"><b>${esc(a[0])}</b><span>${esc(a[1])}</span><em>${esc(a[2])} // ${esc(a[3])}</em></div></div>`).join(''));
+}
+function renderDashboard(){
+  const top = state.overview?.topbar || {};
+  const aut = state.overview?.autonomy || {};
+  const memoryCount = (state.semantic?.summary?.count ?? state.semantic?.recent?.length ?? 0);
+  setHTML('system-kv', [['MODE',top.mode||'normal'],['AUTONOMY',top.autonomy_running?'ACTIVE':'STANDBY'],['SECURITY',top.security_mode||'off'],['HARDWARE',top.hardware_connected?'LINKED':'SIM'],['LOOP',aut.loop_count||0],['MEM ITEMS',memoryCount]].map(([k,v]) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join(''));
+  setText('network-latency', top.hardware_connected ? '12ms' : '36ms');
+  setHTML('network-kv', [['GLOBAL LINK','SECURE'],['LATENCY',top.hardware_connected?'12ms':'36ms'],['THROUGHPUT','1.2 Tbps'],['NODES','128.4K']].map(([k,v]) => `<span>${esc(k)}</span><b>${esc(v)}</b>`).join(''));
+  setHTML('diagnostic-kv', [['SYSTEMS','128/128'],['SERVICES','512/512'],['PROCESSES','1,247'],['THREADS','19,428'],['ERRORS',state.health?.summary?.missing_files?.length || 0]].map(([k,v]) => `<span>${esc(k)}</span><b>${esc(v)}</b>`).join(''));
+  renderEvents(state.overview?.events?.items || []);
+  renderJobs(state.jobs || []);
+  renderApprovals(state.approvals || []);
+  renderMemorySnapshot();
+  renderModules();
+  renderDock();
+}
+function renderEvents(items){
+  const html = (items || []).slice(0,8).map(ev => {
+    const level = String(ev.level || 'info').toLowerCase();
+    const label = level === 'error' ? 'critical' : level;
+    return `<div class="alert ${esc(label)}"><strong>${esc(label.toUpperCase())} // ${esc(ev.type || 'event')}</strong><div>${esc(json(ev.payload).slice(0,160))}</div><div class="meta">${esc(ev.timestamp_iso || '')} - ${esc(ev.source || 'system')}</div></div>`;
+  }).join('') || '<div class="alert"><strong>INFO</strong><div>No active alerts.</div></div>';
+  setHTML('events-feed', html);
+  setHTML('ops-events-feed', html);
+}
+function renderJobs(items){
+  state.jobs = items || [];
+  setHTML('jobs-list', state.jobs.slice(0,8).map((job,i) => {
+    const progress = job.status === 'done' ? 100 : job.status === 'running' ? 68 : job.status === 'failed' ? 100 : 26 + ((i*17)%50);
+    return `<div class="task"><strong>${esc(job.action || job.id || 'job')}</strong><div class="meta">${esc(job.status || 'queued')} - ${esc(job.created_at_iso || '')}</div><div class="task-progress"><i style="width:${progress}%"></i></div>${job.status === 'queued' ? `<button class="mini-btn ghost" data-cancel="${esc(job.id)}">Cancel</button>` : ''}</div>`;
+  }).join('') || '<div class="task"><strong>No queued jobs</strong><div class="meta">Task queue is clear.</div></div>');
+}
+function renderApprovals(items){
+  state.approvals = items || [];
+  const html = state.approvals.slice(0,8).map(a => `<div class="approval"><b>${esc(a.action || 'approval')}</b><div class="meta">${esc(a.status || 'pending')} - ${esc(a.requester || 'unknown')}</div><div class="approval-actions"><button class="mini-btn" data-approve="${esc(a.id)}">Approve</button><button class="mini-btn danger" data-reject="${esc(a.id)}">Reject</button></div></div>`).join('') || '<div class="approval"><b>No approvals pending</b><div class="meta">Owner/admin queue is clear.</div></div>';
+  setHTML('security-approvals', html);
+}
+function renderMemorySnapshot(){
+  const recent = state.semantic?.recent || [];
+  const count = state.semantic?.summary?.count ?? recent.length ?? 0;
+  setText('memory-stat', `${count} items`);
+  const meter = $('memory-meter'); if(meter) meter.style.width = `${pct(Math.min(100, count * 8))}%`;
+}
+function renderModules(){
+  const summary = state.health?.summary || {};
+  const registry = state.skills || {};
+  const modules = [
+    ['VISION',summary.vision_ready?'ACTIVE':'MISSING','VIS'],
+    ['VOICE',summary.voice_ready?'ACTIVE':'MISSING','VOC'],
+    ['LANGUAGE',state.brain?.assistant_ready?'ACTIVE':'READY','AI'],
+    ['MEMORY',`${state.brain?.semantic_memory_items ?? state.semantic?.summary?.count ?? 0} ITEMS`,'MEM'],
+    ['SKILLS',`${registry.skill_count ?? state.brain?.skills?.skill_count ?? 0} MODS`,'SKL'],
+    ['SECURITY',state.overview?.security?.enabled?'ARMED':'OFF','SEC']
+  ];
+  setText('module-count', `${registry.function_count ?? state.brain?.skills?.function_count ?? '--'} funcs`);
+  setHTML('module-grid', modules.map(m => `<div class="module-card status-card"><b>${esc(m[2])} ${esc(m[0])}</b><div class="meta">${esc(m[1])}</div></div>`).join(''));
+}
+function renderDock(){
+  const top = state.overview?.topbar || {};
+  const ds = top.autonomy_running ? '2.4 Tbps' : '1.2 Tbps';
+  const cpu = top.autonomy_running ? '31%' : '23%';
+  const gpu = top.hardware_connected ? '18%' : 'SIM';
+  for(const id of ['data-stream','ops-data-stream']) setText(id, ds);
+  for(const id of ['cpu-stat','ops-cpu-stat']) setText(id, cpu);
+  for(const id of ['gpu-stat','ops-gpu-stat']) setText(id, gpu);
+}
+
+function hudStatusClass(text){
+  const value = String(text || '').toLowerCase();
+  if(['online','connected','ready','active','available','armed','live','ok','linked'].some(k => value.includes(k))) return 'good';
+  if(['warn','standby','poll','queued','sim','limited','pending'].some(k => value.includes(k))) return 'warn';
+  if(['offline','error','failed','missing','disabled','unavailable','blocked'].some(k => value.includes(k))) return 'bad';
+  return '';
+}
+function hudRow(label, value, detail='', cls='hud-item'){
+  const badge = hudStatusClass(value);
+  return `<div class="${cls}"><span>${esc(label)}</span><b class="${badge}">${esc(value)}</b>${detail ? `<small>${esc(detail)}</small>` : ''}</div>`;
+}
+function shortTimeSince(ms){
+  const seconds = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  if(h) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+function renderCommandCenter(){
+  const top = state.overview?.topbar || {};
+  const summary = state.health?.summary || {};
+  const count = state.semantic?.summary?.count ?? state.semantic?.recent?.length ?? 0;
+  const jobs = state.jobs || [];
+  const approvals = state.approvals || [];
+  const events = state.overview?.events?.items || [];
+  const skills = state.skills || {};
+  const role = state.auth?.role || 'guest';
+  const cameras = state.overview?.cameras?.length || 0;
+  const uptime = shortTimeSince(Date.now() - state.startedAt);
+  const assistantModel = state.brain?.model || state.brain?.assistant_model || 'Nemotron';
+  const connectedApps = [state.ws?.readyState === WebSocket.OPEN, Boolean(state.spotify?.status?.configured), cameras > 0, Boolean(state.auth?.token)].filter(Boolean).length + 4;
+
+  setText('hud-health-score', summary.ok ? '100' : '74');
+  setHTML('hud-system-overview', [
+    hudRow('Mode', String(top.mode || 'normal').toUpperCase(), top.security_mode ? `security ${top.security_mode}` : 'system posture'),
+    hudRow('Autonomy', top.autonomy_running ? 'ACTIVE' : 'STANDBY', `${state.overview?.autonomy?.loop_count || 0} loops`),
+    hudRow('Hardware', top.hardware_connected ? 'LINKED' : 'SIM MODE', summary.hardware_ready ? 'device bridge ready' : 'software-only'),
+    hudRow('Memory', `${count} ITEMS`, 'semantic + personal layers')
+  ].join(''));
+
+  setHTML('hud-devices', [
+    hudRow('WebSocket', state.ws?.readyState === WebSocket.OPEN ? 'LIVE' : 'POLLING', 'dashboard transport', 'hud-device'),
+    hudRow('Cameras', cameras ? `${cameras} ONLINE` : 'NO CAMERAS', 'vision registry', 'hud-device'),
+    hudRow('Voice', summary.voice_ready ? 'READY' : 'LIMITED', summary.tts_ready ? 'tts linked' : 'stt/tts check', 'hud-device'),
+    hudRow('Spotify', state.spotify?.status?.configured ? 'CONFIGURED' : 'OFFLINE', state.spotify?.status?.has_tokens ? 'tokens present' : 'link pending', 'hud-device')
+  ].join(''));
+
+  setHTML('hud-workspace', [
+    hudRow('Operator', state.auth?.name || 'Guest', `${role} session`, 'hud-item'),
+    hudRow('Conversation', state.thread || 'main', state.auth?.token ? 'personal scope active' : 'unsigned workspace', 'hud-item'),
+    hudRow('Cloud Context', state.auth?.token ? 'AVAILABLE' : 'LOCKED', 'per conversation privacy supported', 'hud-item'),
+    hudRow('Skills', `${skills.skill_count ?? state.brain?.skills?.skill_count ?? '--'} MODULES`, `${skills.function_count ?? state.brain?.skills?.function_count ?? '--'} functions`, 'hud-item')
+  ].join(''));
+
+  setHTML('hud-important-alerts', events.slice(0,4).map(ev => hudRow((ev.type || 'event').toUpperCase(), String(ev.level || 'info').toUpperCase(), `${ev.source || 'system'} · ${ev.timestamp_iso || ''}`, 'hud-alert')).join('') || hudRow('Status', 'CLEAR', 'No active alerts', 'hud-alert'));
+
+  setText('hud-ai-model', assistantModel);
+  setText('hud-ai-model-sub', summary.assistant_ready ? 'reasoning online' : 'assistant unavailable');
+  setText('hud-ai-providers', `${summary.assistant_ready ? 2 : 1} ready`);
+  setText('hud-ai-providers-sub', summary.vision_ready ? 'text + camera' : 'text only');
+  setText('hud-voice-state', summary.voice_ready ? 'ON' : 'LIMITED');
+  setText('hud-voice-sub', summary.tts_ready ? 'listen + speak' : 'check voice dependencies');
+  setText('hud-connected-apps', String(connectedApps));
+  setText('hud-connected-apps-sub', `${cameras} cameras / ws ${state.ws?.readyState === WebSocket.OPEN ? 'live' : 'poll'}`);
+  setText('hud-memory-load', `${Math.min(100, Math.max(8, count * 7))}%`);
+  setText('hud-memory-sub', `${count} indexed memory items`);
+  setText('hud-runtime', uptime);
+  setText('hud-runtime-sub', 'since dashboard launch');
+
+  setText('hud-core-mode', String(top.mode || 'normal').toUpperCase());
+  setText('hud-core-summary', summary.ok ? 'All primary systems operational.' : 'One or more subsystems need attention.');
+  setText('hud-command-subtitle', `${summary.assistant_ready ? 'AI ready' : 'AI degraded'} · ${summary.vision_ready ? 'camera online' : 'camera unavailable'} · ${summary.hardware_ready ? 'hardware linked' : 'simulation mode'}`);
+  setText('hud-readiness-sub', `${summary.ok ? 3 : 2}/3 core services ready`);
+  setHTML('hud-readiness', [
+    hudRow('Reasoning', summary.assistant_ready ? 'READY' : 'CHECK', assistantModel),
+    hudRow('Vision', summary.vision_ready ? 'READY' : 'OFFLINE', cameras ? `${cameras} camera source(s)` : 'enable camera bridge'),
+    hudRow('Memory', 'READY', `${count} recalled items`)
+  ].join(''));
+  setHTML('hud-current-workspace', [
+    hudRow('Mode', String(top.mode || 'normal').toUpperCase(), 'primary control plane'),
+    hudRow('Security', String(top.security_mode || 'off').toUpperCase(), top.security_enabled ? 'guardrails engaged' : 'monitor only'),
+    hudRow('Project', 'JARVIS', 'current active workspace'),
+    hudRow('Thread', state.thread || 'main', 'conversation context')
+  ].join(''));
+
+  setHTML('hud-active-tasks', renderList(jobs.slice(0,6), 'No queued jobs', job => {
+    const progress = job.status === 'done' ? 100 : job.status === 'running' ? 68 : job.status === 'failed' ? 100 : 26;
+    return `<div class="task"><strong>${esc(job.action || job.id || 'job')}</strong><div class="meta">${esc(job.status || 'queued')} · ${esc(job.created_at_iso || '')}</div><div class="task-progress"><i style="width:${progress}%"></i></div></div>`;
+  }));
+
+  setHTML('hud-current-ops', [
+    hudRow('Security Scan', state.overview?.security?.enabled ? 'RUNNING' : 'MONITORING', state.overview?.security?.armed_mode || 'off'),
+    hudRow('Memory Indexing', 'RUNNING', `${count} indexed items`),
+    hudRow('Context Routing', summary.assistant_ready ? 'ACTIVE' : 'DEGRADED', summary.vision_ready ? 'multimodal route' : 'text route only'),
+    hudRow('Task Queue', jobs.length ? `${jobs.length} ACTIVE` : 'IDLE', jobs[0]?.action || 'no pending tasks')
+  ].join(''));
+
+  const needs = approvals.slice(0,4).map(a => hudRow(a.action || 'approval', String(a.status || 'pending').toUpperCase(), `${a.requester || 'unknown'} requested access`));
+  if(!needs.length){
+    if(events.length) needs.push(...events.slice(0,3).map(ev => hudRow(ev.type || 'review', String(ev.level || 'info').toUpperCase(), `${ev.source || 'system'} requires review`)));
+    else needs.push(hudRow('Queue', 'CLEAR', 'No approvals or blockers waiting.'));
+  }
+  setHTML('hud-needs-you', needs.join(''));
+
+  setHTML('hud-llm-status', [
+    hudRow('NVIDIA Reasoning', summary.assistant_ready ? 'CONNECTED' : 'OFFLINE', assistantModel, 'hud-provider'),
+    hudRow('NVIDIA Vision', summary.vision_ready ? 'READY' : 'UNAVAILABLE', cameras ? `${cameras} camera source(s)` : 'no camera source', 'hud-provider'),
+    hudRow('Personal Memory', 'LOCAL ONLY', 'never auto-uploaded', 'hud-provider'),
+    hudRow('Web Interface', state.ws?.readyState === WebSocket.OPEN ? 'LIVE' : 'POLLING', 'command center transport', 'hud-provider')
+  ].join(''));
+
+  setText('hud-network-health', state.ws?.readyState === WebSocket.OPEN ? 'LIVE' : 'POLL');
+  setText('hud-mode-footer', String(top.mode || 'normal').toUpperCase());
+  const who = state.auth ? `${state.auth.name} // ${state.auth.role}` : 'guest';
+  setText('operator-meta', who);
+  setText('ops-operator-meta', who);
+}
+
+
+async function loadCore(){
+  const [health, brain, skills, semantic, overview, jobs, approvals] = await Promise.all([
+    softApi('/api/health'), softApi('/api/brain/status'), softApi('/api/skills/registry'), softApi('/api/memory/semantic?limit=12'), softApi('/api/monitor/overview'), softApi('/api/jobs'), softApi('/api/approvals?limit=20')
+  ]);
+  state.health = health.ok === false ? null : health;
+  state.brain = brain.status || null;
+  state.skills = skills.registry || null;
+  state.semantic = semantic.ok === false ? null : semantic;
+  state.overview = overview.overview || null;
+  state.jobs = jobs.items || overview.jobs?.recent || [];
+  state.approvals = approvals.items || [];
+  renderTopbar(); renderAgents(); renderDashboard(); renderCommandCenter(); renderTemps();
+}
+
+async function loadSystemPage(){
+  const data = await softApi('/api/system/diagnostics');
+  if(data.ok === false){ setHTML('system-health', card('Status','ERROR',data.error)); setJSON('system-json', data); return; }
+  const summary = data.health?.summary || {};
+  setHTML('system-health', [
+    card('Core OK', boolText(summary.ok), summary.ok ? 'runtime passed' : 'check diagnostics'),
+    card('Assistant', boolText(summary.assistant_ready)), card('Dashboard', boolText(summary.dashboard_ready)), card('WebSocket', boolText(summary.websocket_ready)), card('Voice', boolText(summary.voice_ready)), card('TTS', boolText(summary.tts_ready)), card('Vision', boolText(summary.vision_ready)), card('Hardware', boolText(summary.hardware_ready))
+  ].join(''));
+  const imports = data.health?.details?.imports || {};
+  setHTML('system-capabilities', Object.entries(imports).map(([name, item]) => `<div class="status-card"><b>${esc(name)}</b><div class="meta">${item.available ? 'available' : 'missing'}</div>${item.error ? `<div class="meta">${esc(item.error)}</div>` : ''}</div>`).join(''));
+  setHTML('system-overview', [card('Active User', data.monitor?.topbar?.active_user || 'none'), card('Mode', data.monitor?.topbar?.mode || 'normal'), card('Security', data.monitor?.topbar?.security_mode || 'off'), card('Autonomy', data.monitor?.topbar?.autonomy_running ? 'running' : 'stopped'), card('Skills', data.brain?.skills?.skill_count || '--'), card('Functions', data.brain?.skills?.function_count || '--')].join(''));
+  setHTML('system-jobs', renderList(data.jobs?.recent || [], 'No worker jobs.', job => `<div class="task"><strong>${esc(job.action || job.id)}</strong><div class="meta">${esc(job.status || '')}</div></div>`));
+  setJSON('system-json', data);
+}
+async function loadNetworkPage(){
+  const data = await softApi('/api/network/status');
+  if(data.ok === false){ setHTML('network-status', card('Network API','ERROR',data.error)); return; }
+  setHTML('network-status', [card('Socket Mode', data.websocket?.mode || 'polling'), card('Socket Available', boolText(data.websocket?.available)), card('Active User', data.active_user || 'none'), card('Present Users', (data.present_users || []).length), card('Recent Events', (data.recent_events || []).length), card('Autonomy Events', (data.autonomy_events || []).length)].join(''));
+  setJSON('network-sessions', {auth_sessions:data.auth_sessions, operator_sessions:data.operator_sessions, present_users:data.present_users});
+  setHTML('network-events', (data.recent_events || []).slice(0,20).map(ev => `<div class="alert ${esc(ev.level || 'info')}"><strong>${esc(ev.type || 'event')}</strong><div>${esc(json(ev.payload).slice(0,220))}</div><div class="meta">${esc(ev.timestamp_iso || '')} - ${esc(ev.source || '')}</div></div>`).join('') || '<div class="alert"><strong>No events</strong></div>');
+  setJSON('network-autonomy', data.autonomy_events || []);
+}
+async function loadMemoryPage(){
+  await loadPersonalFacts();
+  const [semantic, status, room, identities, knowledge] = await Promise.all([softApi('/api/memory/semantic?limit=30'), softApi('/api/status'), softApi('/api/room-map/summary'), softApi('/api/identity/list'), softApi('/api/knowledge/status')]);
+  state.semantic = semantic.ok === false ? null : semantic;
+  renderMemoryResults(semantic.recent || semantic.items || []);
+  const summary = semantic.summary || {};
+  setHTML('memory-summary', [card('Semantic Items', summary.count ?? 0), card('Top Tags', (summary.top_tags || []).length), card('Tasks', (status.tasks || []).length), card('Memory Notes', Object.keys(status.memory || {}).length)].join(''));
+  setHTML('memory-tasks', renderList(status.tasks || [], 'No tasks saved.', task => `<div class="task"><strong>${esc(typeof task === 'string' ? task : task.title || task.name || 'task')}</strong><div class="meta">${esc(typeof task === 'object' ? task.status || '' : '')}</div></div>`));
+  setJSON('memory-room', room.result || room);
+  setJSON('memory-identities', identities.items || identities.result || identities);
+  state.knowledge = knowledge.status || null;
+  renderKnowledgeSummary();
+}
+
+function renderKnowledgeSummary(){
+  const status = state.knowledge || {};
+  const cats = status.categories || {};
+  setHTML('knowledge-summary', [
+    card('Knowledge Entries', status.entries ?? '--'),
+    card('Categories', Object.keys(cats).length),
+    card('User Saved', status.user_saved_entries ?? 0),
+    card('Version', status.version || '10.7')
+  ].join(''));
+  const topCats = Object.entries(cats).slice(0,12).map(([name,count]) => `<div class="memory-item"><b>${esc(name)}</b><div>${esc(count)} entries</div></div>`).join('');
+  if(!has('knowledge-results')) return;
+  if(!$('knowledge-results').innerHTML.trim()) setHTML('knowledge-results', topCats || '<div class="memory-item"><b>No knowledge status loaded.</b></div>');
+}
+async function searchKnowledge(answerMode=false){
+  const query = $('knowledge-search-input')?.value.trim();
+  if(!query) return toast('Enter a knowledge query first.', true);
+  const path = answerMode ? `/api/knowledge/answer?q=${encodeURIComponent(query)}` : `/api/knowledge/search?q=${encodeURIComponent(query)}&limit=12`;
+  const data = await softApi(path);
+  if(data.ok === false) return toast(data.error, true);
+  if(answerMode){
+    const result = data.result || {};
+    setHTML('knowledge-results', `<div class="memory-item"><b>${esc(result.title || 'Local answer')}</b><div>${esc(result.answer || result.message || 'No answer found.')}</div><div class="meta">confidence=${esc(result.confidence ?? 0)} category=${esc(result.category || '')}</div></div>`);
+  } else {
+    const items = data.items || [];
+    setHTML('knowledge-results', items.map(item => `<div class="memory-item"><b>${esc(item.title || item.question || item.id)}</b><div>${esc(item.answer || '').slice(0,700)}</div><div class="meta">score=${esc(item.score)} category=${esc(item.category || '')}</div></div>`).join('') || '<div class="memory-item"><b>No local knowledge matches.</b></div>');
+  }
+}
+
+function renderMemoryResults(items){
+  setHTML('memory-results', (items || []).map(item => `<div class="memory-item"><b>${esc(item.source || item.id || 'memory')}</b><div>${esc(item.text || item.value || json(item)).slice(0,600)}</div><div class="meta">${esc(item.created_at_iso || '')} ${item.score !== undefined ? ' score=' + esc(item.score) : ''}</div></div>`).join('') || '<div class="memory-item"><b>No memory records</b><div>Save a memory or run a search.</div></div>');
+}
+async function searchMemory(){
+  const query = $('memory-search-input').value.trim();
+  if(!query){ await loadMemoryPage(); return; }
+  const data = await softApi(`/api/memory/search?q=${encodeURIComponent(query)}&limit=30`);
+  if(data.ok === false) return toast(data.error, true);
+  renderMemoryResults(data.items || []);
+}
+async function saveMemory(){
+  const text = $('memory-save-text').value.trim();
+  const tags = $('memory-save-tags').value.trim();
+  if(!text) return toast('Write memory text first.', true);
+  const data = await softApi('/api/memory/save', {method:'POST', body:JSON.stringify({text, tags})});
+  if(data.ok === false) return toast(data.error, true);
+  $('memory-save-text').value = '';
+  setText('memory-save-status', 'Saved to semantic memory.');
+  toast('Memory saved.');
+  await loadMemoryPage();
+}
+async function loadSecurityPage(){
+  const [sec, policy, audit, approvals] = await Promise.all([softApi('/api/security/status'), softApi('/api/policy/status'), softApi('/api/audit/log'), softApi('/api/approvals?limit=20')]);
+  setHTML('security-status', [card('Security', sec.summary?.enabled ? 'ARMED' : 'OFF'), card('Mode', sec.summary?.mode || sec.mode_summary || 'unknown'), card('Policy', policy.summary_structured?.enabled ? 'ENABLED' : 'CHECK'), card('Alerts', sec.summary?.alerts?.length || 0)].join(''));
+  setJSON('security-audit', audit.result || audit);
+  renderApprovals(approvals.items || []);
+}
+async function policyCheck(){
+  const action = $('policy-action-input').value.trim();
+  const data = await softApi(`/api/policy/check?action=${encodeURIComponent(action)}`);
+  setJSON('policy-check-output', data.result || data);
+}
+async function loadToolsPage(){
+  const tokenAtStart = state.auth?.token || null;
+  const [skills, routines, behavior, graph, cameras, intelligence, model, personal, usage] = await Promise.all([
+    softApi('/api/skills/registry'),
+    softApi('/api/routines/status'),
+    softApi('/api/behavior/status'),
+    softApi('/api/graph/show'),
+    softApi('/api/cameras'),
+    softApi('/api/tool-intelligence/status'),
+    softApi('/api/model-router/status'),
+    softApi('/api/personal/status'),
+    softApi('/api/ai/usage')
+  ]);
+  if((state.auth?.token || null) !== tokenAtStart) return;
+  setText('personal-intelligence-summary', personal.status || personal.error || 'Unavailable');
+  setText('ai-usage-output', usage.report || usage.error || 'Unavailable');
+  state.skills = skills.registry || state.skills;
+  renderSkillRegistry();
+  const ti = intelligence.status || {};
+  setHTML('tool-intelligence-status', [
+    card('V10.7 Tools', ti.tool_intelligence_tools ?? '--'),
+    card('Categories', Object.keys(ti.categories || {}).length),
+    card('Registry Skills', ti.skill_registry?.skill_count ?? '--'),
+    card('Functions', ti.skill_registry?.function_count ?? '--'),
+    card('Guardrails', ti.guardrails?.enabled ? 'ENABLED' : 'OFF'),
+    card('Model Route', ti.model_router?.route || ti.model_router?.selection?.route || '--')
+  ].join(''));
+  const ai = model.status?.providers || {};
+  setHTML('ai-provider-summary', [card('Text Provider', ai.preferred_provider || 'offline'), card('Text Model', ai.text_model || '--'), card('NVIDIA Key', ai.has_nvidia_api_key ? 'CONFIGURED' : 'MISSING'), card('Last Cloud Request', ai.last_text_request?.provider ? `${ai.last_text_request.provider}: ${ai.last_text_request.outcome}` : 'NOT TESTED'), card('OpenAI Fallback', ai.openai_fallback_enabled ? 'ON' : 'OFF'), card('Camera Vision', ai.camera_vision_provider || 'unavailable'), card('Camera Model', ai.camera_vision_model || '--'), card('Last NVIDIA Camera Request', ai.last_camera_request?.provider ? `${ai.last_camera_request.provider}: ${ai.last_camera_request.outcome}` : 'NOT TESTED')].join(''));
+  setJSON('model-router-output', model.status || model);
+  setHTML('tools-routines', [card('Routines', routines.summary || 'ready'), card('Active Now', routines.active || 'none')].join(''));
+  setHTML('tools-behavior', [card('Behavior', behavior.result || 'ready')].join(''));
+  setJSON('tools-graph', graph.result || graph);
+  setHTML('tools-cameras', (cameras.items || []).slice(0,6).map(cam => `<div class="camera-tile"><b>${esc(cam.label || cam.name)}</b><div class="meta">${esc(cam.zone || 'unknown zone')} - ${cam.enabled ? 'enabled' : 'disabled'}</div><div class="camera-preview"></div><button class="mini-btn" data-capture="${esc(cam.name)}">Capture</button></div>`).join('') || '<div class="camera-tile"><b>No cameras</b><div class="meta">No camera registry entries.</div></div>');
+}
+function renderSkillRegistry(){
+  const registry = state.skills || {};
+  const filter = (has('skill-filter') ? $('skill-filter').value : '').toLowerCase().trim();
+  const skills = registry.skills || [];
+  const html = skills.filter(skill => {
+    const hay = `${skill.name} ${(skill.functions || []).join(' ')}`.toLowerCase();
+    return !filter || hay.includes(filter);
+  }).map(skill => `<div class="tool-card"><b>${esc(skill.name)} (${esc(skill.function_count || 0)})</b>${(skill.functions || []).slice(0,12).map(fn => `<span>${esc(fn)}</span>`).join('')}${(skill.functions || []).length > 12 ? `<div class="meta">+${skill.functions.length - 12} more</div>` : ''}</div>`).join('') || '<div class="tool-card"><b>No tools matched.</b></div>';
+  setHTML('tools-registry', html);
+}
+async function runToolCommand(){
+  const input = $('tool-command-input');
+  const command = input?.value.trim();
+  if(!command) return toast('Enter a tool command first.', true);
+  const data = await softApi('/api/tools/run', {method:'POST', body:JSON.stringify({command})});
+  setJSON('tool-run-output', data);
+  if(data.ok === false || data.matched === false) toast(data.error || data.message || 'No matching tool.', true);
+  else toast(`Ran ${data.tool || 'tool'}.`);
+}
+async function recommendToolCommand(){
+  const query = $('tool-recommend-input')?.value.trim() || '';
+  const data = await softApi(`/api/tool-intelligence/recommend?q=${encodeURIComponent(query)}&limit=8`);
+  const items = data.recommendations || [];
+  setHTML('tool-recommendations', items.map(item => `<div class="task"><strong>${esc(item.name)}</strong><div class="meta">${esc(item.category)} score=${Number(item.score || 0).toFixed(2)}</div><div>${esc(item.description)}</div></div>`).join('') || '<div class="task"><strong>No recommendations</strong><div class="meta">Try describing the task differently.</div></div>');
+}
+async function buildWorkflowFromToolBox(){
+  const command = $('tool-command-input')?.value.trim() || $('command-input')?.value.trim() || 'brain status and then skill registry';
+  const data = await softApi('/api/workflow/build', {method:'POST', body:JSON.stringify({command})});
+  setJSON('tools-graph', data.workflow || data);
+  if(data.text) toast('Workflow planned.');
+}
+async function loadConfigPage(){
+  const data = await softApi('/api/config/summary');
+  if(data.ok === false){ setJSON('config-json', data); return; }
+  setText('config-mode', data.state?.mode || 'normal');
+  setText('config-project', data.state?.active_project || 'Jarvis');
+  setHTML('config-operator', [card('Active User', data.active_user || 'none'), card('Present Users', (data.present_users || []).length), card('Operators', (data.operators || []).length), card('Identities', (data.identities || []).length)].join(''));
+  setJSON('config-json', data);
+  setJSON('config-operators', data.operators || []);
+  setJSON('config-policy', {policy:data.policy, recovery:data.recovery, capabilities:data.capabilities});
+}
+
+async function refreshCurrentPage(){
+  await loadCore();
+  if(state.page === 'system') await loadSystemPage();
+  if(state.page === 'network') await loadNetworkPage();
+  if(state.page === 'memory') await loadMemoryPage();
+  if(state.page === 'security') await loadSecurityPage();
+  if(state.page === 'tools') await loadToolsPage();
+  if(state.page === 'config') await loadConfigPage();
+}
+async function switchPage(page){
+  state.page = page;
+  document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+  document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section.id === `page-${page}`));
+  await refreshCurrentPage();
+}
+async function queueAction(action){
+  const data = await api('/api/jobs/enqueue', {method:'POST', body:JSON.stringify({action})});
+  if(data.approval_required){ toast(`Approval requested for ${action}`); await loadSecurityPage().catch(()=>{}); return; }
+  toast(`Queued ${data.job?.action || action}`);
+  await refreshCurrentPage();
+}
+async function streamCloud(question, valid){
+  const headers={'Content-Type':'application/json','X-Conversation-ID':state.thread};
+  if(state.auth?.token)headers['X-Operator-Token']=state.auth.token;
+  const response=await fetch('/api/chat/stream',{method:'POST',headers,body:JSON.stringify({question})});
+  if(!response.ok)throw new Error((await response.json()).error||'Cloud stream unavailable.');
+  const reader=response.body.getReader(), decoder=new TextDecoder();let buffer='',body=null,partial='',finished=false;
+  try{
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      if(!valid()){await reader.cancel();return;}
+      buffer+=decoder.decode(value,{stream:true});let boundary;
+      while((boundary=buffer.indexOf('\n\n'))>=0){
+        const line=buffer.slice(0,boundary);buffer=buffer.slice(boundary+2);
+        if(!line.startsWith('data: '))continue;
+        const item=JSON.parse(line.slice(6));
+        if(item.type==='delta'){
+          if(!body)body=logMessage('jarvis','');partial+=item.text;body.textContent=partial;
+          const term=$('terminal');term.scrollTop=term.scrollHeight;
+        }else if(item.type==='done'){
+          if(body){const msg=body.parentElement;msg.remove();}
+          logMessage('jarvis',item.text);finished=true;
+        }
+      }
+    }
+    if(!finished&&valid()){if(body)body.parentElement.remove();throw new Error('Stream ended before completion; request not replayed.');}
+  }finally{reader.releaseLock();}
+}
+async function runCommand(command){
+  if(state.busy)return;
+  const tokenAtStart=state.auth?.token||null, threadAtStart=state.thread, start=performance.now();
+  const mode=$('chat-mode').value;
+  const routed=mode==='local'?`local chat: ${command}`:mode==='chat'?`chat: ${command}`:command;
+  logMessage('user',command);setBusy(true);
+  try{
+    if(mode==='chat'){
+      await streamCloud(command,()=> (state.auth?.token||null)===tokenAtStart&&state.thread===threadAtStart);
+      if((state.auth?.token||null)===tokenAtStart&&state.thread===threadAtStart)setText('chat-route',`Cloud chat · ${((performance.now()-start)/1000).toFixed(2)}s`);
+      return;
+    }
+    const data=await api('/api/command',{method:'POST',body:JSON.stringify({command:routed})});
+    if((state.auth?.token||null)!==tokenAtStart||state.thread!==threadAtStart)return;
+    logMessage('jarvis',data.result||'Command completed.');
+    setText('chat-route',`${data.route||'command'} · ${((performance.now()-start)/1000).toFixed(2)}s`);
+    await Promise.allSettled([loadCore(),loadSpotify()]);
+  }catch(error){if((state.auth?.token||null)===tokenAtStart&&state.thread===threadAtStart)logMessage('jarvis',error.message,true);}
+  finally{setBusy(false);$('command-input').focus();}
+}
+
+function browserSpeechSupported(){
+  return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+function speakInBrowser(text){
+  if(!text || !('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(String(text).slice(0, 800));
+    utterance.rate = 1.02;
+    utterance.pitch = 0.95;
+    utterance.volume = 1;
+    window.speechSynthesis.speak(utterance);
+  } catch(_error){
+    // Browser TTS is optional; never break command execution because of it.
+  }
+}
+
+function listenWithBrowserMic(){
+  return new Promise((resolve, reject) => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SpeechRecognition){
+      reject(new Error('Browser speech recognition is not supported in this browser. Use Chrome or Edge, or use the Python microphone fallback.'));
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = localStorage.getItem('jarvisSpeechLang') || 'en-US';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    let transcript = '';
+    let settled = false;
+    let started = false;
+
+    const finish = (value) => {
+      if(settled) return;
+      settled = true;
+      try { recognition.stop(); } catch(_error) {}
+      resolve(String(value || '').trim());
+    };
+    const fail = (message) => {
+      if(settled) return;
+      settled = true;
+      try { recognition.stop(); } catch(_error) {}
+      reject(new Error(message));
+    };
+
+    recognition.onstart = () => {
+      started = true;
+      toast('Browser microphone is listening...');
+    };
+    recognition.onresult = (event) => {
+      for(let i = event.resultIndex; i < event.results.length; i++){
+        if(event.results[i].isFinal && event.results[i][0]){
+          transcript += event.results[i][0].transcript + ' ';
+        }
+      }
+      if(transcript.trim()) finish(transcript);
+    };
+    recognition.onerror = (event) => {
+      const code = event?.error || 'unknown';
+      if(code === 'not-allowed' || code === 'service-not-allowed'){
+        fail('Chrome/Edge microphone permission is blocked. Click the site icon near 127.0.0.1, allow Microphone, then press MIC again.');
+      } else if(code === 'no-speech'){
+        fail('I did not hear speech. Press MIC and speak after the browser microphone prompt/listening indicator appears.');
+      } else if(code === 'audio-capture'){
+        fail('No microphone input device was found by the browser. Check Windows input device settings.');
+      } else {
+        fail(`Browser microphone error: ${code}`);
+      }
+    };
+    recognition.onend = () => {
+      if(settled) return;
+      if(transcript.trim()) finish(transcript);
+      else fail(started ? 'I did not hear speech. Try again closer to the microphone.' : 'Browser microphone did not start. Check Chrome/Edge microphone permission.');
+    };
+
+    try { recognition.start(); }
+    catch(error){ fail(`Could not start browser microphone: ${error.message || error}`); }
+
+    setTimeout(() => {
+      if(!settled && !transcript.trim()) fail('Listening timed out. Press MIC again and speak clearly.');
+    }, 14000);
+  });
+}
+
+async function runVoiceCommand(){
+  if(state.busy)return;
+  const tokenAtStart = state.auth?.token || null;
+  const btn = $('mic-btn');
+  setBusy(true);
+  if(btn){
+    btn.disabled = true;
+    btn.classList.add('listening');
+    btn.textContent = 'LISTEN';
+  }
+
+  try{
+    if(browserSpeechSupported()){
+      logMessage('jarvis', 'Browser microphone listening. Allow Chrome/Edge microphone access if prompted, then speak clearly.');
+      const heard = await listenWithBrowserMic();
+      if((state.auth?.token || null) !== tokenAtStart) return;
+      if(!heard){
+        logMessage('jarvis', 'I did not hear anything.');
+        return;
+      }
+      logMessage('user', heard);
+      const mode=$('chat-mode').value;
+      const command=mode==='local'?`local chat: ${heard}`:mode==='chat'?`chat: ${heard}`:heard;
+      const data = await api('/api/command', {method:'POST', body:JSON.stringify({command, source:'browser_mic'})});
+      if((state.auth?.token || null) !== tokenAtStart) return;
+      const answer = data.result || 'Voice command completed.';
+      logMessage('jarvis', answer);
+      speakInBrowser(answer);
+      await Promise.allSettled([loadCore(), loadMemoryPage(), loadSpotify()]);
+      return;
+    }
+
+    if($('chat-mode').value!=='auto'){logMessage('jarvis','Python microphone fallback supports Auto mode only. Use browser microphone or type the question.');return;}
+    logMessage('jarvis', 'Browser speech recognition is unavailable. Falling back to Python microphone capture...');
+    const data = await api('/api/voice/listen', {
+      method:'POST',
+      body:JSON.stringify({timeout:7, phrase_time_limit:12, speak:true})
+    });
+    if((state.auth?.token || null) !== tokenAtStart) return;
+    if(data.heard){
+      logMessage('user', data.heard);
+      logMessage('jarvis', data.result || 'Voice command completed.');
+    } else {
+      logMessage('jarvis', data.result || 'I did not hear anything.');
+    }
+    await Promise.allSettled([loadCore(), loadMemoryPage(), loadSpotify()]);
+  } catch(error){
+    if((state.auth?.token||null)===tokenAtStart)logMessage('jarvis', `Microphone error: ${error.message}`, true);
+    toast(`Microphone error: ${error.message}`, true);
+  } finally {
+    setBusy(false);
+    if(btn){
+      btn.disabled = false;
+      btn.classList.remove('listening');
+      btn.textContent = 'MIC';
+    }
+  }
+}
+async function postEndpoint(path, body={}){
+  const data = await softApi(path, {method:'POST', body:JSON.stringify(body)});
+  if(data.ok === false){ toast(data.error, true); return data; }
+  toast(`${path} completed.`);
+  await refreshCurrentPage();
+  return data;
+}
+async function loginOperator(name, pin){
+  const data = await api('/api/auth/login', {method:'POST', body:JSON.stringify({name, pin})});
+  setAuthSession(data.session);
+  $('login-overlay').classList.add('hidden');
+  toast(`Signed in as ${data.session.name}`);
+  await loadThreads(); await openThread('main');
+  await refreshCurrentPage();
+}
+async function logoutOperator(){
+  if(!state.auth?.token){ setAuthSession(null); return; }
+  await softApi('/api/auth/logout', {method:'POST'});
+  setAuthSession(null);
+  toast('Signed out.');
+  await refreshCurrentPage();
+}
+async function loadOperators(){
+  const data = await softApi('/api/auth/operators');
+  const select = $('operator-select');
+  if(!select || data.ok === false) return;
+  select.innerHTML = (data.items || []).map(item => `<option value="${esc(item.name)}">${esc(item.name)} (${esc(item.role)})</option>`).join('');
+  if(state.auth?.name) select.value = state.auth.name;
+}
+async function loadAuthSession(){
+  if(!state.auth?.token) return;
+  const data = await softApi('/api/auth/session');
+  if(data.ok === false || !data.session) setAuthSession(null);
+  else setAuthSession(data.session);
+}
+
+
+function setupMusicBars(){
+  const bars = $('music-bars');
+  if(!bars || bars.dataset.ready) return;
+  bars.dataset.ready = '1';
+  bars.innerHTML = Array.from({length:16}, (_, i) => `<i style="--bar:${0.12 + ((i % 5) * .08)}"></i>`).join('');
+}
+function updateMusicVisuals(status){
+  state.spotify = status || null;
+  const root = document.documentElement;
+  const body = document.body;
+  const visualizer = status?.visualizer || {power:.1,bars:[]};
+  const power = Math.max(0.05, Math.min(1, Number(visualizer.power || .1)));
+  root.style.setProperty('--music-power', String(power));
+  root.style.setProperty('--music-pulse-duration', `${Math.max(.72, 1.8 - power * .85).toFixed(2)}s`);
+  root.style.setProperty('--music-orbit-a-duration', `${Math.max(5, 15 - power * 8).toFixed(2)}s`);
+  root.style.setProperty('--music-orbit-b-duration', `${Math.max(3.8, 9 - power * 4).toFixed(2)}s`);
+  root.style.setProperty('--music-orbit-c-duration', `${Math.max(8, 19 - power * 9).toFixed(2)}s`);
+  root.style.setProperty('--music-glow-a', `${Math.round(48 + power * 55)}px`);
+  root.style.setProperty('--music-glow-b', `${Math.round(120 + power * 110)}px`);
+  root.style.setProperty('--music-glow-c', `${Math.round(20 + power * 40)}px`);
+  body.classList.toggle('music-active', Boolean(visualizer.is_playing));
+
+  const stateEl = $('spotify-state');
+  const trackEl = $('spotify-track');
+  const artistEl = $('spotify-artist');
+  const linkBtn = $('spotify-link-btn');
+  const bars = $('music-bars');
+  if(!status){
+    setText('spotify-state', 'SPOTIFY // OFFLINE');
+    setText('spotify-track', 'Spotify status unavailable');
+    setText('spotify-artist', 'Dashboard polling will retry');
+    bars?.classList.add('offline');
+    return;
+  }
+  if(!status.configured){
+    if(stateEl){ stateEl.textContent = 'SPOTIFY // NOT CONFIGURED'; stateEl.classList.remove('connected'); }
+    setText('spotify-track', 'Add Spotify API keys to .env');
+    setText('spotify-artist', 'SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET required');
+    linkBtn?.classList.remove('linked');
+    bars?.classList.add('offline');
+    return;
+  }
+  if(!status.authenticated){
+    if(stateEl){ stateEl.textContent = 'SPOTIFY // LINK REQUIRED'; stateEl.classList.remove('connected'); }
+    setText('spotify-track', 'Click LINK to connect Spotify');
+    setText('spotify-artist', 'Premium required for direct playback control');
+    linkBtn?.classList.remove('linked');
+    bars?.classList.add('offline');
+    return;
+  }
+  const track = status.track || {};
+  const isPlaying = Boolean(visualizer.is_playing);
+  if(stateEl){ stateEl.textContent = isPlaying ? 'SPOTIFY // PLAYING' : 'SPOTIFY // READY'; stateEl.classList.add('connected'); }
+  setText('spotify-track', track.name || 'No active Spotify playback');
+  setText('spotify-artist', (track.artists || []).join(', ') || status.playback_note || 'Open Spotify and play once to activate a device');
+  linkBtn?.classList.add('linked');
+  bars?.classList.toggle('offline', !isPlaying);
+  if(bars){
+    const values = visualizer.bars || [];
+    bars.querySelectorAll('i').forEach((bar, index) => {
+      bar.style.setProperty('--bar', String(values[index] ?? (isPlaying ? power : .12)));
+    });
+  }
+}
+async function loadSpotify(){
+  const data = await softApi('/api/spotify/status');
+  if(data.ok === false){ updateMusicVisuals(null); return data; }
+  updateMusicVisuals(data.status);
+  return data;
+}
+async function spotifyControlAction(action){
+  if(action === 'resume' || action === 'play'){
+    const data = await softApi('/api/spotify/play', {method:'POST', body:JSON.stringify({query:''})});
+    const result = data.result || data;
+    toast(result.message || 'Spotify play command sent.', !result.ok && data.ok !== true);
+    await loadSpotify();
+    return data;
+  }
+  const data = await softApi('/api/spotify/control', {method:'POST', body:JSON.stringify({action})});
+  const result = data.result || data;
+  toast(result.message || `Spotify ${action} command sent.`, !result.ok && data.ok !== true);
+  await loadSpotify();
+  return data;
+}
+function openSpotifyLink(){
+  window.open('/api/spotify/login', 'jarvisSpotifyOAuth', 'width=520,height=720');
+  toast('Spotify authorization opened. Complete login, then return here.');
+  setTimeout(() => loadSpotify().catch(()=>{}), 2500);
+}
+
+function bindActions(){
+  $('top-nav').addEventListener('click', ev => { const btn = ev.target.closest('[data-page]'); if(btn) switchPage(btn.dataset.page).catch(e => toast(e.message, true)); });
+  $('global-refresh').addEventListener('click', () => refreshCurrentPage().catch(e => toast(e.message, true)));
+  $('open-login').addEventListener('click', () => { $('login-overlay').classList.remove('hidden'); loadOperators(); });
+  $('close-login').addEventListener('click', () => $('login-overlay').classList.add('hidden'));
+  $('logout-btn').addEventListener('click', () => logoutOperator().catch(e => toast(e.message, true)));
+  $('login-form').addEventListener('submit', ev => { ev.preventDefault(); loginOperator($('operator-select').value, $('operator-pin').value).catch(e => toast(e.message, true)); $('operator-pin').value=''; });
+  $('command-form').addEventListener('submit', ev => { ev.preventDefault(); const input=$('command-input'); const command=input.value.trim(); if(!command||state.busy) return; input.value=''; runCommand(command).catch(e => { logMessage('jarvis', e.message, true); toast(e.message, true); }); });
+  $('command-input').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();$('command-form').requestSubmit();}});
+  $('new-thread').addEventListener('click',()=>newThread().catch(e=>toast(e.message,true)));
+  $('rename-thread').addEventListener('click',()=>manageThread().catch(e=>toast(e.message,true)));
+  $('delete-thread').addEventListener('click',()=>manageThread(true).catch(e=>toast(e.message,true)));
+  for(const id of ['personal-facts-refresh','personal-facts-search'])$(id).addEventListener('click',()=>loadPersonalFacts().catch(e=>toast(e.message,true)));
+  $('personal-facts-query').addEventListener('keydown',e=>{if(e.key==='Enter')loadPersonalFacts().catch(e=>toast(e.message,true));});
+  $('thread-list').addEventListener('click',ev=>{const btn=ev.target.closest('[data-thread]');if(btn)openThread(btn.dataset.thread).catch(e=>toast(e.message,true));});
+  $('reload-thread').addEventListener('click',()=>openThread(state.thread).catch(e=>toast(e.message,true)));
+  $('chat-mode').addEventListener('change',()=>setText('chat-route',$('chat-mode').value==='local'?'Local only — no cloud fallback.':$('chat-mode').value==='chat'?'Cloud reasoning only — no hardware actions.':'Auto selects existing command routes.'));
+  $('clear-terminal').addEventListener('click', () => setHTML('terminal', '<div class="message jarvis"><b>JARVIS</b><span>Console cleared. Awaiting command.</span></div>'));
+  $('mic-btn').addEventListener('click', () => runVoiceCommand().catch(e => { logMessage('jarvis', e.message, true); toast(e.message, true); }));
+  $('clear-events').addEventListener('click', () => postEndpoint('/api/events/clear'));
+  $('refresh-jobs').addEventListener('click', () => refreshCurrentPage().catch(e => toast(e.message, true)));
+  $('quick-actions').addEventListener('click', ev => { const btn=ev.target.closest('[data-queue]'); if(btn) queueAction(btn.dataset.queue).catch(e => toast(e.message, true)); });
+  document.body.addEventListener('click', ev => {
+    const post = ev.target.closest('[data-post]');
+    const refresh = ev.target.closest('[data-refresh-page]');
+    const approve = ev.target.closest('[data-approve]');
+    const reject = ev.target.closest('[data-reject]');
+    const cancel = ev.target.closest('[data-cancel]');
+    const capture = ev.target.closest('[data-capture]');
+    const spotify = ev.target.closest('[data-spotify-control]');
+    if(post) postEndpoint(post.dataset.post);
+    if(refresh) switchPage(refresh.dataset.refreshPage).catch(e => toast(e.message, true));
+    if(approve) postEndpoint(`/api/approvals/${approve.dataset.approve}/approve`);
+    if(reject) postEndpoint(`/api/approvals/${reject.dataset.reject}/reject`);
+    if(cancel) postEndpoint(`/api/jobs/${cancel.dataset.cancel}/cancel`);
+    if(capture) postEndpoint(`/api/cameras/${encodeURIComponent(capture.dataset.capture)}/capture`);
+    if(spotify) spotifyControlAction(spotify.dataset.spotifyControl).catch(e => toast(e.message, true));
+  });
+  $('spotify-link-btn')?.addEventListener('click', openSpotifyLink);
+  $('memory-search-btn').addEventListener('click', () => searchMemory().catch(e => toast(e.message, true)));
+  $('memory-search-input').addEventListener('keydown', ev => { if(ev.key === 'Enter') searchMemory().catch(e => toast(e.message, true)); });
+  $('memory-save-btn').addEventListener('click', () => saveMemory().catch(e => toast(e.message, true)));
+  if(has('knowledge-search-btn')) $('knowledge-search-btn').addEventListener('click', () => searchKnowledge(false).catch(e => toast(e.message, true)));
+  if(has('knowledge-answer-btn')) $('knowledge-answer-btn').addEventListener('click', () => searchKnowledge(true).catch(e => toast(e.message, true)));
+  if(has('knowledge-search-input')) $('knowledge-search-input').addEventListener('keydown', ev => { if(ev.key === 'Enter') searchKnowledge(true).catch(e => toast(e.message, true)); });
+  $('policy-check-btn').addEventListener('click', () => policyCheck().catch(e => toast(e.message, true)));
+  $('skill-filter').addEventListener('input', renderSkillRegistry);
+  $('tool-run-btn')?.addEventListener('click', () => runToolCommand().catch(e => toast(e.message, true)));
+  $('tool-command-input')?.addEventListener('keydown', ev => { if(ev.key === 'Enter') runToolCommand().catch(e => toast(e.message, true)); });
+  $('tool-recommend-btn')?.addEventListener('click', () => recommendToolCommand().catch(e => toast(e.message, true)));
+  $('tool-recommend-input')?.addEventListener('keydown', ev => { if(ev.key === 'Enter') recommendToolCommand().catch(e => toast(e.message, true)); });
+  $('workflow-build-btn')?.addEventListener('click', () => buildWorkflowFromToolBox().catch(e => toast(e.message, true)));
+  $('config-set-mode').addEventListener('click', () => postEndpoint('/api/mode', {mode:$('config-mode').value.trim()}));
+  $('config-set-project').addEventListener('click', () => postEndpoint('/api/project', {project:$('config-project').value.trim()}));
+  $('config-set-active-user').addEventListener('click', () => postEndpoint('/api/session/set-active', {name:$('config-operator-name').value.trim()}));
+  $('pref-save').addEventListener('click', () => postEndpoint('/api/preferences/set', {name:$('pref-name').value.trim(), field:$('pref-field').value.trim(), value:$('pref-value').value.trim()}));
+}
+function tickClock(){
+  const now = new Date();
+  setText('clock', now.toLocaleString());
+  setText('dock-clock', now.toLocaleTimeString());
+  setText('dock-date', now.toDateString());
+  const seconds = Math.floor((Date.now() - state.startedAt) / 1000);
+  setText('mission-time', new Date(seconds * 1000).toISOString().substring(11,19));
+}
+function startWebSocket(){
+  const status = $('ws-status');
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  try{
+    const ws = new WebSocket(`${proto}://${location.host}/ws/monitor`);
+    state.ws = ws;
+    ws.onopen = () => { if(status){ status.textContent = 'WebSocket Live'; status.className = 'live-dot good'; } };
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if(data.type !== 'snapshot') return;
+      state.overview = data.overview || state.overview;
+      state.jobs = data.jobs || state.jobs;
+      state.approvals = data.approvals || state.approvals;
+      renderTopbar(); renderAgents(); renderDashboard();
+    };
+    ws.onerror = () => { if(status){ status.textContent = 'Polling'; status.className = 'live-dot warn'; } };
+    ws.onclose = () => { if(status){ status.textContent = 'Polling'; status.className = 'live-dot warn'; } };
+  } catch {
+    if(status){ status.textContent = 'Polling'; status.className = 'live-dot warn'; }
+  }
+}
+async function init(){
+  hydrateAuth(); makeParticles(); setupMusicBars(); renderTemps(); bindActions(); tickClock();
+  await loadAuthSession(); await loadThreads(); await loadOperators(); await loadCore(); await loadSpotify();
+  if(state.auth?.token)await openThread('main');
+  startWebSocket();
+  setInterval(tickClock, 1000);
+  setInterval(() => { if(!state.ws || state.ws.readyState !== WebSocket.OPEN) refreshCurrentPage().catch(() => {}); }, 6000);
+  setInterval(() => loadSpotify().catch(() => {}), 2200);
+}
+window.addEventListener('DOMContentLoaded', () => init().catch(e => toast(e.message || String(e), true)));

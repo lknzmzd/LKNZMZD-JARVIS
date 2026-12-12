@@ -1,0 +1,70 @@
+# LKNZMZD JARVIS
+
+**Core V10.13 — HUD Command Center** | Experimental personal AI assistant
+
+A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
+
+## Features
+
+- NVIDIA Nemotron 3 Ultra reasoning and optional OpenAI text fallback.
+- NVIDIA Nemotron 3.5 Super VL camera analysis (explicit opt-in; images leave the device).
+- Optional Ollama local chat with no automatic cloud fallback in local-chat mode.
+- Operator-scoped SQLite facts, conversation history, memory revisions, profile fields and bounded relationship search.
+- Named conversations, approved response styles, streaming in cloud-chat mode and formatted code.
+- Flask HUD, WebSocket status updates, command console and separate Operations view.
+- Existing skill registry, approval workflows, simulation-mode hardware and optional voice/Spotify integrations.
+
+This is a research/development system, not a production security or autonomous hardware controller. Some HUD telemetry is simulated. Cloud services require separate credentials and availability; not all legacy endpoints have been audited.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  UI[HUD / Chat / CLI] --> R[Command and context routing]
+  R --> M[Operator memory / SQLite]
+  R --> N[NVIDIA text reasoning]
+  R --> V[Opt-in camera vision]
+  R --> O[Optional local Ollama]
+  R --> T[Skills / approvals / simulation]
+```
+
+## Quick start (Windows CMD)
+
+From the repository root, using Python 3.12 (recommended for optional dependencies):
+
+```cmd
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+copy .env.example .env
+python set_operator_pin.py
+python launcher.py dashboard --host 127.0.0.1 --port 5000
+```
+
+Open <http://127.0.0.1:5000> and sign in using the owner account created locally. No default login is provided. For an existing installation, never overwrite `.env` or `data/`; see the installation guide.
+
+## Documentation
+
+| Guide | Purpose |
+|---|---|
+| [Installation](docs/INSTALLATION.md) | First-run configuration, providers and troubleshooting |
+| [Architecture](docs/ARCHITECTURE.md) | Modules, boundaries and data flow |
+| [Commands](docs/COMMANDS.md) | Memory, conversation and reasoning examples |
+| [Changelog](CHANGELOG.md) | Release history and previous release notes |
+| [Roadmap](ROADMAP.md) | Planned work, not implemented promises |
+| [Security](SECURITY.md) | Privacy, threat boundaries and reporting |
+| [Contributing](CONTRIBUTING.md) | Development, testing and pull requests |
+| [Acknowledgments](docs/ACKNOWLEDGMENTS.md) | Architectural references and attribution |
+
+## Testing
+
+```cmd
+python -m pip install pytest
+python -m pytest -q tests
+```
+
+The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.13 release notes](V10_13_HUD_COMMAND_CENTER.md).
+
+## Licensing
+
+Public visibility is not an open-source license. No redistribution or modification license has been selected for this repository. Third-party dependencies retain their respective licenses. NVIDIA, JARVIS and other names are used descriptively; this project is not affiliated with their rights holders.

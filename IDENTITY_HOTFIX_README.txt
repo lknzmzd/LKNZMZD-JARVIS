@@ -1,0 +1,3 @@
+JARVIS V10.9 identity routing hotfix
+Stop JARVIS, back up dashboard.py, then replace dashboard.py with this file. Restart the dashboard. Sign in with your existing Operator Login, then ask Who am I? No authentication settings, data, or model configuration are changed. This identifies the signed-in account, not the physical person. Keep localhost only; default/test credentials are not production-safe.
+Validation: syntax compilation and eight isolated identity branch tests; full Flask runtime and Windows camera not tested. Camera dependency is separate: python -m pip install --only-binary=:all: opencv-python

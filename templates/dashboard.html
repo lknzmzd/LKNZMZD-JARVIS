@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS CORE V10.13 // Operator Console</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <div class="background-grid"></div>
+  <div class="scanlines"></div>
+
+  <div class="app-shell">
+    <header class="topbar neon-frame glass">
+      <div class="brand-block">
+        <div class="brand-orb"><span></span></div>
+        <div>
+          <div class="brand-text">J.A.R.V.I.S</div>
+          <div class="brand-sub">CORE OS V10.13 // HUD</div>
+        </div>
+      </div>
+
+      <div class="operator-zone">
+        <button id="global-refresh" class="mini-btn">Refresh</button>
+        <button id="open-login" class="mini-btn">Operator Login</button>
+        <button id="logout-btn" class="mini-btn ghost">Logout</button>
+        <div id="auth-chip" class="auth-chip">Not signed in</div>
+        <span id="ws-status" class="live-dot warn">Polling</span>
+        <div class="clock-wrap"><b id="clock">--</b><small>local system time</small></div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="workspace-sidebar glass neon-frame" aria-label="Workspace navigation">
+        <div class="workspace-label">WORKSPACE</div>
+      <nav class="top-nav" id="top-nav">
+        <button class="nav-tab active" data-page="dashboard">Command Center</button>
+        <button class="nav-tab" data-page="operations">Operations</button>
+        <button class="nav-tab" data-page="system">System</button>
+        <button class="nav-tab" data-page="network">Network</button>
+        <button class="nav-tab" data-page="memory">Memory</button>
+        <button class="nav-tab" data-page="security">Security</button>
+        <button class="nav-tab" data-page="tools">Tools</button>
+        <button class="nav-tab" data-page="config">Config</button>
+      </nav>
+
+
+        <div class="thread-heading"><span>CONVERSATIONS</span><button id="new-thread" class="mini-btn" title="New conversation">+</button></div>
+        <div class="thread-heading"><button id="rename-thread" class="mini-btn" title="Rename selected conversation">Rename</button><button id="delete-thread" class="mini-btn" title="Delete selected conversation">Delete</button></div><div id="thread-list" class="thread-list"><button class="thread-button active" data-thread="main">Main conversation</button></div>
+        <div class="sidebar-note" id="thread-note">Sign in for saved conversations.</div>
+      </aside>
+      <main>
+      <section class="page active" id="page-dashboard">
+        <div class="command-center-layout">
+          <section class="hud-column hud-left">
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>System Overview</span><small>core telemetry</small></div>
+              <div class="hud-ring-row">
+                <div class="hud-ring"><span id="hud-health-score">--</span><em>health</em></div>
+                <div id="hud-system-overview" class="hud-mini-list"></div>
+              </div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Connected Devices</span><small>live status</small></div>
+              <div id="hud-devices" class="hud-list"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Workspace Loaded</span><small>operator scope</small></div>
+              <div id="hud-workspace" class="hud-list"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Important Alerts</span><small>priority queue</small></div>
+              <div id="hud-important-alerts" class="hud-list compact"></div>
+            </div>
+          </section>
+
+          <section class="hud-main glass neon-frame">
+            <div class="hud-header-row">
+              <div>
+                <div class="workspace-label">COMMAND CENTER</div>
+                <h1>One command. Entire workspace loaded.</h1>
+                <p id="hud-command-subtitle">Adaptive reasoning, memory, security and tools in one cockpit.</p>
+              </div>
+              <div class="hud-chip-row">
+                <span class="hud-chip">AI CORE</span>
+                <span class="hud-chip">MEMORY</span>
+                <span class="hud-chip">VOICE</span>
+                <span class="hud-chip">OPERATIONS</span>
+              </div>
+            </div>
+
+            <div class="hud-hero-grid">
+              <div class="hud-stat-grid" id="hud-stat-grid">
+                <div class="hud-stat"><span>AI MODEL</span><b id="hud-ai-model">--</b><small id="hud-ai-model-sub">--</small></div>
+                <div class="hud-stat"><span>AI PROVIDERS</span><b id="hud-ai-providers">--</b><small id="hud-ai-providers-sub">--</small></div>
+                <div class="hud-stat"><span>VOICE</span><b id="hud-voice-state">--</b><small id="hud-voice-sub">--</small></div>
+                <div class="hud-stat"><span>CONNECTED APPS</span><b id="hud-connected-apps">--</b><small id="hud-connected-apps-sub">--</small></div>
+                <div class="hud-stat"><span>MEMORY LOAD</span><b id="hud-memory-load">--</b><small id="hud-memory-sub">--</small></div>
+                <div class="hud-stat"><span>RUNNING FOR</span><b id="hud-runtime">--</b><small id="hud-runtime-sub">--</small></div>
+              </div>
+
+              <div class="hud-reactor-stage">
+                <div class="hud-reactor-copy">
+                  <div class="workspace-label">J.A.R.V.I.S. CORE</div>
+                  <h2 id="hud-core-mode">STANDBY</h2>
+                  <p id="hud-core-summary">System intelligence aligned.</p>
+                </div>
+                <div class="holo-wrap hud-core-wrap">
+                  <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+                  <div class="energy-sphere"><div class="sphere-grid"></div><div class="core-triangle"></div><div class="particle-field" id="particle-field-dashboard"></div></div>
+                  <div class="node n1"></div><div class="node n2"></div><div class="node n3"></div><div class="node n4"></div>
+                </div>
+              </div>
+
+              <div class="hud-side-stack">
+                <div class="hud-panel glass neon-frame side-compact">
+                  <div class="panel-title"><span>AI Readiness</span><small id="hud-readiness-sub">--</small></div>
+                  <div id="hud-readiness" class="hud-list"></div>
+                </div>
+                <div class="hud-panel glass neon-frame side-compact">
+                  <div class="panel-title"><span>Current Workspace</span><small>active context</small></div>
+                  <div id="hud-current-workspace" class="hud-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-console-frame glass neon-frame">
+              <div class="console-toolbar">
+                <div class="console-toolbar-left">
+                  <span class="workspace-label">JARVIS CONSOLE</span>
+                  <span id="chat-status" class="ready" role="status">READY</span>
+                </div>
+                <div class="console-toolbar-right">
+                  <label>Mode
+                    <select id="chat-mode" aria-label="Response mode">
+                      <option value="auto">Auto / commands</option>
+                      <option value="chat">Cloud chat only</option>
+                      <option value="local">Local Ollama only</option>
+                    </select>
+                  </label>
+                  <button id="reload-thread" class="mini-btn">Load saved chat</button>
+                </div>
+              </div>
+              <div class="chat-route-bar" id="chat-route">Auto selects existing command routes.</div>
+              <div id="terminal" class="terminal command-terminal" role="log" aria-live="polite"><div class="message jarvis"><b>JARVIS</b><span>Command center online. Workspace synchronized.</span></div></div>
+              <form id="command-form" class="command-form hud-command-form">
+                <textarea id="command-input" rows="2" autocomplete="off" aria-label="Command or question" placeholder="Ask JARVIS, control the workspace, or issue a system command…"></textarea>
+                <button id="mic-btn" type="button" class="mic">MIC</button>
+                <button type="submit">Send</button>
+                <button id="clear-terminal" type="button" class="ghost" title="Clear visible messages only">Clear view</button>
+              </form>
+            </div>
+
+            <div class="hud-footer-bar">
+              <div class="hud-footer-item"><span>DATA STREAM</span><b id="data-stream">--</b></div>
+              <div class="hud-footer-item"><span>CPU</span><b id="cpu-stat">--</b></div>
+              <div class="hud-footer-item"><span>GPU</span><b id="gpu-stat">--</b></div>
+              <div class="hud-footer-item"><span>NETWORK</span><b id="hud-network-health">SECURE</b></div>
+              <div class="hud-footer-item"><span>MODE</span><b id="hud-mode-footer">NORMAL</b></div>
+            </div>
+          </section>
+
+          <section class="hud-column hud-right">
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Active Tasks</span><small>work queue</small></div>
+              <div id="hud-active-tasks" class="task-list compact"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Current Operations</span><small>running modules</small></div>
+              <div id="hud-current-ops" class="hud-list"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Needs You</span><small>approvals & blockers</small></div>
+              <div id="hud-needs-you" class="hud-list compact"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>LLM Status</span><small>providers</small></div>
+              <div id="hud-llm-status" class="hud-provider-list"></div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Quick Actions</span><small id="operator-meta">guest</small></div>
+              <div id="quick-actions" class="action-grid hud-action-grid">
+                <button data-queue="door.lock">Lock Door</button><button data-queue="door.unlock">Unlock Door</button><button data-queue="lights.on">Lights On</button><button data-queue="lights.off">Lights Off</button><button data-queue="security.enable_home">Arm Home</button><button data-queue="security.disable">Disarm</button><button data-queue="autonomy.start">Start Autonomy</button><button data-queue="autonomy.stop">Stop Autonomy</button><button data-queue="system.emergency_stop" class="warn">Emergency Stop</button><button data-queue="system.lockdown" class="danger">Lockdown</button>
+              </div>
+            </div>
+            <div class="hud-panel glass neon-frame">
+              <div class="panel-title"><span>Recent Activity</span><small>event stream</small></div>
+              <div id="events-feed" class="alert-list compact"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="page-operations">
+    <section class="agent-strip glass neon-frame">
+      <div class="strip-title">Active Agents</div>
+      <div id="agent-cards" class="agent-cards"></div>
+    </section>
+
+
+        <div class="command-grid">
+          <aside class="left-stack">
+            <section class="panel glass neon-frame">
+              <div class="panel-title"><span>System Status</span><small id="system-state-chip">loading</small></div>
+              <div class="status-gauge">
+                <div class="gauge-ring"><span id="system-score">--</span><em>ready</em></div>
+                <div class="kv-list" id="system-kv"></div>
+              </div>
+            </section>
+            <section class="panel glass neon-frame">
+              <div class="panel-title"><span>Core Temperatures</span><small>sim telemetry</small></div>
+              <div class="spark-list" id="temperature-list"></div>
+            </section>
+            <section class="panel glass neon-frame chart-card">
+              <div class="panel-title"><span>Performance Analytics</span><small>simulated</small></div>
+              <div class="line-chart" id="performance-chart"></div>
+              <div class="chart-legend"><span>CPU</span><span>GPU</span><span>MEM</span><span>NET</span></div>
+            </section>
+            <section class="panel glass neon-frame">
+              <div class="panel-title"><span>Network Overview (sim)</span><small id="network-latency">--ms</small></div>
+              <div class="mini-map"><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="kv-grid compact" id="network-kv"></div>
+            </section>
+          </aside>
+
+          <section class="core-stage">
+            <div class="core-heading"><div class="divider"></div><div><h1>JARVIS CORE</h1><p id="core-subtitle">ONLINE - LEARNING - PROTECTING</p></div><div class="divider"></div></div>
+            <div class="holo-wrap">
+              <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+              <div class="energy-sphere"><div class="sphere-grid"></div><div class="core-triangle"></div><div class="particle-field" id="particle-field"></div></div>
+              <div class="node n1"></div><div class="node n2"></div><div class="node n3"></div><div class="node n4"></div>
+            </div>
+            <div class="side-float left-float glass neon-frame"><div class="panel-title compact"><span>Core Diagnostics (demo)</span></div><div id="diagnostic-kv" class="kv-grid compact"></div><div class="nominal">Demo readout</div></div>
+            <div class="side-float right-float glass neon-frame"><div class="panel-title compact"><span>Quantum Link (visual)</span></div><div class="quantum-viz"><span></span><span></span><span></span></div><div class="nominal cyan">Stability <b id="quantum-score">98.7%</b></div></div>
+            <div class="media-controls" id="spotify-controls">
+              <button title="previous" data-spotify-control="previous">PREV</button>
+              <button title="pause" data-spotify-control="pause">STOP</button>
+              <button class="play" title="play" data-spotify-control="resume">PLAY</button>
+              <button title="next" data-spotify-control="next">NEXT</button>
+              <button title="connect spotify" id="spotify-link-btn" type="button">LINK</button>
+            </div>
+            <section class="music-panel glass neon-frame" id="music-panel">
+              <div class="music-meta">
+                <span class="music-status" id="spotify-state">SPOTIFY // OFFLINE</span>
+                <b id="spotify-track">No track linked</b>
+                <small id="spotify-artist">Connect Spotify for direct playback</small>
+              </div>
+              <div class="music-bars" id="music-bars" aria-label="music visualizer"></div>
+            </section>
+
+          </section>
+
+          <aside class="right-stack">
+            <section class="panel glass neon-frame alert-panel"><div class="panel-title"><span>Alert Center</span><button id="clear-events" class="mini-btn ghost">Clear</button></div><div id="ops-events-feed" class="alert-list"></div></section>
+            <section class="panel glass neon-frame"><div class="panel-title"><span>Quick Actions</span><small id="ops-operator-meta">guest</small></div><div id="ops-quick-actions" class="action-grid">
+              <button data-queue="door.lock">Lock Door</button><button data-queue="door.unlock">Unlock Door</button><button data-queue="lights.on">Lights On</button><button data-queue="lights.off">Lights Off</button><button data-queue="security.enable_home">Arm Home</button><button data-queue="security.disable">Disarm</button><button data-queue="autonomy.start">Start Autonomy</button><button data-queue="autonomy.stop">Stop Autonomy</button><button data-queue="system.emergency_stop" class="warn">Emergency Stop</button><button data-queue="system.lockdown" class="danger">Lockdown</button>
+            </div></section>
+            <section class="panel glass neon-frame"><div class="panel-title"><span>Active Tasks</span><button id="refresh-jobs" class="mini-btn ghost">Reload</button></div><div id="jobs-list" class="task-list"></div></section>
+            <section class="panel glass neon-frame"><div class="panel-title"><span>Assistant Modules</span><small id="module-count">--</small></div><div id="module-grid" class="module-grid"></div></section>
+          </aside>
+        </div>
+
+        <section class="data-dock glass neon-frame">
+          <div class="dock-card"><span>System Clock</span><b id="dock-clock">--</b><small id="dock-date">--</small></div>
+          <div class="dock-card"><span>Mission Time</span><b id="mission-time">00:00:00</b><small>runtime</small></div>
+          <div class="dock-card"><span>Data Stream (sim)</span><b id="ops-data-stream">--</b><div class="mini-wave"></div></div>
+          <div class="dock-card"><span>Storage (sim)</span><b id="storage-stat">18.7 PB / 32 PB</b><div class="meter"><i style="width:58%"></i></div></div>
+          <div class="dock-card"><span>Memory</span><b id="memory-stat">--</b><div class="meter amber"><i id="memory-meter" style="width:0%"></i></div></div>
+          <div class="dock-card"><span>CPU Load (sim)</span><b id="ops-cpu-stat">--</b><div class="mini-wave cpu"></div></div>
+          <div class="dock-card"><span>GPU Load (sim)</span><b id="ops-gpu-stat">--</b><div class="mini-wave gpu"></div></div>
+          <div class="dock-card"><span>Environment (sim)</span><b>21C</b><small>clear - lab mode</small></div>
+        </section>
+      </section>
+
+      <section class="page" id="page-system">
+        <div class="page-head"><h2>System Console</h2><p>Runtime health, installed capability checks, diagnostics, worker state, and live module readiness.</p></div>
+        <div class="page-grid three">
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Runtime Health</span><button class="mini-btn" data-refresh-page="system">Refresh</button></div><div id="system-health" class="big-readout"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Capability Matrix</span></div><div id="system-capabilities" class="matrix-grid"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Diagnostics Payload</span></div><pre id="system-json" class="code-box"></pre></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Monitor Overview</span></div><div id="system-overview" class="card-grid"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Jobs / Worker</span></div><div id="system-jobs" class="task-list"></div></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-network">
+        <div class="page-head"><h2>Network Console</h2><p>WebSocket/polling status, operator sessions, autonomy stream, API event traffic, and remote-control readiness.</p></div>
+        <div class="page-grid two">
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Connectivity</span><button class="mini-btn" data-refresh-page="network">Refresh</button></div><div id="network-status" class="card-grid"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Operator Sessions</span></div><pre id="network-sessions" class="code-box"></pre></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Recent API Events</span></div><div id="network-events" class="alert-list tall"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Autonomy Event Stream</span></div><pre id="network-autonomy" class="code-box tall"></pre></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-memory">
+        <div class="page-head"><h2>Memory Console</h2><p>Semantic memory, knowledge snapshots, tasks, people, places, devices, and room intelligence.</p></div>
+        <div class="page-grid three">
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Personal Cognitive Memory</span><button id="personal-facts-refresh" class="mini-btn">Refresh</button></div>
+          <p class="muted-note">Signed-in operator only. Explicitly saved facts, relationships and up to 10 previous values per fact. Never automatically sent to AI providers.</p>
+          <div class="split-form"><input id="personal-facts-query" placeholder="Search your facts..." maxlength="300"><button id="personal-facts-search">Search</button></div>
+          <div id="personal-facts-list" class="memory-feed tall">Sign in to view your facts.</div>
+          <pre id="personal-fact-detail" class="code-box small" aria-live="polite"></pre>
+          <details><summary>Save profile fields and relationships in Auto chat</summary><pre class="code-box small">remember profile: project | JARVIS
+remember relation: JARVIS | uses | Nemotron
+profile: project
+memory graph: JARVIS
+fact history: 2</pre></details></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Legacy Shared Semantic Memory</span><button class="mini-btn" data-refresh-page="memory">Refresh</button></div><div class="split-form"><input id="memory-search-input" placeholder="Search memory..."><button id="memory-search-btn">Search</button></div><div id="memory-results" class="memory-feed tall"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Save Shared Memory</span></div><textarea id="memory-save-text" placeholder="Write something Jarvis should remember..."></textarea><input id="memory-save-tags" placeholder="tags, comma separated"><button id="memory-save-btn">Save Memory</button><div id="memory-save-status" class="muted-note"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Memory Summary</span></div><div id="memory-summary" class="card-grid"></div></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>V10.7 Local Knowledge</span><button id="knowledge-search-btn" class="mini-btn">Search</button></div><div class="split-form"><input id="knowledge-search-input" placeholder="Ask/search local knowledge: what is RAG, Flask route, no router match..."><button id="knowledge-answer-btn">Answer</button></div><div id="knowledge-summary" class="card-grid"></div><div id="knowledge-results" class="memory-feed tall"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Tasks</span></div><div id="memory-tasks" class="task-list"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Room Map</span></div><pre id="memory-room" class="code-box"></pre></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Identities</span></div><pre id="memory-identities" class="code-box"></pre></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-security">
+        <div class="page-head"><h2>Security Console</h2><p>Threat defense, door controls, policy engine, approvals, audit log, and emergency workflow control.</p></div>
+        <div class="page-grid three">
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Security Mode</span><button class="mini-btn" data-refresh-page="security">Refresh</button></div><div id="security-status" class="big-readout"></div><div class="action-grid vertical"><button data-post="/api/security/enable/home">Arm Home</button><button data-post="/api/security/enable/away">Arm Away</button><button data-post="/api/security/enable/night">Arm Night</button><button data-post="/api/security/disable" class="danger">Disarm</button></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Door / Lights</span></div><div class="action-grid vertical"><button data-post="/api/door/lock">Lock Door</button><button data-post="/api/door/unlock" class="warn">Unlock Door</button><button data-post="/api/lights/on">Lights On</button><button data-post="/api/lights/off">Lights Off</button></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Policy Check</span></div><input id="policy-action-input" placeholder="action e.g. door_unlock" value="door_unlock"><button id="policy-check-btn">Check Policy</button><pre id="policy-check-output" class="code-box small"></pre></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Audit Log</span><button data-post="/api/audit/clear" class="mini-btn ghost">Clear</button></div><pre id="security-audit" class="code-box tall"></pre></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Approvals</span></div><div id="security-approvals" class="approval-list"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Emergency</span></div><div class="action-grid vertical"><button data-post="/api/emergency/stop" class="warn">Emergency Stop</button><button data-post="/api/emergency/lockdown" class="danger">Lockdown</button><button data-post="/api/security/alerts/clear">Clear Alerts</button></div></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-tools">
+        <div class="page-head"><h2>Tools Console</h2><p>V10.5 tool intelligence, utility expansion, skill registry, routines, behavior modes, workflow planning, and safe system-control actions.</p></div>
+        <div class="page-grid three">
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Tool Intelligence</span><button class="mini-btn" data-refresh-page="tools">Refresh</button></div><div id="tool-intelligence-status" class="card-grid"></div><div class="split-form"><input id="tool-command-input" placeholder="Try: calculate 18*24, generate password, search web for Python, roll d20..."><button id="tool-run-btn">Run Tool</button></div><pre id="tool-run-output" class="code-box small"></pre></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Recommendations</span></div><input id="tool-recommend-input" placeholder="Describe a task..."><button id="tool-recommend-btn">Recommend</button><div id="tool-recommendations" class="task-list"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>AI Providers / Model Router</span></div><div id="ai-provider-summary" class="card-grid"></div><pre id="model-router-output" class="code-box small"></pre></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Adaptive Intelligence / V10.12</span></div><pre id="personal-intelligence-summary" class="code-box small">Refresh for current operator.</pre><p class="muted-note">Sign in, then use the main JARVIS console. New personal facts are separate from legacy shared notes. Cloud conversation sharing is off by default.</p><pre class="code-box small">remember that I left my screwdriver on the table
+where is my screwdriver?
+recall: screwdriver
+show personal memory
+forget fact: 1
+conversation history
+enable conversation history
+enable cloud conversation context
+enable response preferences
+pause cloud context for this conversation
+resume cloud context for this conversation
+conversation privacy status
+chat: Explain recursion
+chat: Show me a Python example of that
+disable cloud conversation context
+local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context sends selected recent chat turns to the configured cloud provider. Do not use for confidential information. Local chat requires an installed, local-only Ollama model.</p></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>AI Usage / Measured Requests</span></div><pre id="ai-usage-output" class="code-box small">No measurements loaded.</pre><p class="muted-note">Text provider attempts, NVIDIA camera requests and explicit local chat. Counts and measured latency, not simulated telemetry.</p></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Skill Registry</span><input id="skill-filter" class="inline-input" placeholder="filter tools..."></div><div id="tools-registry" class="tools-grid"></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Routines</span></div><div id="tools-routines" class="big-readout"></div><div class="action-grid vertical"><button data-post="/api/routines/run">Run Now</button><button data-post="/api/routines/enable">Enable</button><button data-post="/api/routines/disable" class="danger">Disable</button></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Behavior Modes</span></div><div id="tools-behavior" class="big-readout"></div><div class="action-grid vertical"><button data-post="/api/behavior/idle">Idle</button><button data-post="/api/behavior/focus">Focus</button><button data-post="/api/behavior/scan">Scan</button><button data-post="/api/behavior/alert" class="warn">Alert</button></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Hardware Actions</span></div><div class="action-grid vertical"><button data-post="/api/hardware/connect">Connect Hardware</button><button data-post="/api/hardware/disconnect" class="danger">Disconnect</button><button data-post="/api/hardware/observer/focus">Observer Focus</button><button data-post="/api/hardware/observer/blink">Observer Blink</button></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Cameras</span></div><div id="tools-cameras" class="camera-grid"></div></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Action Graph / Workflow</span><button id="workflow-build-btn" class="mini-btn">Build From Command</button></div><pre id="tools-graph" class="code-box"></pre></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-config">
+        <div class="page-head"><h2>Config Console</h2><p>Mode, active project, operator profile, preferences, safety, and runtime configuration.</p></div>
+        <div class="page-grid three">
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Project / Mode</span><button class="mini-btn" data-refresh-page="config">Refresh</button></div><label>Mode</label><input id="config-mode" placeholder="normal"><button id="config-set-mode">Set Mode</button><label>Active Project</label><input id="config-project" placeholder="Jarvis"><button id="config-set-project">Set Project</button></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Operator</span></div><div id="config-operator" class="big-readout"></div><input id="config-operator-name" placeholder="operator name"><button id="config-set-active-user">Set Active User</button></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Preference Editor</span></div><input id="pref-name" placeholder="user name"><input id="pref-field" placeholder="field"><input id="pref-value" placeholder="value"><button id="pref-save">Save Preference</button></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Config Summary</span></div><pre id="config-json" class="code-box tall"></pre></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Operators</span></div><pre id="config-operators" class="code-box"></pre></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Safety / Policy</span></div><pre id="config-policy" class="code-box"></pre></section>
+        </div>
+      </section>
+    </main>
+    </div>
+  </div>
+
+  <div id="login-overlay" class="overlay hidden"><div class="modal glass neon-frame auth-modal"><div class="panel-title"><span>Operator Login</span><button id="close-login" class="mini-btn ghost">Close</button></div><form id="login-form" class="auth-form"><label>Operator</label><select id="operator-select"></select><label>PIN</label><input id="operator-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter PIN"><button type="submit">Sign In</button></form><p class="muted-note">Use your existing credentials. To rotate demo PINs, stop JARVIS and run set_operator_pin.py.</p></div></div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>

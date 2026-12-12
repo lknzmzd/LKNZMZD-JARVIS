@@ -1,0 +1,60 @@
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+
+from runtime_health import collect_runtime_health, summarize_runtime_health
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Jarvis launcher")
+    parser.add_argument("mode", nargs="?", default="health", choices=["health", "doctor", "text", "voice", "dashboard", "monitor", "jobs", "approvals", "skills", "brain"])
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", default="5000")
+    args = parser.parse_args()
+
+    if args.mode == "health":
+        health = collect_runtime_health()
+        summary = summarize_runtime_health(health)
+        print(json.dumps({"summary": summary, "details": health}, indent=2))
+        return
+
+    if args.mode == "doctor":
+        subprocess.run([sys.executable, "jarvis_doctor.py"], check=False)
+        return
+
+    if args.mode == "skills":
+        from skill_registry import registry_summary
+        print(json.dumps(registry_summary(), indent=2))
+        return
+
+    if args.mode == "brain":
+        from agent_brain import brain_status
+        print(json.dumps(brain_status(), indent=2))
+        return
+
+    if args.mode in {"dashboard", "monitor"}:
+        subprocess.run([sys.executable, "dashboard.py", "--host", args.host, "--port", str(args.port)], check=False)
+        return
+
+    if args.mode == "jobs":
+        from job_queue import job_summary
+        print(json.dumps(job_summary(), indent=2))
+        return
+
+    if args.mode == "approvals":
+        from approval_manager import approval_summary
+        print(json.dumps(approval_summary(), indent=2))
+        return
+
+    if args.mode == "text":
+        subprocess.run([sys.executable, "main.py", "--text"], check=False)
+        return
+
+    subprocess.run([sys.executable, "main.py"], check=False)
+
+
+if __name__ == "__main__":
+    main()

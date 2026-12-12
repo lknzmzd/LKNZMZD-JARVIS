@@ -1,0 +1,11 @@
+# Security and privacy
+
+**Development preview; localhost only.** Do not expose the Flask server to the internet or an untrusted LAN. Legacy routes and device controls have not undergone a comprehensive security audit. Keep simulation enabled and physical hardware disabled.
+
+- Never commit `.env`, credentials, runtime data, operator databases, session tokens, recordings or audit logs. `.gitignore` is not a substitute for reviewing staged content and history.
+- Use the local `set_operator_pin.py` utility to configure strong unique passphrases; default demo accounts have been removed. Legacy unsalted PINs require rotation. Personal memory is logically scoped, not encrypted.
+- Cloud text, camera images and approved conversation context can leave the computer. Do not use workplace material or another person's images without permission. Privacy heuristics are not comprehensive data-loss prevention.
+- If a secret is committed, revoke/rotate it immediately; deleting the file from the latest commit is insufficient.
+- Report suspected vulnerabilities privately through the repository's private vulnerability reporting feature if enabled. Do not post secrets, exploitable details or private logs in public issues. If private reporting is unavailable, ask the maintainer for a private channel.
+
+The public repository contains only source and synthetic examples. An automated scan cannot prove the absence of all confidential material. Review the code and its provenance before publication.

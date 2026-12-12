@@ -1,0 +1,27 @@
+# Changelog
+
+## V10.13 — HUD Command Center
+
+Responsive command center, consolidated AI status, quick actions and embedded conversation console. Operations retained. [Release notes](V10_13_HUD_COMMAND_CENTER.md).
+
+## Public repository preparation (V10.13 baseline)
+
+Added documentation, repository exclusions, generic example identities and local first-run owner creation. Removed built-in demo accounts and disabled legacy unsalted PIN login. No live credentials or runtime data included.
+
+## V10.12 — Cognitive Memory
+
+Fact revisions, profile fields, bounded relationships, ranked lexical search, conversation rename/delete and per-chat context pause. [Release notes](V10_12_COGNITIVE_MEMORY.md).
+
+## V10.11 — Adaptive Intelligence
+
+Fixed-height chat workspace, named conversations, response-style opt-in, formatted messages and explicit cloud streaming. [Release notes](V10_11_ADAPTIVE_INTELLIGENCE.md).
+
+## V10.10 — Personal Intelligence
+
+SQLite operator memory, optional cloud history/context, local Ollama and measured AI usage. [Release notes](V10_10_OPENJARVIS_INTEGRATION.md).
+
+## V10.9 — NVIDIA integration
+
+Nemotron reasoning, optional fallback, vision hotfixes, operator identity and local object recall. [Release notes](V10_9_NVIDIA_UPGRADE.md), [vision recovery](VISION_RECOVERY_README.txt), [object memory](OBJECT_MEMORY_HOTFIX_README.txt).
+
+Earlier notes: [V10.8.5](V10_8_5_SMART_QA_OPENAI_ROUTING_NOTES.md), [V10.8](V10_8_FUSION_PACK_INTEGRATION_NOTES.md), [V10.7](V10_7_MORE_INTELLIGENCE_KNOWLEDGE_NOTES.md), [V10.6](V10_6_MORE_INTELLIGENCE_NOTES.md), [V10.5](V10_5_TOOL_INTELLIGENCE_NOTES.md), [V10.2](DASHBOARD_V10_2.md), [V10.1](HOTFIX_V10_1.md).
