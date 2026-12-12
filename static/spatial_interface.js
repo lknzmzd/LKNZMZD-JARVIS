@@ -75,7 +75,7 @@ function fitSpatialWindow(rect,area,scale=1){
     const a=size();if(a.width<=0||a.height<=0){initialized=false;return;}
     const gap=Math.min(8,a.width*.025),w=Math.max(1,(a.width-gap*4)/3),h=Math.max(1,Math.min(145,a.height-gap*2));
     ['move','move-provider','move-memory'].forEach((key,i)=>apply(panels[key],{x:gap+(w+gap)*i,y:(a.height-h)/2,width:w,height:h}));
-    initialized=true;oldSize=a;focus('move');cancelInput();
+    initialized=true;oldSize=a;order=['move-provider','move-memory','move'];focus('move');cancelInput();
   }
   function capture(){
     const a=oldSize;if(!initialized||!a||!a.width||!a.height||!dialog.open)return null;
