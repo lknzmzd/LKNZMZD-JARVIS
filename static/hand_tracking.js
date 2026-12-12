@@ -97,12 +97,14 @@ function createHandTracker(d){
       for(const p of hand){ctx.beginPath();ctx.arc(p.x*w,p.y*h,3,0,Math.PI*2);ctx.fill();}
     }
     ctx.restore();
-    status(hands.length+' hand(s) detected'+(pinches?' · pinch detected (visual only)':'')+'.');
+    status(hands.length+' hand(s) detected'+(pinches?' · pinch detected':'')+'.');
+    window.jarvisGestureInterface?.setTracking(true);
+    window.jarvisGestureInterface?.frame(hands,w,h);
   }
   let authorizedToken=null;
   const tracker=createHandTracker({
     video,
-    allowed:()=>dialog.open&&!document.hidden&&Boolean(state.auth?.token)&&(!authorizedToken||state.auth.token===authorizedToken),
+    allowed:()=>dialog.open&&!document.hidden&&Boolean(state.auth?.token)&&(!state.auth.expires_at||Date.now()/1000<Number(state.auth.expires_at))&&(!authorizedToken||state.auth.token===authorizedToken),
     authorize:async()=>{
       const token=state.auth?.token;
       const result=await softApi('/api/auth/session');
@@ -120,8 +122,8 @@ function createHandTracker(d){
     detach:()=>{video.pause();video.srcObject=null;},
     ready:()=>video.readyState>=2,
     frame:fn=>requestAnimationFrame(fn),cancel:id=>cancelAnimationFrame(id),
-    draw,clear:()=>ctx.clearRect(0,0,canvas.width,canvas.height),status,
-    buttons:active=>{by('handtrack-start').disabled=active;by('handtrack-stop').disabled=!active;if(!active)authorizedToken=null;}
+    draw,clear:()=>{ctx.clearRect(0,0,canvas.width,canvas.height);window.jarvisGestureInterface?.setTracking(false);},status,
+    buttons:active=>{by('handtrack-start').disabled=active;by('handtrack-stop').disabled=!active;if(!active){authorizedToken=null;window.jarvisGestureInterface?.setTracking(false);}}
   });
   window.jarvisHandTracking=tracker;
   by('handtrack-start').addEventListener('click',()=>{if(!state.auth?.token){status('Sign in before starting hand tracking.');return;}void tracker.start();});
