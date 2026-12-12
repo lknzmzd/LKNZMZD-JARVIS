@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.21 — Persistent Spatial Workspace (candidate)
+
+Added eight named local profiles per operator, normalized spatial geometry and stacking, saved core rotation, compact/standard cockpit density, active-profile restoration, revision conflict protection and session cleanup. [Release notes](V10_21_PERSISTENT_WORKSPACE.md).
+
 ## V10.20 — Real System Telemetry (candidate)
 
 Replaced synthetic host CPU/GPU/RAM, disk, temperature and network readings with authenticated local psutil and optional NVML measurements. Added bounded sample history, stale/session cleanup, detailed system metrics and categorical runtime file checks. Unsupported sensors show N/A. [Release notes](V10_20_REAL_TELEMETRY.md).
