@@ -1393,6 +1393,20 @@ def api_command():
         return _error("Command failed; no automatic replay was attempted.", status_code=500)
 
 
+@app.route("/api/system/telemetry")
+def api_system_telemetry():
+    from system_telemetry import collector
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in before viewing host telemetry.", status_code=401)
+    response = _ok(telemetry=collector.snapshot())
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/api/vision/image/config")
 def api_image_analysis_config():
     from multimodal import configuration, diagnostics
