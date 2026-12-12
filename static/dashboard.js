@@ -252,7 +252,6 @@ function renderDashboard(){
   const aut = state.overview?.autonomy || {};
   const memoryCount = (state.semantic?.summary?.count ?? state.semantic?.recent?.length ?? 0);
   setHTML('system-kv', [['MODE',top.mode||'normal'],['AUTONOMY',top.autonomy_running?'ACTIVE':'STANDBY'],['SECURITY',top.security_mode||'off'],['HARDWARE',top.hardware_connected?'LINKED':'SIM'],['LOOP',aut.loop_count||0],['MEM ITEMS',memoryCount]].map(([k,v]) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join(''));
-  window.jarvisTelemetry?.render();
   renderEvents(state.overview?.events?.items || []);
   renderJobs(state.jobs || []);
   renderApprovals(state.approvals || []);
@@ -284,7 +283,6 @@ function renderMemorySnapshot(){
   const recent = state.semantic?.recent || [];
   const count = state.semantic?.summary?.count ?? recent.length ?? 0;
   setText('memory-items-count', `${count} indexed items`);
-  window.jarvisTelemetry?.render();
 }
 function renderModules(){
   const summary = state.health?.summary || {};
@@ -300,7 +298,7 @@ function renderModules(){
   setText('module-count', `${registry.function_count ?? state.brain?.skills?.function_count ?? '--'} funcs`);
   setHTML('module-grid', modules.map(m => `<div class="module-card status-card"><b>${esc(m[2])} ${esc(m[0])}</b><div class="meta">${esc(m[1])}</div></div>`).join(''));
 }
-function renderDock(){window.jarvisTelemetry?.render();}
+function renderDock(){}
 
 function hudStatusClass(text){
   const value = String(text || '').toLowerCase();
@@ -366,7 +364,6 @@ function renderCommandCenter(){
   setText('hud-voice-sub', summary.tts_ready ? 'listen + speak' : 'check voice dependencies');
   setText('hud-connected-apps', String(connectedApps));
   setText('hud-connected-apps-sub', `${cameras} cameras / ws ${state.ws?.readyState === WebSocket.OPEN ? 'live' : 'poll'}`);
-  setText('hud-memory-load', 'N/A');
   setText('hud-memory-sub', `${count} indexed memory items`);
   setText('hud-runtime', uptime);
   setText('hud-runtime-sub', 'since dashboard launch');
@@ -376,8 +373,8 @@ function renderCommandCenter(){
   setText('hud-command-subtitle', `${summary.assistant_ready ? 'AI configured' : 'AI configuration check'} · ${summary.vision_ready ? 'OpenCV installed' : 'OpenCV unavailable'} · ${top.hardware_connected ? 'hardware linked' : 'hardware not linked'}`);
   setText('hud-readiness-sub', 'local configuration checks');
   setHTML('hud-readiness', [
-    hudRow('Reasoning', summary.assistant_ready ? 'READY' : 'CHECK', assistantModel),
-    hudRow('Vision', summary.vision_ready ? 'READY' : 'OFFLINE', cameras ? `${cameras} camera source(s)` : 'enable camera bridge'),
+    hudRow('Reasoning', summary.assistant_ready ? 'CONFIGURED' : 'CHECK', assistantModel),
+    hudRow('OpenCV', summary.vision_ready ? 'INSTALLED' : 'UNAVAILABLE', cameras ? `${cameras} camera source(s)` : 'enable camera bridge'),
     hudRow('Memory', 'READY', `${count} recalled items`)
   ].join(''));
   setHTML('hud-current-workspace', [
@@ -393,9 +390,9 @@ function renderCommandCenter(){
 
   setHTML('hud-current-ops', [
     hudRow('Security Scan', state.overview?.security?.enabled ? 'RUNNING' : 'MONITORING', state.overview?.security?.armed_mode || 'off'),
-    hudRow('Memory Indexing', 'RUNNING', `${count} indexed items`),
+    hudRow('Memory Index', 'LOCAL', `${count} indexed items`),
     hudRow('Context Routing', summary.assistant_ready ? 'ACTIVE' : 'DEGRADED', summary.vision_ready ? 'multimodal route' : 'text route only'),
-    hudRow('Task Queue', jobs.length ? `${jobs.length} ACTIVE` : 'IDLE', jobs[0]?.action || 'no pending tasks')
+    hudRow('Task Queue', jobs.length ? `${jobs.length} RECORDS` : 'EMPTY', jobs[0]?.action || 'no pending tasks')
   ].join(''));
 
   const needs = approvals.slice(0,4).map(a => hudRow(a.action || 'approval', String(a.status || 'pending').toUpperCase(), `${a.requester || 'unknown'} requested access`));
@@ -417,7 +414,6 @@ function renderCommandCenter(){
   const who = state.auth ? `${state.auth.name} // ${state.auth.role}` : 'guest';
   setText('operator-meta', who);
   setText('ops-operator-meta', who);
-  window.jarvisTelemetry?.render();
 }
 
 
