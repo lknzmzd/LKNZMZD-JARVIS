@@ -814,6 +814,7 @@ async function loginOperator(name, pin){
   setAuthSession(data.session);
   $('login-overlay').classList.add('hidden');
   toast(`Signed in as ${data.session.name}`);
+  await window.jarvisWorkspaceProfiles?.load();
   await loadThreads(); await openThread('main');
   await refreshCurrentPage();
 }
