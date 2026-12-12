@@ -57,7 +57,7 @@ function telemetryPaths(rows,key){
     kv('system-telemetry-values',[
       ['Scope','JARVIS server host'],['CPU load',telemetryPercent(t.cpu_percent)],['Logical CPUs',count(t.cpu_logical_count)],
       ['RAM usage',telemetryPercent(t.ram_percent)],['RAM total',telemetryBytes(t.ram_total_bytes)],['RAM available',telemetryBytes(t.ram_available_bytes)],
-      ['System drive used',telemetryPercent(t.disk_percent)],['System drive free',telemetryBytes(t.disk_free_bytes)],
+      ['Project volume used',telemetryPercent(t.disk_percent)],['Project volume free',telemetryBytes(t.disk_free_bytes)],
       ['NVIDIA GPU 0 load',telemetryPercent(gpu.percent)],['NVIDIA GPU count',count(gpu.count)],['GPU memory used',telemetryBytes(gpu.memory_used_bytes)],['GPU memory total',telemetryBytes(gpu.memory_total_bytes)],
       ['CPU temperature',telemetryTemperature(t.cpu_temperature_c)],['GPU temperature',telemetryTemperature(gpu.temperature_c)],
       ['Network receive',telemetryBytes(rx,true)],['Network send',telemetryBytes(tx,true)],['Battery',battery],['Process count',count(t.process_count)],['Host uptime',Number.isFinite(t.host_uptime_seconds)?Math.floor(t.host_uptime_seconds/60)+' min':'N/A']
@@ -75,18 +75,19 @@ function telemetryPaths(rows,key){
     generation++;if(pending)pending.abort();pending=null;sample=null;lastAt=0;history.clear();render();
   }
   async function poll(){
-    if(!state.auth?.token||document.hidden){render();return;}
+    if(!state.auth?.token){reset();return;}
+    if(document.hidden)return;
     if(pending)return;
     const ticket=generation,token=state.auth.token,controller=new AbortController();pending=controller;
     const timeout=setTimeout(()=>controller.abort(),5000);
     try{
       const data=await api('/api/system/telemetry',{signal:controller.signal});
       if(ticket!==generation||state.auth?.token!==token)return;
-      if(!data.telemetry||!Number.isFinite(data.telemetry.sampled_at)||!Number.isFinite(data.telemetry.sequence))throw Error('Invalid sample');
+      if(!data.telemetry||!Number.isFinite(data.telemetry.sampled_at)||!Number.isInteger(data.telemetry.sequence)||data.telemetry.sequence<1)throw Error('Invalid sample');
       sample=data.telemetry;lastAt=performance.now();history.push(sample);
     }catch{if(ticket===generation){sample=null;history.clear();}}
     finally{clearTimeout(timeout);if(pending===controller)pending=null;if(ticket===generation)render();}
   }
   window.jarvisTelemetry={poll,reset,render};
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void poll();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();void poll();}});
 })();
