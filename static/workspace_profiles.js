@@ -30,7 +30,7 @@ function createWorkspaceController(d){
     generation++;
     if(pending)pending.abort();
     pending=null;doc=null;restored=false;
-    d.forget();d.density('standard');d.angle(0);
+    d.stop();d.forget();d.density('standard');d.angle(0);
     view(current()?'Load your workspace profiles.':'Sign in to save or load profiles.');
   }
   async function request(method,body,after){
@@ -59,7 +59,7 @@ function createWorkspaceController(d){
   function opened(){
     if(!current())return;
     if(!doc&&!pending){void load();return;}
-    if(doc&&!restored&&doc.active!==null){restored=d.restore(doc.profiles[doc.active]);}
+    if(doc&&!restored&&doc.active!==null){d.stop();restored=d.restore(doc.profiles[doc.active]);}
   }
   async function write(active,profiles,after){
     if(!doc||pending||!current())return false;
@@ -139,6 +139,6 @@ function createWorkspaceController(d){
   buttons[2].addEventListener('click',()=>void controller.remove(list.value));
   buttons[3].addEventListener('click',()=>{if(window.confirm('Reload saved profiles and discard unsaved layout changes?'))void controller.load();});
   by('open-handtrack').addEventListener('click',()=>requestAnimationFrame(()=>controller.opened()));
-  window.jarvisWorkspaceProfiles={...controller,reset:()=>{name.value='';controller.reset();}};
+  window.jarvisWorkspaceProfiles={...controller,reset:()=>{name.value='';if(dialog.open)dialog.close();controller.reset();}};
   controller.reset();
 })();
