@@ -80,7 +80,7 @@ function boundGestureTile(x,y,areaWidth,areaHeight,tileWidth,tileHeight){
   function setAngle(value){
     angle=((value%360)+360)%360;
     by('gesture-orb').style.rotate=angle+'deg';
-    const core=document.querySelector('#page-dashboard .hud-core-wrap');
+    const core=document.querySelector('#page-dashboard .hud-core-wrap .energy-sphere');
     if(core)core.style.rotate=angle+'deg';
     by('gesture-angle').textContent=angle+'°';
   }
@@ -148,7 +148,7 @@ function boundGestureTile(x,y,areaWidth,areaHeight,tileWidth,tileHeight){
   }
   dialog.addEventListener('close',()=>setTracking(false));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)disable();});
-  window.addEventListener('resize',()=>{if(position)moveTile(position.x,position.y);resetPointer(enabled?'Point at a control.':'Gesture control off.');});
+  window.addEventListener('resize',()=>{if(position&&dialog.open)moveTile(position.x,position.y);resetPointer(enabled?'Point at a control.':'Gesture control off.');});
   // Missing inference frames must not leave the cursor or a held pinch armed.
   setInterval(()=>{if(enabled&&performance.now()-lastFrame>500)resetPointer('Waiting for a fresh camera frame.');},250);
   window.jarvisGestureInterface={frame,setTracking};
