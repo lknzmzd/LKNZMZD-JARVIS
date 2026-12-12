@@ -36,6 +36,7 @@ function setAuthSession(session){
   const changed = (state.auth?.token || null) !== (session?.token || null);
   state.auth = session || null;
   if(changed){
+    window.jarvisHandTracking?.stop();
     cancelBrowserSpeech();
     state.thread = 'main'; state.threads = []; renderThreads();
     setText('chat-route','Auto selects existing command routes.');
@@ -638,6 +639,7 @@ async function refreshCurrentPage(){
   if(state.page === 'config') await loadConfigPage();
 }
 async function switchPage(page){
+  window.jarvisHandTracking?.stop();
   state.page = page;
   document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
   document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section.id === `page-${page}`));
@@ -846,11 +848,22 @@ async function logoutOperator(){
   await refreshCurrentPage();
 }
 async function loadOperators(){
-  const data = await softApi('/api/auth/operators');
   const select = $('operator-select');
-  if(!select || data.ok === false) return;
-  select.innerHTML = (data.items || []).map(item => `<option value="${esc(item.name)}">${esc(item.name)} (${esc(item.role)})</option>`).join('');
-  if(state.auth?.name) select.value = state.auth.name;
+  if(!select)return;
+  const data = await softApi('/api/auth/operators');
+  const items = data.ok === false || !Array.isArray(data.items) ? [] : data.items;
+  select.replaceChildren(new Option('Choose an account (optional)', ''));
+  for(const item of items){
+    if(item && typeof item.name==='string' && item.name.trim()){
+      select.add(new Option(item.name+' ('+(item.role||'unknown')+')',item.name));
+    }
+  }
+  if(state.auth?.name)select.value=state.auth.name;
+  setText('login-help',data.ok===false
+    ? 'Could not load the account list. You can still type an existing operator name.'
+    : items.length
+      ? 'Choose or type your local operator name. Use the existing PIN/passphrase.'
+      : 'No local accounts found. Stop JARVIS, run python set_operator_pin.py in THIS project folder, then restart.');
 }
 async function loadAuthSession(){
   if(!state.auth?.token) return;
@@ -953,10 +966,35 @@ function openSpotifyLink(){
 function bindActions(){
   $('top-nav').addEventListener('click', ev => { const btn = ev.target.closest('[data-page]'); if(btn) switchPage(btn.dataset.page).catch(e => toast(e.message, true)); });
   $('global-refresh').addEventListener('click', () => refreshCurrentPage().catch(e => toast(e.message, true)));
-  $('open-login').addEventListener('click', () => { $('login-overlay').classList.remove('hidden'); loadOperators(); });
-  $('close-login').addEventListener('click', () => $('login-overlay').classList.add('hidden'));
+  $('open-login').addEventListener('click', () => {
+    $('login-error').textContent='';
+    $('operator-pin').value='';
+    $('login-overlay').classList.remove('hidden');
+    $('operator-name').focus();
+    loadOperators().catch(()=>setText('login-help','Account lookup failed. Enter an existing name manually.'));
+  });
+  $('close-login').addEventListener('click', () => {
+    $('login-overlay').classList.add('hidden');$('operator-pin').value='';$('open-login').focus();
+  });
+  $('operator-select').addEventListener('change', ev=>{$('operator-name').value=ev.target.value;});
+  $('login-overlay').addEventListener('keydown', ev=>{if(ev.key==='Escape')$('close-login').click();});
+  for(const [button,dialog] of [['open-conversations','conversation-dialog'],['open-details','details-dialog'],['open-handtrack','handtrack-dialog']]){
+    $(button).addEventListener('click',()=>{$(dialog).showModal();});
+  }
+  document.querySelectorAll('[data-close-dialog]').forEach(btn=>btn.addEventListener('click',()=>$(btn.dataset.closeDialog).close()));
+  $('handtrack-dialog').addEventListener('close',()=>window.jarvisHandTracking?.stop());
   $('logout-btn').addEventListener('click', () => logoutOperator().catch(e => toast(e.message, true)));
-  $('login-form').addEventListener('submit', ev => { ev.preventDefault(); loginOperator($('operator-select').value, $('operator-pin').value).catch(e => toast(e.message, true)); $('operator-pin').value=''; });
+  $('login-form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const button=$('login-submit'),name=$('operator-name').value.trim(),pin=$('operator-pin').value;
+    if(button.disabled)return;
+    $('login-error').textContent='';
+    if(!name||!pin){setText('login-error','Enter your local operator name and PIN/passphrase.');return;}
+    button.disabled=true;$('operator-pin').value='';
+    try{await loginOperator(name,pin);}
+    catch(e){setText('login-error',e.message||'Sign-in failed.');}
+    finally{button.disabled=false;}
+  });
   $('command-form').addEventListener('submit', ev => { ev.preventDefault(); const input=$('command-input'); const command=input.value.trim(); if(!command||state.busy) return; input.value=''; runCommand(command).catch(e => { logMessage('jarvis', e.message, true); toast(e.message, true); }); });
   $('command-input').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();$('command-form').requestSubmit();}});
   $('new-thread').addEventListener('click',()=>newThread().catch(e=>toast(e.message,true)));
@@ -964,7 +1002,7 @@ function bindActions(){
   $('delete-thread').addEventListener('click',()=>manageThread(true).catch(e=>toast(e.message,true)));
   for(const id of ['personal-facts-refresh','personal-facts-search'])$(id).addEventListener('click',()=>loadPersonalFacts().catch(e=>toast(e.message,true)));
   $('personal-facts-query').addEventListener('keydown',e=>{if(e.key==='Enter')loadPersonalFacts().catch(e=>toast(e.message,true));});
-  $('thread-list').addEventListener('click',ev=>{const btn=ev.target.closest('[data-thread]');if(btn)openThread(btn.dataset.thread).catch(e=>toast(e.message,true));});
+  $('thread-list').addEventListener('click',ev=>{const btn=ev.target.closest('[data-thread]');if(btn && state.auth?.token){$('conversation-dialog').close();openThread(btn.dataset.thread).catch(e=>toast(e.message,true));}});
   $('reload-thread').addEventListener('click',()=>openThread(state.thread).catch(e=>toast(e.message,true)));
   $('chat-mode').addEventListener('change',()=>setText('chat-route',$('chat-mode').value==='local'?'Local only — no cloud fallback.':$('chat-mode').value==='chat'?'Cloud reasoning only — no hardware actions.':'Auto selects existing command routes.'));
   $('clear-terminal').addEventListener('click', () => setHTML('terminal', '<div class="message jarvis"><b>JARVIS</b><span>Console cleared. Awaiting command.</span></div>'));
