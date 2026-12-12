@@ -48,3 +48,7 @@ tool workflow run: calculate 1/0; time
 ```
 
 Preview never invokes tools. Run validates all steps before starting; a failed step skips remaining steps. `$prev` references only the immediately preceding calculation. Maximum six steps. Battery requires optional psutil and OS support. This workflow path never sends input to cloud providers or invokes hardware, camera, file changes or shell commands. Existing command paths are separate and have not undergone a complete security audit.
+
+## Dashboard voice dictation (V10.15 candidate)
+
+Sign in, choose a voice language, and click **DICTATE**. Read the cloud audio notice and consent to a single capture. Review the resulting transcript in the input, then send it manually. Dictation never submits a command automatically. Use **Read / stop** to play the latest displayed reply with a matching browser-reported local voice. No cloud playback fallback. Local Ollama mode disables dictation; typed local chat is unaffected. Browser capture may use its speech provider; the optional Python fallback sends audio to Google. Do not dictate confidential information. Language availability varies. See [voice release notes](../V10_15_VOICE_INTELLIGENCE.md).
