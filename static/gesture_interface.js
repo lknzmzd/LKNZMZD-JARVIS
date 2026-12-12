@@ -1,6 +1,7 @@
 'use strict';
 function createGestureEngine(){
-  const allowed=new Set(['rotate-left','rotate-right','reset','chats','status','stop','move']);
+  const allowed=new Set(['rotate-left','rotate-right','reset','chats','status','stop','move','move-provider','move-memory']);
+  const isMove=key=>key==='move'||key==='move-provider'||key==='move-memory';
   let last=null, openSince=null, hoverSince=null, hover=null, down=false, candidate=null, started=null, fired=false;
   function reset(){last=openSince=hoverSince=hover=candidate=started=null;down=fired=false;}
   function result(phase,extra={}){return {phase,...extra};}
@@ -15,11 +16,11 @@ function createGestureEngine(){
         down=false;candidate=started=null;fired=false;openSince=time;hover=target;hoverSince=time;
         return result('Released');
       }
-      if(candidate==='move'&&fired)return result('Dragging',{drag:true});
+      if(isMove(candidate)&&fired)return result('Dragging',{drag:true});
       if(target!==candidate)candidate=null;
       if(candidate&&!fired&&time-started>=180){
         fired=true;
-        return result(candidate==='move'?'Dragging':'Selected',{action:candidate,drag:candidate==='move'});
+        return result(isMove(candidate)?'Dragging':'Selected',{action:candidate,drag:isMove(candidate)});
       }
       return result(fired?'Release pinch':candidate?'Hold pinch':'Release to retry');
     }
@@ -64,14 +65,15 @@ function boundGestureTile(x,y,areaWidth,areaHeight,tileWidth,tileHeight){
     reset:by('gesture-reset'),chats:by('gesture-chats'),status:by('gesture-status'),
     stop:by('gesture-stop'),move:tile
   };
-  function resetPointer(message){
+  function resetPointer(message,preserveScale=false){
     engine.reset();offset=smoothed=null;cursor.hidden=true;
+    if(!preserveScale)window.jarvisSpatialInterface?.cancelInput();
     for(const node of Object.values(targets))node.classList.remove('gesture-hover');
     label.textContent=message;
   }
   function disable(){
     enabled=false;token=null;toggle.setAttribute('aria-pressed','false');
-    toggle.textContent='Enable gestures';resetPointer('Gesture control off.');
+    toggle.textContent='Enable gestures';window.jarvisSpatialInterface?.setGestureEnabled(false);resetPointer('Gesture control off.');
   }
   function setTracking(value){
     active=Boolean(value);toggle.disabled=!active;
@@ -89,6 +91,7 @@ function boundGestureTile(x,y,areaWidth,areaHeight,tileWidth,tileHeight){
     tile.style.left=position.x+'px';tile.style.top=position.y+'px';tile.style.transform='none';
   }
   function resetVisual(){
+    if(window.jarvisSpatialInterface){window.jarvisSpatialInterface.reset();setAngle(0);return;}
     position=null;tile.style.left='50%';tile.style.top='50%';tile.style.transform='translate(-50%,-50%)';setAngle(0);
   }
   function execute(action){
@@ -109,6 +112,11 @@ function boundGestureTile(x,y,areaWidth,areaHeight,tileWidth,tileHeight){
     if(!enabled)return;
     if(!active||!dialog.open||document.hidden||!state.auth?.token||state.auth.token!==token){disable();return;}
     lastFrame=performance.now();
+    const spatial=window.jarvisSpatialInterface;
+    if(spatial&&Array.isArray(hands)&&hands.length===2){
+      resetPointer(spatial.twoHands(hands,w,h,lastFrame),true);return;
+    }
+    spatial?.endScale();
     const sample=gestureSample(hands,w,h);
     if(!sample){resetPointer('Show exactly one clearly visible hand.');return;}
     const rect=surface.getBoundingClientRect();
@@ -119,14 +127,23 @@ function boundGestureTile(x,y,areaWidth,areaHeight,tileWidth,tileHeight){
     const x=rect.left+smoothed.x,y=rect.top+smoothed.y;
     let target=null;
     for(const [name,node] of Object.entries(targets)){
+      if(spatial&&name==='move')continue;
       const r=node.getBoundingClientRect();
       const hit=x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
       node.classList.toggle('gesture-hover',hit);
       if(hit&&!node.disabled)target=name;
     }
+    if(spatial){const panel=spatial.hit(x,y);if(panel)target=panel;}
     const event=engine.step({time:lastFrame,ratio:sample.ratio,target});
     label.textContent=event.phase;
     cursor.classList.toggle('pinching',sample.ratio<=.28);
+    const moving=event.action==='move'||event.action==='move-provider'||event.action==='move-memory';
+    if(spatial){
+      if(moving)spatial.beginDrag(event.action,x,y);
+      if(event.drag)spatial.move(x,y);else spatial.endDrag();
+      if(event.action&&!moving)execute(event.action);
+      return;
+    }
     if(event.action==='move'){
       const r=tile.getBoundingClientRect();
       offset={x:x-r.left,y:y-r.top};
@@ -141,6 +158,7 @@ function boundGestureTile(x,y,areaWidth,areaHeight,tileWidth,tileHeight){
     if(!active||!dialog.open||!state.auth?.token)return;
     enabled=true;token=state.auth.token;lastFrame=performance.now();
     toggle.setAttribute('aria-pressed','true');toggle.textContent='Disable gestures';
+    window.jarvisSpatialInterface?.setGestureEnabled(true);
     resetPointer('Open your hand and point at a control.');
   });
   for(const name of ['rotate-left','rotate-right','reset','chats','status','stop']){
