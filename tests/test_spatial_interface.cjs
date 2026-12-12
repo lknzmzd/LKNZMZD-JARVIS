@@ -49,6 +49,16 @@ function runSpatialChecks(gesture,spatial){
  const resized=width(memory);frame(2400,[]);two(2500,.2,.8,.1);two(2800,.1,.9,.1);ck(width(memory)===resized,'loss disarms scale');
  nodes['spatial-reset-layout'].fire('click');ck(width(memory)===initial&&nodes['spatial-focus'].textContent==='AI core','reset layout');
  ui.setTracking(false);ck(scale.disabled&&scale.getAttribute('aria-pressed')==='false','stop disables scale');
+ const workspace=win.jarvisSpatialInterface;
+ const captured=workspace.capture();
+ ck(captured&&captured.order.length===3&&captured.panels.move.width>0,'capture normalized geometry');
+ const layout=JSON.parse(JSON.stringify(captured));layout.panels.move={x:.25,y:.2,width:.4,height:.5};layout.order=['move-provider','move-memory','move'];
+ ck(workspace.restore(layout)&&left(nodes['gesture-tile'])===150&&width(nodes['gesture-tile'])===240,'restore geometry on current viewport');
+ const resizeArea=nodes['gesture-drag-area'];resizeArea.clientWidth=300;resizeArea.clientHeight=150;
+ workspace.reflow();ck(left(nodes['gesture-tile'])===75&&width(nodes['gesture-tile'])===120,'normalized responsive reflow');
+ ck(workspace.capture().order.at(-1)==='move','restore focused panel');
+ workspace.forget();ck(workspace.capture().order.at(-1)==='move'&&left(nodes['gesture-tile'])<75,'reset to defaults after session change');
+
  return count;
 }
 const fs=require('node:fs'),path=require('node:path');
