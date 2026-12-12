@@ -2,20 +2,20 @@
 function mountImageAnalysis(d){
   const n=d.nodes;
   let generation=0, context=null, config=null, image=null, answer='', pending=false, loading=false;
-  const valid=()=>Boolean(context&&n.dialog.open&&d.context()===context);
+  const valid=()=>Boolean(context&&n.dialog.open&&d.context()===context&&!d.localMode());
   function controls(){
     const ready=valid()&&!pending&&!loading&&Boolean(config&&image&&n.question.value.trim()&&n.question.value.length<=2000);
     n.consent.disabled=!ready;
     n.submit.disabled=!(ready&&n.consent.checked);
-    n.file.disabled=pending;n.question.disabled=pending;n.refresh.disabled=pending||loading;
-    n.clear.disabled=pending;n.copy.disabled=!valid()||!answer||pending;n.draft.disabled=n.copy.disabled;
+    n.file.disabled=pending||loading;n.question.disabled=pending;n.refresh.disabled=pending||loading;
+    n.clear.disabled=pending||loading;n.copy.disabled=!valid()||!answer||pending;n.draft.disabled=n.copy.disabled;
   }
   function forgetAnswer(){answer='';n.answer.textContent='';}
   function invalidate(){generation++;n.consent.checked=false;forgetAnswer();}
   function reset(){
     invalidate();context=null;config=image=null;loading=false;
     n.file.value='';n.question.value='';n.preview.hidden=true;n.preview.removeAttribute('src');n.empty.hidden=false;
-    n.model.textContent='Not checked';n.status.textContent='Idle.';controls();
+    n.diagnostics.textContent='No provider check yet.';n.model.textContent='Not checked';n.status.textContent='Idle.';controls();
   }
   async function refresh(){
     if(!valid()||pending)return;
@@ -23,6 +23,8 @@ function mountImageAnalysis(d){
     try{
       const data=await d.api('/api/vision/image/config');
       if(!valid()||ticket!==generation)return;
+      const info=data.diagnostics||{};
+      n.diagnostics.textContent=[info.text,info.last_text,info.vision,info.last_vision,typeof info.nvidia_key_configured==='boolean'?'NVIDIA credential: '+(info.nvidia_key_configured?'configured':'missing'):''].filter(x=>typeof x==='string'&&x).join('\n');
       const c=data.configuration;
       if(c&&c.provider==='nvidia'&&typeof c.model==='string'&&c.model.length>0){
         config={provider:c.provider,model:c.model};n.model.textContent='NVIDIA / '+c.model;n.status.textContent='Review image and question, then approve upload.';
@@ -61,7 +63,7 @@ function mountImageAnalysis(d){
     finally{pending=false;controls();}
   }
   async function open(){
-    if(d.busy()||!d.context()){d.notify('Sign in and finish the active command first.');return;}
+    if(pending||d.busy()||!d.context()){d.notify('Sign in and finish the active command first.');return;}
     if(d.localMode()){d.notify('Switch out of Local Ollama mode explicitly before opening cloud image analysis.');return;}
     reset();context=d.context();n.dialog.showModal();controls();await refresh();
   }
@@ -84,7 +86,7 @@ function mountImageAnalysis(d){
 
 (function(){
   const by=id=>document.getElementById(id);
-  const ids={open:'open-image-analysis',dialog:'image-analysis-dialog',file:'vision-file',preview:'vision-preview-image',empty:'vision-preview-empty',question:'vision-question',consent:'vision-consent',submit:'vision-submit',status:'vision-status',model:'vision-model',answer:'vision-answer',copy:'vision-copy',draft:'vision-draft',clear:'vision-clear',refresh:'vision-refresh'};
+  const ids={open:'open-image-analysis',dialog:'image-analysis-dialog',file:'vision-file',preview:'vision-preview-image',empty:'vision-preview-empty',question:'vision-question',consent:'vision-consent',submit:'vision-submit',status:'vision-status',model:'vision-model',answer:'vision-answer',copy:'vision-copy',draft:'vision-draft',clear:'vision-clear',refresh:'vision-refresh',diagnostics:'vision-diagnostics'};
   const nodes=Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,by(id)]));
   if(Object.values(nodes).some(x=>!x))return;
   const controller=mountImageAnalysis({
