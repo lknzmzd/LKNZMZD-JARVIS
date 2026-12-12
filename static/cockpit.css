@@ -107,3 +107,19 @@ html[data-workspace-density=compact] #page-dashboard .hud-stat{padding:4px 6px}
 html[data-workspace-density=compact] #page-dashboard .hud-stat small,html[data-workspace-density=compact] #page-dashboard .hud-reactor-copy p{display:none}
 html[data-workspace-density=compact] #page-dashboard .hud-main{gap:4px;padding:6px}
 html[data-workspace-density=compact] #page-dashboard .hud-hero-grid{gap:6px}
+
+/* V10.22 document library */
+.documents-dialog{width:min(1080px,96vw)}
+.documents-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+.documents-grid>section{min-width:0;display:grid;align-content:start;gap:8px}
+.documents-grid label,.documents-grid p{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.documents-grid input[type=file],.documents-grid select,.documents-grid textarea{width:100%;min-width:0;margin:0}
+.documents-grid h3{margin:0;font-size:13px;color:var(--cyan)}
+.documents-actions{display:flex;flex-wrap:wrap;gap:6px}
+.documents-results{max-height:30dvh;min-height:44px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:7px;padding:8px;font-size:12px;background:#030b13}
+.documents-results section+section{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.documents-results strong{color:var(--cyan)}
+.documents-results p{margin:4px 0}
+.documents-consent{display:flex;gap:7px;align-items:flex-start}
+.documents-consent input{flex:none;width:16px;height:16px;margin:2px 0}
+@media(max-width:760px){.documents-grid{grid-template-columns:minmax(0,1fr)}}

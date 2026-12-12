@@ -76,3 +76,7 @@ Install updated requirements, sign in, and open **System → Measured host telem
 ## Persistent spatial workspace (V10.21 candidate)
 
 Sign in, open **Spatial workspace**, arrange the floating panels, choose dashboard density, name a profile, and click **Save current layout**. Up to eight profiles per operator are stored in the private local SQLite database. Use **Load & activate** to restore a profile or **Delete** to remove it. Only explicit saves persist gesture changes. The active profile restores after sign-in; geometry restores when the spatial dialog opens. See [release notes](../V10_21_PERSISTENT_WORKSPACE.md).
+
+## Document intelligence (V10.22 candidate)
+
+Install the updated requirements. Sign in, open **Documents**, choose a trusted supported file, and click **Index locally**. Enter a question and click **Search locally** to retrieve source excerpts. Review the excerpts and NVIDIA model, explicitly approve their upload, then click **Ask NVIDIA with sources** for a generated answer. Search remains local and does not require NVIDIA. See [release notes](../V10_22_DOCUMENT_INTELLIGENCE.md) for limits and privacy boundaries.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.21 // Operator Console</title>
+  <title>JARVIS CORE V10.22 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.21 // HUD</div>
+          <div class="brand-sub">CORE OS V10.22 // HUD</div>
         </div>
       </div>
 
@@ -46,7 +46,7 @@
         <button class="nav-tab" data-page="tools">Tools</button>
         <button class="nav-tab" data-page="config">Config</button>
       </nav>
-        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button></div>
+        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button><button type="button" id="open-documents">Documents</button></div>
       </div>
       <main>
       <section class="page active" id="page-dashboard">
@@ -460,6 +460,33 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
       </div>
     </div>
   </dialog>
+  <dialog id="documents-dialog" class="cockpit-dialog documents-dialog glass neon-frame" aria-labelledby="documents-title">
+    <div class="dialog-heading"><h2 id="documents-title">Document intelligence / local library</h2><button type="button" data-close-dialog="documents-dialog">Close</button></div>
+    <div class="dialog-body documents-grid">
+      <section>
+        <p class="muted-note">Index trusted files only. Extracted text and filenames stay in your local operator library until you explicitly approve a cloud answer. Original files are not retained by this module.</p>
+        <label for="documents-file">TXT, Markdown, PDF or DOCX (5 MiB max)</label>
+        <input type="file" id="documents-file" accept=".txt,.md,.pdf,.docx">
+        <button type="button" id="documents-upload">Index locally</button>
+        <label for="documents-list">Indexed documents (20 maximum)</label>
+        <select id="documents-list"></select>
+        <div class="documents-actions"><button type="button" id="documents-refresh">Refresh list</button><button type="button" id="documents-remove">Remove selected</button></div>
+        <label for="documents-question">Question (searches all indexed documents)</label>
+        <textarea id="documents-question" maxlength="1000" rows="3" placeholder="What does the maintenance guide say about inspection?"></textarea>
+        <button type="button" id="documents-search">Search locally</button>
+        <p id="documents-status" role="status">Sign in to use the document library.</p>
+      </section>
+      <section>
+        <h3>Retrieved source excerpts</h3>
+        <div id="documents-sources" class="documents-results" aria-label="Retrieved source excerpts"></div>
+        <p class="muted-note">Destination: <b id="documents-model">Not checked</b></p>
+        <label class="documents-consent"><input type="checkbox" id="documents-consent" disabled> I approve sending the displayed excerpt text and question to NVIDIA. Only share content you are authorized to disclose.</label>
+        <button type="button" id="documents-ask" disabled>Ask NVIDIA with sources</button>
+        <div id="documents-answer" class="documents-results" aria-label="NVIDIA document answer"></div>
+        <p class="muted-note">Answers can contain errors or unsupported citations. Compare them with the excerpts. Closing cannot retract a request already sent.</p>
+      </section>
+    </div>
+  </dialog>
   <dialog id="image-analysis-dialog" class="cockpit-dialog image-analysis-dialog glass neon-frame" aria-labelledby="image-analysis-title">
     <div class="dialog-heading"><h2 id="image-analysis-title">Multimodal intelligence / image analysis</h2><button type="button" data-close-dialog="image-analysis-dialog">Close</button></div>
     <div class="dialog-body image-analysis-body">
@@ -505,5 +532,6 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='multimodal.js') }}"></script>
   <script src="{{ url_for('static', filename='telemetry.js') }}"></script>
   <script src="{{ url_for('static', filename='workspace_profiles.js') }}"></script>
+  <script src="{{ url_for('static', filename='document_library.js') }}"></script>
 </body>
 </html>

@@ -1393,6 +1393,66 @@ def api_command():
         return _error("Command failed; no automatic replay was attempted.", status_code=500)
 
 
+@app.route("/api/documents", methods=["GET", "POST", "DELETE"])
+@app.route("/api/documents/<operation>", methods=["POST"])
+def api_document_library(operation=None):
+    from document_library import library, preview, answer, MAX_FILE
+    import sqlite3
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in to use the document library.", status_code=401)
+    try:
+        if operation is None and request.method == "GET":
+            payload = dict(items=library.list(session))
+        elif operation is None and request.method == "POST":
+            if request.content_length is None or request.content_length > MAX_FILE + 65536:
+                return _error("Document upload exceeds 5 MiB limit.", status_code=413)
+            upload = request.files.get("document")
+            if upload is None:
+                return _error("Choose one document.")
+            try:
+                item = library.add(session, upload.filename, upload.stream.read(MAX_FILE+1))
+            except ImportError:
+                return _error("Install document parser dependencies from requirements.txt.", status_code=503)
+            except ValueError:
+                raise
+            except (OSError, sqlite3.Error):
+                raise
+            except Exception:
+                return _error("Could not extract this document. Check its format and text layer.")
+            payload = dict(item=item)
+        else:
+            if request.content_length is None or request.content_length > 8192:
+                return _error("Document request exceeds limit.", status_code=413)
+            body = _body()
+            if operation is None and request.method == "DELETE":
+                if set(body) != {"id"} or not isinstance(body["id"], str) or len(body["id"]) != 32:
+                    return _error("Invalid document ID.")
+                if not library.remove(session, body["id"]):
+                    return _error("Document not found.", status_code=404)
+                payload = dict(removed=True)
+            elif operation == "search" and set(body) == {"question"}:
+                payload = dict(preview=preview(library,session,body["question"]))
+            elif operation == "answer":
+                try:
+                    payload = answer(library,session,body)
+                except RuntimeError:
+                    return _error("NVIDIA answer unavailable or privacy filter blocked the request.", status_code=502)
+            else:
+                return _error("Unknown document operation.", status_code=400)
+    except ValueError as exc:
+        # Parser exceptions can contain private text; only return a generic validation message.
+        return _error("Document request rejected: check format, limits, duplicates or search preview.")
+    except (sqlite3.Error, OSError):
+        return _error("Local document storage unavailable.", status_code=503)
+    response = _ok(**payload)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/api/workspace/profiles", methods=["GET", "PUT"])
 def api_workspace_profiles():
     from workspace_profiles import store, Conflict
