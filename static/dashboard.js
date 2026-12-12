@@ -36,6 +36,7 @@ function setAuthSession(session){
   const changed = (state.auth?.token || null) !== (session?.token || null);
   state.auth = session || null;
   if(changed){
+    cancelBrowserSpeech();
     state.thread = 'main'; state.threads = []; renderThreads();
     setText('chat-route','Auto selects existing command routes.');
     setHTML('terminal', '<div class="message jarvis"><b>JARVIS</b><span>Operator changed. Console cleared.</span></div>');
@@ -135,7 +136,7 @@ async function loadThreads(){
 }
 async function openThread(id){
   if(state.busy||!state.auth?.token)return;
-  const token=state.auth.token;state.thread=id;setBusy(true);$('terminal').replaceChildren();
+  cancelBrowserSpeech();const token=state.auth.token;state.thread=id;setBusy(true);$('terminal').replaceChildren();
   const data=await softApi(`/api/personal/conversations/${encodeURIComponent(id)}/turns`);
   setBusy(false);
   if(state.auth?.token!==token||state.thread!==id)return;
@@ -188,7 +189,7 @@ async function loadPersonalFacts(){
   }
   if(!data.items?.length)root.textContent='No matching personal facts.';
 }
-function setBusy(busy){state.busy=busy;setText('chat-status',busy?'PROCESSING…':'READY');$('command-form').querySelectorAll('button,textarea').forEach(el=>el.disabled=busy);$('chat-mode').disabled=busy;renderThreads();}
+function setBusy(busy){state.busy=busy;setText('chat-status',busy?'PROCESSING…':'READY');$('command-form').querySelectorAll('button,textarea').forEach(el=>el.disabled=busy);$('chat-mode').disabled=busy;if(has('voice-language'))$('voice-language').disabled=busy;if(has('read-reply'))$('read-reply').disabled=busy;renderThreads();}
 
 function populateParticleField(id){
   const field = $(id);
@@ -700,21 +701,30 @@ function browserSpeechSupported(){
   return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
-function speakInBrowser(text){
-  if(!text || !('speechSynthesis' in window)) return;
-  try{
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(String(text).slice(0, 800));
-    utterance.rate = 1.02;
-    utterance.pitch = 0.95;
-    utterance.volume = 1;
-    window.speechSynthesis.speak(utterance);
-  } catch(_error){
-    // Browser TTS is optional; never break command execution because of it.
-  }
+function cancelBrowserSpeech(){
+  try{window.speechSynthesis?.cancel();}catch(_error){}
 }
 
-function listenWithBrowserMic(){
+function readLastReply(){
+  const synthesis=window.speechSynthesis;
+  if(!synthesis){toast('Browser speech playback unavailable.',true);return;}
+  if(synthesis.speaking||synthesis.pending){cancelBrowserSpeech();return;}
+  const replies=$('terminal').querySelectorAll('.message.jarvis .message-body');
+  const text=replies[replies.length-1]?.textContent?.trim();
+  if(!text){toast('No reply to read.',true);return;}
+  const language=$('voice-language').value;
+  const voices=synthesis.getVoices().filter(v=>v.localService===true);
+  const voice=voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||voices.find(v=>v.lang.split('-')[0].toLowerCase()===language.split('-')[0].toLowerCase());
+  if(!voice){toast('No matching local system voice is installed. No cloud playback attempted.',true);return;}
+  try{
+    const utterance=new SpeechSynthesisUtterance(text.slice(0,2000));
+    utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=1;
+    utterance.onerror=()=>toast('Local speech playback failed.',true);
+    synthesis.speak(utterance);
+  }catch(_error){toast('Local speech playback failed.',true);}
+}
+
+function listenWithBrowserMic(language){
   return new Promise((resolve, reject) => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if(!SpeechRecognition){
@@ -723,7 +733,7 @@ function listenWithBrowserMic(){
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = localStorage.getItem('jarvisSpeechLang') || 'en-US';
+    recognition.lang = language;
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
@@ -786,61 +796,32 @@ function listenWithBrowserMic(){
 
 async function runVoiceCommand(){
   if(state.busy)return;
-  const tokenAtStart = state.auth?.token || null;
-  const btn = $('mic-btn');
-  setBusy(true);
-  if(btn){
-    btn.disabled = true;
-    btn.classList.add('listening');
-    btn.textContent = 'LISTEN';
-  }
-
+  const tokenAtStart=state.auth?.token, threadAtStart=state.thread;
+  const modeAtStart=$('chat-mode').value, input=$('command-input'), draft=input.value;
+  const current=()=>state.auth?.token===tokenAtStart && state.thread===threadAtStart && $('chat-mode').value===modeAtStart;
+  if(!tokenAtStart){toast('Sign in before dictating.',true);return;}
+  if(modeAtStart==='local'){toast('Dictation may use cloud speech recognition and is disabled in Local Ollama mode.',true);return;}
+  const browser=browserSpeechSupported();
+  const provider=browser?'Your browser speech service may send audio to its provider.':'Python microphone fallback sends audio to Google speech recognition.';
+  if(!window.confirm(provider+' Continue with one microphone capture? The transcript will be placed in the input for review, not executed.'))return;
+  const btn=$('mic-btn');
+  const language=$('voice-language').value;
+  cancelBrowserSpeech();setBusy(true);
+  btn.classList.add('listening');btn.textContent='LISTEN';
   try{
-    if(browserSpeechSupported()){
-      logMessage('jarvis', 'Browser microphone listening. Allow Chrome/Edge microphone access if prompted, then speak clearly.');
-      const heard = await listenWithBrowserMic();
-      if((state.auth?.token || null) !== tokenAtStart) return;
-      if(!heard){
-        logMessage('jarvis', 'I did not hear anything.');
-        return;
-      }
-      logMessage('user', heard);
-      const mode=$('chat-mode').value;
-      const command=mode==='local'?`local chat: ${heard}`:mode==='chat'?`chat: ${heard}`:heard;
-      const data = await api('/api/command', {method:'POST', body:JSON.stringify({command, source:'browser_mic'})});
-      if((state.auth?.token || null) !== tokenAtStart) return;
-      const answer = data.result || 'Voice command completed.';
-      logMessage('jarvis', answer);
-      speakInBrowser(answer);
-      await Promise.allSettled([loadCore(), loadMemoryPage(), loadSpotify()]);
-      return;
-    }
-
-    if($('chat-mode').value!=='auto'){logMessage('jarvis','Python microphone fallback supports Auto mode only. Use browser microphone or type the question.');return;}
-    logMessage('jarvis', 'Browser speech recognition is unavailable. Falling back to Python microphone capture...');
-    const data = await api('/api/voice/listen', {
-      method:'POST',
-      body:JSON.stringify({timeout:7, phrase_time_limit:12, speak:true})
-    });
-    if((state.auth?.token || null) !== tokenAtStart) return;
-    if(data.heard){
-      logMessage('user', data.heard);
-      logMessage('jarvis', data.result || 'Voice command completed.');
-    } else {
-      logMessage('jarvis', data.result || 'I did not hear anything.');
-    }
-    await Promise.allSettled([loadCore(), loadMemoryPage(), loadSpotify()]);
-  } catch(error){
-    if((state.auth?.token||null)===tokenAtStart)logMessage('jarvis', `Microphone error: ${error.message}`, true);
-    toast(`Microphone error: ${error.message}`, true);
-  } finally {
-    setBusy(false);
-    if(btn){
-      btn.disabled = false;
-      btn.classList.remove('listening');
-      btn.textContent = 'MIC';
-    }
-  }
+    const auth=await api('/api/auth/session');
+    if(!current())return;
+    if(!auth.session){toast('Session expired. Sign in again.',true);return;}
+    const heard=browser?await listenWithBrowserMic(language):(await api('/api/voice/listen',{
+      method:'POST',body:JSON.stringify({cloud_audio_consent:true,language,timeout:7,phrase_time_limit:12})
+    })).heard;
+    if(!current()||input.value!==draft)return;
+    const transcript=String(heard||'').trim().slice(0,4000);
+    if(!transcript){toast('No speech recognized. Try again.',true);return;}
+    input.value=draft.trim()?draft+'\n'+transcript:transcript;
+    toast('Transcript ready. Review or edit, then press Send.');
+  }catch(error){if(current())toast(`Microphone error: ${error.message}`,true);}
+  finally{setBusy(false);btn.classList.remove('listening');btn.textContent='DICTATE';if(current())input.focus();}
 }
 async function postEndpoint(path, body={}){
   const data = await softApi(path, {method:'POST', body:JSON.stringify(body)});
@@ -988,6 +969,7 @@ function bindActions(){
   $('chat-mode').addEventListener('change',()=>setText('chat-route',$('chat-mode').value==='local'?'Local only — no cloud fallback.':$('chat-mode').value==='chat'?'Cloud reasoning only — no hardware actions.':'Auto selects existing command routes.'));
   $('clear-terminal').addEventListener('click', () => setHTML('terminal', '<div class="message jarvis"><b>JARVIS</b><span>Console cleared. Awaiting command.</span></div>'));
   $('mic-btn').addEventListener('click', () => runVoiceCommand().catch(e => { logMessage('jarvis', e.message, true); toast(e.message, true); }));
+  $('read-reply').addEventListener('click', readLastReply);
   $('clear-events').addEventListener('click', () => postEndpoint('/api/events/clear'));
   $('refresh-jobs').addEventListener('click', () => refreshCurrentPage().catch(e => toast(e.message, true)));
   $('quick-actions').addEventListener('click', ev => { const btn=ev.target.closest('[data-queue]'); if(btn) queueAction(btn.dataset.queue).catch(e => toast(e.message, true)); });
