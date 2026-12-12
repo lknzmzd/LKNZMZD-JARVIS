@@ -36,6 +36,7 @@ function setAuthSession(session){
   const changed = (state.auth?.token || null) !== (session?.token || null);
   state.auth = session || null;
   if(changed){
+    window.jarvisPersonalTasks?.reset();
     window.jarvisDocuments?.reset();
     window.jarvisWorkspaceProfiles?.reset();
     window.jarvisTelemetry?.reset();
@@ -816,6 +817,7 @@ async function loginOperator(name, pin){
   setAuthSession(data.session);
   $('login-overlay').classList.add('hidden');
   toast(`Signed in as ${data.session.name}`);
+  void window.jarvisPersonalTasks?.poll();
   await window.jarvisWorkspaceProfiles?.load();
   await loadThreads(); await openThread('main');
   await refreshCurrentPage();
@@ -1061,6 +1063,8 @@ async function init(){
   if(state.auth?.token)await openThread('main');
   startWebSocket();
   window.jarvisTelemetry?.poll();
+  void window.jarvisPersonalTasks?.poll();
+  setInterval(()=>window.jarvisPersonalTasks?.poll(),10000);
   setInterval(()=>window.jarvisTelemetry?.poll(),4000);
   setInterval(tickClock, 1000);
   setInterval(() => { if(!state.ws || state.ws.readyState !== WebSocket.OPEN) refreshCurrentPage().catch(() => {}); }, 6000);

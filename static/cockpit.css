@@ -123,3 +123,18 @@ html[data-workspace-density=compact] #page-dashboard .hud-hero-grid{gap:6px}
 .documents-consent{display:flex;gap:7px;align-items:flex-start}
 .documents-consent input{flex:none;width:16px;height:16px;margin:2px 0}
 @media(max-width:760px){.documents-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* V10.23 personal task manager */
+.personal-tasks-dialog{width:min(1000px,96vw)}
+.personal-tasks-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+.personal-tasks-grid>section{min-width:0;display:grid;align-content:start;gap:7px}
+.personal-tasks-grid label,.personal-tasks-grid p{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.personal-tasks-grid input,.personal-tasks-grid select{width:100%;min-width:0;margin:0}
+.personal-tasks-grid h3{margin:0;color:var(--cyan);font-size:13px}
+.personal-task-results{max-height:34dvh;overflow:auto;min-height:44px;border:1px solid var(--line);border-radius:7px;padding:8px;font-size:12px;overflow-wrap:anywhere}
+.personal-task{padding:7px;border:1px solid var(--line);border-radius:5px;margin-bottom:6px}
+.personal-task.task-due{border-color:#ffbd55}
+.personal-task-actions{display:flex;flex-wrap:wrap;gap:5px}
+.personal-task-actions button{font-size:10px;padding:5px 8px}
+#personal-tasks-badge{color:#ffbd55}
+@media(max-width:760px){.personal-tasks-grid{grid-template-columns:minmax(0,1fr)}}

@@ -80,3 +80,7 @@ Sign in, open **Spatial workspace**, arrange the floating panels, choose dashboa
 ## Document intelligence (V10.22 candidate)
 
 Install the updated requirements. Sign in, open **Documents**, choose a trusted supported file, and click **Index locally**. Enter a question and click **Search locally** to retrieve source excerpts. Review the excerpts and NVIDIA model, explicitly approve their upload, then click **Ask NVIDIA with sources** for a generated answer. Search remains local and does not require NVIDIA. See [release notes](../V10_22_DOCUMENT_INTELLIGENCE.md) for limits and privacy boundaries.
+
+## Personal task management (V10.23 candidate)
+
+Sign in, open **Tasks**, enter a title, deadline, priority and recurrence, then click **Create reminder**. The signed-in visible dashboard checks for due tasks every ten seconds. Complete, delay, cancel or delete tasks using the explicit controls. Recurring tasks advance on completion. No task description is dispatched as a command. See [release notes](../V10_23_TASK_MANAGEMENT.md).

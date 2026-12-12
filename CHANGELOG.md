@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.23 — Autonomous Task Management (candidate)
+
+Added authenticated local task persistence, deadlines, priority, fixed-interval recurrence, due reminder polling, completion/snooze/cancellation history and revision conflict protection. No autonomous command execution. [Release notes](V10_23_TASK_MANAGEMENT.md).
+
 ## V10.22 — Document Intelligence & RAG (candidate)
 
 Added a local per-operator document library, bounded PDF/DOCX/TXT/Markdown extraction, keyword-ranked source previews, explicit NVIDIA answer consent, deletion and session cleanup. [Release notes](V10_22_DOCUMENT_INTELLIGENCE.md).

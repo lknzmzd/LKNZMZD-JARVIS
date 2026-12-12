@@ -1393,6 +1393,38 @@ def api_command():
         return _error("Command failed; no automatic replay was attempted.", status_code=500)
 
 
+@app.route("/api/personal/tasks", methods=["GET", "POST", "PATCH"])
+def api_personal_tasks():
+    from personal_tasks import store, Conflict
+    import sqlite3
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in to manage personal tasks.", status_code=401)
+    try:
+        if request.method != "GET":
+            if request.content_length is None or request.content_length > 4096:
+                return _error("Task payload exceeds limit.", status_code=413)
+            body = _body()
+            if request.method == "POST":
+                store.create(session, body)
+            else:
+                store.change(session, body)
+        response = _ok(**store.snapshot(session))
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except Conflict as exc:
+        return _error(str(exc), status_code=409)
+    except LookupError:
+        return _error("Task not found.", status_code=404)
+    except ValueError as exc:
+        return _error(str(exc), status_code=400)
+    except (sqlite3.Error, OSError):
+        return _error("Local task storage unavailable.", status_code=503)
+
+
 @app.route("/api/documents", methods=["GET", "POST", "DELETE"])
 @app.route("/api/documents/<operation>", methods=["POST"])
 def api_document_library(operation=None):
