@@ -68,3 +68,7 @@ Sign in, open **Spatial workspace**, start the camera and enable gestures. Pinch
 ## Image analysis (V10.19 candidate)
 
 Sign in, select Auto / commands or Cloud Chat, open **Image analysis**, choose a non-confidential JPEG/PNG, type a question, review the configured NVIDIA model, approve that image and question, then click Analyze. No automatic cloud submission or chat/memory storage. The optional follow-up creates an editable Local Ollama draft; Ollama must be configured. Diagnostics show local configuration and last recorded outcomes, not a live connection check. See [release notes](../V10_19_MULTIMODAL_INTELLIGENCE.md).
+
+## Real host telemetry (V10.20 candidate)
+
+Install updated requirements, sign in, and open **System → Measured host telemetry**. Main and Operations readouts use host measurements; CPU and network rates need two samples. Optional NVIDIA GPU index 0 metrics require `python -m pip install nvidia-ml-py` and compatible drivers. Unsupported sensors display N/A. The read-only collector does not send these metrics to cloud or save them to memory. See [release notes](../V10_20_REAL_TELEMETRY.md).

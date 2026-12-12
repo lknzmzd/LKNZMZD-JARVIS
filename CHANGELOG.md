@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.20 — Real System Telemetry (candidate)
+
+Replaced synthetic host CPU/GPU/RAM, disk, temperature and network readings with authenticated local psutil and optional NVML measurements. Added bounded sample history, stale/session cleanup, detailed system metrics and categorical runtime file checks. Unsupported sensors show N/A. [Release notes](V10_20_REAL_TELEMETRY.md).
+
 ## V10.19 — Multimodal Intelligence (candidate)
 
 Added explicit image-plus-text analysis, local preview, authenticated per-request consent, approved NVIDIA provider/model binding, local provider diagnostics, and an editable local follow-up draft. No automatic uploads, memory ingestion or command execution. [Release notes](V10_19_MULTIMODAL_INTELLIGENCE.md).

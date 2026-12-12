@@ -36,6 +36,7 @@ function setAuthSession(session){
   const changed = (state.auth?.token || null) !== (session?.token || null);
   state.auth = session || null;
   if(changed){
+    window.jarvisTelemetry?.reset();
     window.jarvisImageAnalysis?.reset();
     window.jarvisHandTracking?.stop();
     cancelBrowserSpeech();
@@ -212,14 +213,6 @@ function makeParticles(){
   populateParticleField('particle-field');
   populateParticleField('particle-field-dashboard');
 }
-function sparkline(values, color='var(--cyan)'){
-  const points = values.map((v,i) => `${(i/(values.length-1))*100},${100-pct(v)}`).join(' ');
-  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/><polyline points="0,100 ${points} 100,100" fill="rgba(72,245,255,.08)" stroke="none"/></svg>`;
-}
-function syntheticSeries(seed=1, len=24){
-  let x = seed * 17;
-  return Array.from({length:len}, () => { x = (x*9301+49297)%233280; return 18 + (x/233280)*74; });
-}
 function card(label, value, sub=''){
   return `<div class="status-card"><span>${esc(label)}</span><b>${esc(value)}</b>${sub ? `<div class="meta">${esc(sub)}</div>` : ''}</div>`;
 }
@@ -228,18 +221,13 @@ function renderList(items, empty='No records.', mapper=null){
   return items.map(mapper || ((item) => `<div class="task"><strong>${esc(item.title || item.name || item.action || item.id || 'item')}</strong><div class="meta">${esc(item.status || item.created_at_iso || '')}</div></div>`)).join('');
 }
 
-function renderTemps(){
-  const rows = [['CPU','45C'],['GPU','42C'],['BOARD','36C'],['MEMORY','39C']];
-  setHTML('temperature-list', rows.map(([n,t]) => `<div class="spark-row"><span>${n}</span><b>${t}</b><div class="spark"></div></div>`).join(''));
-  setHTML('performance-chart', sparkline(syntheticSeries(5), 'var(--cyan)') + sparkline(syntheticSeries(9), 'var(--amber)') + sparkline(syntheticSeries(13), 'var(--green)'));
-}
+function renderTemps(){window.jarvisTelemetry?.render();}
 function renderTopbar(){
   const top = state.overview?.topbar || {};
   const summary = state.health?.summary || {};
   setText('system-state-chip', top.autonomy_running ? 'autonomy active' : 'standby');
   setText('core-subtitle', `${String(top.mode || 'normal').toUpperCase()} - ${top.security_enabled ? 'PROTECTING' : 'MONITORING'} - ${top.hardware_connected ? 'HARDWARE LINKED' : 'SIM MODE'}`);
-  const score = summary.ok ? 98 : 74;
-  setText('system-score', `${score}%`);
+  setText('system-score', typeof summary.ok==='boolean'?(summary.ok?'OK':'CHECK'):'N/A');
 }
 function renderAgents(){
   const top = state.overview?.topbar || {};
@@ -250,8 +238,8 @@ function renderAgents(){
   const agents = [
     ['RECON','SURVEILLANCE',`${state.overview?.cameras?.length || 0} STREAMS`,health.vision_ready?'ACTIVE':'STANDBY','R',''],
     ['ANALYST','DATA INTEL',`${skills.skill_count || 0} SKILLS`,'ACTIVE','A',''],
-    ['MEDIC','HEALTH SYSTEM',health.ok?'100%':'CHECK','ACTIVE','M',''],
-    ['ENGINEER','SYSTEMS',health.hardware_ready?'LINKED':'SIM','ACTIVE','E',''],
+    ['MEDIC','HEALTH SYSTEM',health.ok===true?'OK':health.ok===false?'CHECK':'N/A','ACTIVE','M',''],
+    ['ENGINEER','SYSTEMS',top.hardware_connected?'LINKED':'NOT LINKED','ACTIVE','E',''],
     ['SECURITY','THREAT DEFENSE',security.armed_mode || top.security_mode || 'OFF',security.enabled?'ACTIVE':'MONITOR','S','amber'],
     ['NAVIGATOR','ROUTING',top.mode || 'NORMAL','ACTIVE','N',''],
     ['COMMS','RELAY',state.ws?.readyState === WebSocket.OPEN ? 'LIVE' : 'POLL','ACTIVE','C',''],
@@ -264,9 +252,6 @@ function renderDashboard(){
   const aut = state.overview?.autonomy || {};
   const memoryCount = (state.semantic?.summary?.count ?? state.semantic?.recent?.length ?? 0);
   setHTML('system-kv', [['MODE',top.mode||'normal'],['AUTONOMY',top.autonomy_running?'ACTIVE':'STANDBY'],['SECURITY',top.security_mode||'off'],['HARDWARE',top.hardware_connected?'LINKED':'SIM'],['LOOP',aut.loop_count||0],['MEM ITEMS',memoryCount]].map(([k,v]) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join(''));
-  setText('network-latency', top.hardware_connected ? '12ms' : '36ms');
-  setHTML('network-kv', [['GLOBAL LINK','SECURE'],['LATENCY',top.hardware_connected?'12ms':'36ms'],['THROUGHPUT','1.2 Tbps'],['NODES','128.4K']].map(([k,v]) => `<span>${esc(k)}</span><b>${esc(v)}</b>`).join(''));
-  setHTML('diagnostic-kv', [['SYSTEMS','128/128'],['SERVICES','512/512'],['PROCESSES','1,247'],['THREADS','19,428'],['ERRORS',state.health?.summary?.missing_files?.length || 0]].map(([k,v]) => `<span>${esc(k)}</span><b>${esc(v)}</b>`).join(''));
   renderEvents(state.overview?.events?.items || []);
   renderJobs(state.jobs || []);
   renderApprovals(state.approvals || []);
@@ -286,8 +271,7 @@ function renderEvents(items){
 function renderJobs(items){
   state.jobs = items || [];
   setHTML('jobs-list', state.jobs.slice(0,8).map((job,i) => {
-    const progress = job.status === 'done' ? 100 : job.status === 'running' ? 68 : job.status === 'failed' ? 100 : 26 + ((i*17)%50);
-    return `<div class="task"><strong>${esc(job.action || job.id || 'job')}</strong><div class="meta">${esc(job.status || 'queued')} - ${esc(job.created_at_iso || '')}</div><div class="task-progress"><i style="width:${progress}%"></i></div>${job.status === 'queued' ? `<button class="mini-btn ghost" data-cancel="${esc(job.id)}">Cancel</button>` : ''}</div>`;
+    return `<div class="task"><strong>${esc(job.action || job.id || 'job')}</strong><div class="meta">${esc(job.status || 'queued')} - ${esc(job.created_at_iso || '')}</div>${job.status === 'queued' ? `<button class="mini-btn ghost" data-cancel="${esc(job.id)}">Cancel</button>` : ''}</div>`;
   }).join('') || '<div class="task"><strong>No queued jobs</strong><div class="meta">Task queue is clear.</div></div>');
 }
 function renderApprovals(items){
@@ -298,8 +282,7 @@ function renderApprovals(items){
 function renderMemorySnapshot(){
   const recent = state.semantic?.recent || [];
   const count = state.semantic?.summary?.count ?? recent.length ?? 0;
-  setText('memory-stat', `${count} items`);
-  const meter = $('memory-meter'); if(meter) meter.style.width = `${pct(Math.min(100, count * 8))}%`;
+  setText('memory-items-count', `${count} indexed items`);
 }
 function renderModules(){
   const summary = state.health?.summary || {};
@@ -307,7 +290,7 @@ function renderModules(){
   const modules = [
     ['VISION',summary.vision_ready?'ACTIVE':'MISSING','VIS'],
     ['VOICE',summary.voice_ready?'ACTIVE':'MISSING','VOC'],
-    ['LANGUAGE',state.brain?.assistant_ready?'ACTIVE':'READY','AI'],
+    ['LANGUAGE',summary.assistant_ready?'CONFIGURED':'CHECK','AI'],
     ['MEMORY',`${state.brain?.semantic_memory_items ?? state.semantic?.summary?.count ?? 0} ITEMS`,'MEM'],
     ['SKILLS',`${registry.skill_count ?? state.brain?.skills?.skill_count ?? 0} MODS`,'SKL'],
     ['SECURITY',state.overview?.security?.enabled?'ARMED':'OFF','SEC']
@@ -315,21 +298,13 @@ function renderModules(){
   setText('module-count', `${registry.function_count ?? state.brain?.skills?.function_count ?? '--'} funcs`);
   setHTML('module-grid', modules.map(m => `<div class="module-card status-card"><b>${esc(m[2])} ${esc(m[0])}</b><div class="meta">${esc(m[1])}</div></div>`).join(''));
 }
-function renderDock(){
-  const top = state.overview?.topbar || {};
-  const ds = top.autonomy_running ? '2.4 Tbps' : '1.2 Tbps';
-  const cpu = top.autonomy_running ? '31%' : '23%';
-  const gpu = top.hardware_connected ? '18%' : 'SIM';
-  for(const id of ['data-stream','ops-data-stream']) setText(id, ds);
-  for(const id of ['cpu-stat','ops-cpu-stat']) setText(id, cpu);
-  for(const id of ['gpu-stat','ops-gpu-stat']) setText(id, gpu);
-}
+function renderDock(){}
 
 function hudStatusClass(text){
   const value = String(text || '').toLowerCase();
-  if(['online','connected','ready','active','available','armed','live','ok','linked'].some(k => value.includes(k))) return 'good';
-  if(['warn','standby','poll','queued','sim','limited','pending'].some(k => value.includes(k))) return 'warn';
-  if(['offline','error','failed','missing','disabled','unavailable','blocked'].some(k => value.includes(k))) return 'bad';
+  if(['offline','error','failed','missing','disabled','unavailable','blocked','not configured','not linked'].some(k => value.includes(k))) return 'bad';
+  if(['warn','standby','poll','queued','sim','limited','pending','check'].some(k => value.includes(k))) return 'warn';
+  if(['online','connected','ready','active','available','armed','live','ok','linked','configured','installed'].some(k => value.includes(k))) return 'good';
   return '';
 }
 function hudRow(label, value, detail='', cls='hud-item'){
@@ -354,21 +329,21 @@ function renderCommandCenter(){
   const role = state.auth?.role || 'guest';
   const cameras = state.overview?.cameras?.length || 0;
   const uptime = shortTimeSince(Date.now() - state.startedAt);
-  const assistantModel = state.brain?.model || state.brain?.assistant_model || 'Nemotron';
-  const connectedApps = [state.ws?.readyState === WebSocket.OPEN, Boolean(state.spotify?.status?.configured), cameras > 0, Boolean(state.auth?.token)].filter(Boolean).length + 4;
+  const assistantModel = state.brain?.model || state.brain?.assistant_model || 'Not reported';
+  const connectedApps = [state.ws?.readyState === WebSocket.OPEN, Boolean(state.spotify?.status?.configured), cameras > 0, Boolean(state.auth?.token)].filter(Boolean).length;
 
-  setText('hud-health-score', summary.ok ? '100' : '74');
+  setText('hud-health-score', typeof summary.ok==='boolean'?(summary.ok?'OK':'CHECK'):'N/A');
   setHTML('hud-system-overview', [
     hudRow('Mode', String(top.mode || 'normal').toUpperCase(), top.security_mode ? `security ${top.security_mode}` : 'system posture'),
     hudRow('Autonomy', top.autonomy_running ? 'ACTIVE' : 'STANDBY', `${state.overview?.autonomy?.loop_count || 0} loops`),
-    hudRow('Hardware', top.hardware_connected ? 'LINKED' : 'SIM MODE', summary.hardware_ready ? 'device bridge ready' : 'software-only'),
+    hudRow('Hardware', top.hardware_connected ? 'LINKED' : 'SIM MODE', summary.hardware_ready ? 'serial dependency installed' : 'serial dependency unavailable'),
     hudRow('Memory', `${count} ITEMS`, 'semantic + personal layers')
   ].join(''));
 
   setHTML('hud-devices', [
     hudRow('WebSocket', state.ws?.readyState === WebSocket.OPEN ? 'LIVE' : 'POLLING', 'dashboard transport', 'hud-device'),
-    hudRow('Cameras', cameras ? `${cameras} ONLINE` : 'NO CAMERAS', 'vision registry', 'hud-device'),
-    hudRow('Voice', summary.voice_ready ? 'READY' : 'LIMITED', summary.tts_ready ? 'tts linked' : 'stt/tts check', 'hud-device'),
+    hudRow('Cameras', cameras ? `${cameras} REGISTERED` : 'NO CAMERAS', 'vision registry', 'hud-device'),
+    hudRow('Voice', summary.voice_ready ? 'STT INSTALLED' : 'LIMITED', summary.tts_ready ? 'tts dependency installed' : 'stt/tts check', 'hud-device'),
     hudRow('Spotify', state.spotify?.status?.configured ? 'CONFIGURED' : 'OFFLINE', state.spotify?.status?.has_tokens ? 'tokens present' : 'link pending', 'hud-device')
   ].join(''));
 
@@ -382,25 +357,24 @@ function renderCommandCenter(){
   setHTML('hud-important-alerts', events.slice(0,4).map(ev => hudRow((ev.type || 'event').toUpperCase(), String(ev.level || 'info').toUpperCase(), `${ev.source || 'system'} · ${ev.timestamp_iso || ''}`, 'hud-alert')).join('') || hudRow('Status', 'CLEAR', 'No active alerts', 'hud-alert'));
 
   setText('hud-ai-model', assistantModel);
-  setText('hud-ai-model-sub', summary.assistant_ready ? 'reasoning online' : 'assistant unavailable');
-  setText('hud-ai-providers', `${summary.assistant_ready ? 2 : 1} ready`);
-  setText('hud-ai-providers-sub', summary.vision_ready ? 'text + camera' : 'text only');
-  setText('hud-voice-state', summary.voice_ready ? 'ON' : 'LIMITED');
-  setText('hud-voice-sub', summary.tts_ready ? 'listen + speak' : 'check voice dependencies');
+  setText('hud-ai-model-sub', summary.assistant_ready ? 'text provider configured' : 'check provider configuration');
+  setText('hud-ai-providers', summary.assistant_ready===true?'CONFIGURED':summary.assistant_ready===false?'NOT CONFIGURED':'N/A');
+  setText('hud-ai-providers-sub', 'see Image analysis for diagnostics');
+  setText('hud-voice-state', summary.voice_ready ? 'STT INSTALLED' : 'LIMITED');
+  setText('hud-voice-sub', summary.tts_ready ? 'TTS dependency installed' : 'check voice dependencies');
   setText('hud-connected-apps', String(connectedApps));
   setText('hud-connected-apps-sub', `${cameras} cameras / ws ${state.ws?.readyState === WebSocket.OPEN ? 'live' : 'poll'}`);
-  setText('hud-memory-load', `${Math.min(100, Math.max(8, count * 7))}%`);
   setText('hud-memory-sub', `${count} indexed memory items`);
   setText('hud-runtime', uptime);
   setText('hud-runtime-sub', 'since dashboard launch');
 
   setText('hud-core-mode', String(top.mode || 'normal').toUpperCase());
-  setText('hud-core-summary', summary.ok ? 'All primary systems operational.' : 'One or more subsystems need attention.');
-  setText('hud-command-subtitle', `${summary.assistant_ready ? 'AI ready' : 'AI degraded'} · ${summary.vision_ready ? 'camera online' : 'camera unavailable'} · ${summary.hardware_ready ? 'hardware linked' : 'simulation mode'}`);
-  setText('hud-readiness-sub', `${summary.ok ? 3 : 2}/3 core services ready`);
+  setText('hud-core-summary', summary.ok===true?'Required runtime files present.':summary.ok===false?'Required runtime files missing.':'Runtime checks unavailable.');
+  setText('hud-command-subtitle', `${summary.assistant_ready ? 'AI configured' : 'AI configuration check'} · ${summary.vision_ready ? 'OpenCV installed' : 'OpenCV unavailable'} · ${top.hardware_connected ? 'hardware linked' : 'hardware not linked'}`);
+  setText('hud-readiness-sub', 'local configuration checks');
   setHTML('hud-readiness', [
-    hudRow('Reasoning', summary.assistant_ready ? 'READY' : 'CHECK', assistantModel),
-    hudRow('Vision', summary.vision_ready ? 'READY' : 'OFFLINE', cameras ? `${cameras} camera source(s)` : 'enable camera bridge'),
+    hudRow('Reasoning', summary.assistant_ready ? 'CONFIGURED' : 'CHECK', assistantModel),
+    hudRow('OpenCV', summary.vision_ready ? 'INSTALLED' : 'UNAVAILABLE', cameras ? `${cameras} camera source(s)` : 'enable camera bridge'),
     hudRow('Memory', 'READY', `${count} recalled items`)
   ].join(''));
   setHTML('hud-current-workspace', [
@@ -411,15 +385,14 @@ function renderCommandCenter(){
   ].join(''));
 
   setHTML('hud-active-tasks', renderList(jobs.slice(0,6), 'No queued jobs', job => {
-    const progress = job.status === 'done' ? 100 : job.status === 'running' ? 68 : job.status === 'failed' ? 100 : 26;
-    return `<div class="task"><strong>${esc(job.action || job.id || 'job')}</strong><div class="meta">${esc(job.status || 'queued')} · ${esc(job.created_at_iso || '')}</div><div class="task-progress"><i style="width:${progress}%"></i></div></div>`;
+    return `<div class="task"><strong>${esc(job.action || job.id || 'job')}</strong><div class="meta">${esc(job.status || 'queued')} · ${esc(job.created_at_iso || '')}</div></div>`;
   }));
 
   setHTML('hud-current-ops', [
     hudRow('Security Scan', state.overview?.security?.enabled ? 'RUNNING' : 'MONITORING', state.overview?.security?.armed_mode || 'off'),
-    hudRow('Memory Indexing', 'RUNNING', `${count} indexed items`),
+    hudRow('Memory Index', 'LOCAL', `${count} indexed items`),
     hudRow('Context Routing', summary.assistant_ready ? 'ACTIVE' : 'DEGRADED', summary.vision_ready ? 'multimodal route' : 'text route only'),
-    hudRow('Task Queue', jobs.length ? `${jobs.length} ACTIVE` : 'IDLE', jobs[0]?.action || 'no pending tasks')
+    hudRow('Task Queue', jobs.length ? `${jobs.length} RECORDS` : 'EMPTY', jobs[0]?.action || 'no pending tasks')
   ].join(''));
 
   const needs = approvals.slice(0,4).map(a => hudRow(a.action || 'approval', String(a.status || 'pending').toUpperCase(), `${a.requester || 'unknown'} requested access`));
@@ -430,8 +403,8 @@ function renderCommandCenter(){
   setHTML('hud-needs-you', needs.join(''));
 
   setHTML('hud-llm-status', [
-    hudRow('NVIDIA Reasoning', summary.assistant_ready ? 'CONNECTED' : 'OFFLINE', assistantModel, 'hud-provider'),
-    hudRow('NVIDIA Vision', summary.vision_ready ? 'READY' : 'UNAVAILABLE', cameras ? `${cameras} camera source(s)` : 'no camera source', 'hud-provider'),
+    hudRow('Cloud Reasoning', summary.assistant_ready ? 'CONFIGURED' : 'UNAVAILABLE', assistantModel, 'hud-provider'),
+    hudRow('OpenCV', summary.vision_ready ? 'INSTALLED' : 'UNAVAILABLE', cameras ? `${cameras} camera source(s)` : 'no camera source', 'hud-provider'),
     hudRow('Personal Memory', 'LOCAL ONLY', 'never auto-uploaded', 'hud-provider'),
     hudRow('Web Interface', state.ws?.readyState === WebSocket.OPEN ? 'LIVE' : 'POLLING', 'command center transport', 'hud-provider')
   ].join(''));
@@ -1083,6 +1056,8 @@ async function init(){
   await loadAuthSession(); await loadThreads(); await loadOperators(); await loadCore(); await loadSpotify();
   if(state.auth?.token)await openThread('main');
   startWebSocket();
+  window.jarvisTelemetry?.poll();
+  setInterval(()=>window.jarvisTelemetry?.poll(),4000);
   setInterval(tickClock, 1000);
   setInterval(() => { if(!state.ws || state.ws.readyState !== WebSocket.OPEN) refreshCurrentPage().catch(() => {}); }, 6000);
   setInterval(() => loadSpotify().catch(() => {}), 2200);

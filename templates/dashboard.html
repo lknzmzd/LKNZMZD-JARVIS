@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.19 // Operator Console</title>
+  <title>JARVIS CORE V10.20 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.19 // HUD</div>
+          <div class="brand-sub">CORE OS V10.20 // HUD</div>
         </div>
       </div>
 
@@ -71,9 +71,9 @@
                 <div class="hud-stat"><span>AI MODEL</span><b id="hud-ai-model">--</b><small id="hud-ai-model-sub">--</small></div>
                 <div class="hud-stat"><span>AI PROVIDERS</span><b id="hud-ai-providers">--</b><small id="hud-ai-providers-sub">--</small></div>
                 <div class="hud-stat"><span>VOICE</span><b id="hud-voice-state">--</b><small id="hud-voice-sub">--</small></div>
-                <div class="hud-stat"><span>CONNECTED APPS</span><b id="hud-connected-apps">--</b><small id="hud-connected-apps-sub">--</small></div>
-                <div class="hud-stat"><span>MEMORY LOAD</span><b id="hud-memory-load">--</b><small id="hud-memory-sub">--</small></div>
-                <div class="hud-stat"><span>RUNNING FOR</span><b id="hud-runtime">--</b><small id="hud-runtime-sub">--</small></div>
+                <div class="hud-stat"><span>INTEGRATION FLAGS</span><b id="hud-connected-apps">--</b><small id="hud-connected-apps-sub">--</small></div>
+                <div class="hud-stat"><span>HOST RAM USAGE</span><b id="hud-memory-load">--</b><small id="hud-memory-sub">--</small></div>
+                <div class="hud-stat"><span>UI SESSION AGE</span><b id="hud-runtime">--</b><small id="hud-runtime-sub">--</small></div>
               </div>
 
               <div class="hud-reactor-stage">
@@ -128,10 +128,10 @@
             </div>
 
             <div class="hud-footer-bar">
-              <div class="hud-footer-item"><span>DATA STREAM</span><b id="data-stream">--</b></div>
-              <div class="hud-footer-item"><span>CPU</span><b id="cpu-stat">--</b></div>
-              <div class="hud-footer-item"><span>GPU</span><b id="gpu-stat">--</b></div>
-              <div class="hud-footer-item"><span>NETWORK</span><b id="hud-network-health">SECURE</b></div>
+              <div class="hud-footer-item"><span>HOST RX + TX</span><b id="data-stream">--</b></div>
+              <div class="hud-footer-item"><span>HOST CPU</span><b id="cpu-stat">N/A</b></div>
+              <div class="hud-footer-item"><span>NVIDIA GPU 0</span><b id="gpu-stat">N/A</b></div>
+              <div class="hud-footer-item"><span>UI TRANSPORT</span><b id="hud-network-health">--</b></div>
               <div class="hud-footer-item"><span>MODE</span><b id="hud-mode-footer">NORMAL</b></div>
             </div>
           </section>
@@ -151,22 +151,22 @@
             <section class="panel glass neon-frame">
               <div class="panel-title"><span>System Status</span><small id="system-state-chip">loading</small></div>
               <div class="status-gauge">
-                <div class="gauge-ring"><span id="system-score">--</span><em>ready</em></div>
+                <div class="gauge-ring"><span id="system-score">--</span><em>files</em></div>
                 <div class="kv-list" id="system-kv"></div>
               </div>
             </section>
             <section class="panel glass neon-frame">
-              <div class="panel-title"><span>Core Temperatures</span><small>sim telemetry</small></div>
+              <div class="panel-title"><span>Core Temperatures</span><small>host sensors</small></div>
               <div class="spark-list" id="temperature-list"></div>
             </section>
             <section class="panel glass neon-frame chart-card">
-              <div class="panel-title"><span>Performance Analytics</span><small>simulated</small></div>
+              <div class="panel-title"><span>Performance Analytics</span><small>last 30 samples</small></div>
               <div class="line-chart" id="performance-chart"></div>
-              <div class="chart-legend"><span>CPU</span><span>GPU</span><span>MEM</span><span>NET</span></div>
+              <div class="chart-legend"><span>CPU</span><span>GPU</span><span>RAM</span></div>
             </section>
             <section class="panel glass neon-frame">
-              <div class="panel-title"><span>Network Overview (sim)</span><small id="network-latency">--ms</small></div>
-              <div class="mini-map"><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="panel-title"><span>Host Network</span><small id="network-latency">Host counters</small></div>
+              <p class="muted-note">Aggregate interface traffic, not internet speed or latency.</p>
               <div class="kv-grid compact" id="network-kv"></div>
             </section>
           </aside>
@@ -178,8 +178,8 @@
               <div class="energy-sphere"><div class="sphere-grid"></div><div class="core-triangle"></div><div class="particle-field" id="particle-field"></div></div>
               <div class="node n1"></div><div class="node n2"></div><div class="node n3"></div><div class="node n4"></div>
             </div>
-            <div class="side-float left-float glass neon-frame"><div class="panel-title compact"><span>Core Diagnostics (demo)</span></div><div id="diagnostic-kv" class="kv-grid compact"></div><div class="nominal">Demo readout</div></div>
-            <div class="side-float right-float glass neon-frame"><div class="panel-title compact"><span>Quantum Link (visual)</span></div><div class="quantum-viz"><span></span><span></span><span></span></div><div class="nominal cyan">Stability <b id="quantum-score">98.7%</b></div></div>
+            <div class="side-float left-float glass neon-frame"><div class="panel-title compact"><span>Host Diagnostics</span></div><div id="diagnostic-kv" class="kv-grid compact"></div><div class="nominal">Measured when available</div></div>
+            <div class="side-float right-float glass neon-frame"><div class="panel-title compact"><span>Quantum Link (visual)</span></div><div class="quantum-viz"><span></span><span></span><span></span></div><div class="nominal cyan">Visual animation <b id="quantum-score">DEMO</b></div></div>
             <div class="media-controls" id="spotify-controls">
               <button title="previous" data-spotify-control="previous">PREV</button>
               <button title="pause" data-spotify-control="pause">STOP</button>
@@ -193,7 +193,7 @@
                 <b id="spotify-track">No track linked</b>
                 <small id="spotify-artist">Connect Spotify for direct playback</small>
               </div>
-              <div class="music-bars" id="music-bars" aria-label="music visualizer"></div>
+              <div class="music-bars" id="music-bars" aria-label="Decorative music animation, not audio measurement"></div>
             </section>
 
           </section>
@@ -211,11 +211,11 @@
         <section class="data-dock glass neon-frame">
           <div class="dock-card"><span>System Clock</span><b id="dock-clock">--</b><small id="dock-date">--</small></div>
           <div class="dock-card"><span>Mission Time</span><b id="mission-time">00:00:00</b><small>runtime</small></div>
-          <div class="dock-card"><span>Data Stream (sim)</span><b id="ops-data-stream">--</b><div class="mini-wave"></div></div>
-          <div class="dock-card"><span>Storage (sim)</span><b id="storage-stat">18.7 PB / 32 PB</b><div class="meter"><i style="width:58%"></i></div></div>
-          <div class="dock-card"><span>Memory</span><b id="memory-stat">--</b><div class="meter amber"><i id="memory-meter" style="width:0%"></i></div></div>
-          <div class="dock-card"><span>CPU Load (sim)</span><b id="ops-cpu-stat">--</b><div class="mini-wave cpu"></div></div>
-          <div class="dock-card"><span>GPU Load (sim)</span><b id="ops-gpu-stat">--</b><div class="mini-wave gpu"></div></div>
+          <div class="dock-card"><span>Host RX + TX</span><b id="ops-data-stream">--</b></div>
+          <div class="dock-card"><span>Project volume</span><b id="storage-stat">N/A</b><div class="meter"><i id="storage-meter" style="width:0%"></i></div></div>
+          <div class="dock-card"><span>Host RAM</span><b id="memory-stat">N/A</b><small id="memory-items-count">Indexed items unavailable</small><div class="meter amber"><i id="memory-meter" style="width:0%"></i></div></div>
+          <div class="dock-card"><span>CPU Load</span><b id="ops-cpu-stat">--</b></div>
+          <div class="dock-card"><span>NVIDIA GPU 0 Load</span><b id="ops-gpu-stat">--</b></div>
           <div class="dock-card"><span>Environment (sim)</span><b>21C</b><small>clear - lab mode</small></div>
         </section>
       </section>
@@ -224,6 +224,7 @@
         <div class="page-head"><h2>System Console</h2><p>Runtime health, installed capability checks, diagnostics, worker state, and live module readiness.</p></div>
         <div class="page-grid three">
           <section class="panel glass neon-frame"><div class="panel-title"><span>Runtime Health</span><button class="mini-btn" data-refresh-page="system">Refresh</button></div><div id="system-health" class="big-readout"></div></section>
+          <section class="panel glass neon-frame wide"><div class="panel-title"><span>Measured host telemetry</span><small>local only</small></div><p id="telemetry-note" class="muted-note">Sign in to load local host telemetry.</p><div id="system-telemetry-values" class="kv-grid"></div><p class="muted-note">Battery: <b id="battery-stat">N/A</b> · <span id="battery-detail">Sensor unavailable</span>. NVIDIA GPU 0 requires optional NVML support.</p></section>
           <section class="panel glass neon-frame"><div class="panel-title"><span>Capability Matrix</span></div><div id="system-capabilities" class="matrix-grid"></div></section>
           <section class="panel glass neon-frame"><div class="panel-title"><span>Diagnostics Payload</span></div><pre id="system-json" class="code-box"></pre></section>
           <section class="panel glass neon-frame wide"><div class="panel-title"><span>Monitor Overview</span></div><div id="system-overview" class="card-grid"></div></section>
@@ -336,7 +337,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
             <div class="hud-panel glass neon-frame">
               <div class="panel-title"><span>System Overview</span><small>core telemetry</small></div>
               <div class="hud-ring-row">
-                <div class="hud-ring"><span id="hud-health-score">--</span><em>health</em></div>
+                <div class="hud-ring"><span id="hud-health-score">--</span><em>files</em></div>
                 <div id="hud-system-overview" class="hud-mini-list"></div>
               </div>
             </div>
@@ -490,5 +491,6 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='gesture_interface.js') }}"></script>
   <script src="{{ url_for('static', filename='spatial_interface.js') }}"></script>
   <script src="{{ url_for('static', filename='multimodal.js') }}"></script>
+  <script src="{{ url_for('static', filename='telemetry.js') }}"></script>
 </body>
 </html>
