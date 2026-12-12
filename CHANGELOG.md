@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.18 — Spatial Intelligence & Interactive Windows (candidate)
+
+Added three independently movable floating panels, focus and layering, separately enabled two-hand resizing, bounded geometry and layout reset. Reuses local hand tracking, without backend or command permission changes. [Release notes](V10_18_SPATIAL_WORKSPACE.md).
+
 ## V10.17 — Gesture Interface (candidate)
 
 Added explicit gesture enablement, mirrored cursor, deliberate one-shot pinch selection, bounded hologram dragging, synchronized core rotation, safe navigation shortcuts, and tracking-loss resets. Reuses V10.16 local hand assets. [Release notes](V10_17_GESTURE_INTERFACE.md).
