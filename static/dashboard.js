@@ -239,7 +239,7 @@ function renderAgents(){
     ['RECON','SURVEILLANCE',`${state.overview?.cameras?.length || 0} STREAMS`,health.vision_ready?'ACTIVE':'STANDBY','R',''],
     ['ANALYST','DATA INTEL',`${skills.skill_count || 0} SKILLS`,'ACTIVE','A',''],
     ['MEDIC','HEALTH SYSTEM',health.ok===true?'OK':health.ok===false?'CHECK':'N/A','ACTIVE','M',''],
-    ['ENGINEER','SYSTEMS',health.hardware_ready?'LINKED':'SIM','ACTIVE','E',''],
+    ['ENGINEER','SYSTEMS',top.hardware_connected?'LINKED':'NOT LINKED','ACTIVE','E',''],
     ['SECURITY','THREAT DEFENSE',security.armed_mode || top.security_mode || 'OFF',security.enabled?'ACTIVE':'MONITOR','S','amber'],
     ['NAVIGATOR','ROUTING',top.mode || 'NORMAL','ACTIVE','N',''],
     ['COMMS','RELAY',state.ws?.readyState === WebSocket.OPEN ? 'LIVE' : 'POLL','ACTIVE','C',''],
@@ -290,7 +290,7 @@ function renderModules(){
   const modules = [
     ['VISION',summary.vision_ready?'ACTIVE':'MISSING','VIS'],
     ['VOICE',summary.voice_ready?'ACTIVE':'MISSING','VOC'],
-    ['LANGUAGE',state.brain?.assistant_ready?'ACTIVE':'READY','AI'],
+    ['LANGUAGE',summary.assistant_ready?'CONFIGURED':'CHECK','AI'],
     ['MEMORY',`${state.brain?.semantic_memory_items ?? state.semantic?.summary?.count ?? 0} ITEMS`,'MEM'],
     ['SKILLS',`${registry.skill_count ?? state.brain?.skills?.skill_count ?? 0} MODS`,'SKL'],
     ['SECURITY',state.overview?.security?.enabled?'ARMED':'OFF','SEC']
@@ -302,9 +302,9 @@ function renderDock(){}
 
 function hudStatusClass(text){
   const value = String(text || '').toLowerCase();
-  if(['online','connected','ready','active','available','armed','live','ok','linked'].some(k => value.includes(k))) return 'good';
-  if(['warn','standby','poll','queued','sim','limited','pending'].some(k => value.includes(k))) return 'warn';
-  if(['offline','error','failed','missing','disabled','unavailable','blocked'].some(k => value.includes(k))) return 'bad';
+  if(['offline','error','failed','missing','disabled','unavailable','blocked','not configured','not linked'].some(k => value.includes(k))) return 'bad';
+  if(['warn','standby','poll','queued','sim','limited','pending','check'].some(k => value.includes(k))) return 'warn';
+  if(['online','connected','ready','active','available','armed','live','ok','linked','configured','installed'].some(k => value.includes(k))) return 'good';
   return '';
 }
 function hudRow(label, value, detail='', cls='hud-item'){
@@ -329,21 +329,21 @@ function renderCommandCenter(){
   const role = state.auth?.role || 'guest';
   const cameras = state.overview?.cameras?.length || 0;
   const uptime = shortTimeSince(Date.now() - state.startedAt);
-  const assistantModel = state.brain?.model || state.brain?.assistant_model || 'Nemotron';
+  const assistantModel = state.brain?.model || state.brain?.assistant_model || 'Not reported';
   const connectedApps = [state.ws?.readyState === WebSocket.OPEN, Boolean(state.spotify?.status?.configured), cameras > 0, Boolean(state.auth?.token)].filter(Boolean).length;
 
   setText('hud-health-score', typeof summary.ok==='boolean'?(summary.ok?'OK':'CHECK'):'N/A');
   setHTML('hud-system-overview', [
     hudRow('Mode', String(top.mode || 'normal').toUpperCase(), top.security_mode ? `security ${top.security_mode}` : 'system posture'),
     hudRow('Autonomy', top.autonomy_running ? 'ACTIVE' : 'STANDBY', `${state.overview?.autonomy?.loop_count || 0} loops`),
-    hudRow('Hardware', top.hardware_connected ? 'LINKED' : 'SIM MODE', summary.hardware_ready ? 'device bridge ready' : 'software-only'),
+    hudRow('Hardware', top.hardware_connected ? 'LINKED' : 'SIM MODE', summary.hardware_ready ? 'serial dependency installed' : 'serial dependency unavailable'),
     hudRow('Memory', `${count} ITEMS`, 'semantic + personal layers')
   ].join(''));
 
   setHTML('hud-devices', [
     hudRow('WebSocket', state.ws?.readyState === WebSocket.OPEN ? 'LIVE' : 'POLLING', 'dashboard transport', 'hud-device'),
     hudRow('Cameras', cameras ? `${cameras} REGISTERED` : 'NO CAMERAS', 'vision registry', 'hud-device'),
-    hudRow('Voice', summary.voice_ready ? 'READY' : 'LIMITED', summary.tts_ready ? 'tts linked' : 'stt/tts check', 'hud-device'),
+    hudRow('Voice', summary.voice_ready ? 'STT INSTALLED' : 'LIMITED', summary.tts_ready ? 'tts dependency installed' : 'stt/tts check', 'hud-device'),
     hudRow('Spotify', state.spotify?.status?.configured ? 'CONFIGURED' : 'OFFLINE', state.spotify?.status?.has_tokens ? 'tokens present' : 'link pending', 'hud-device')
   ].join(''));
 
@@ -360,8 +360,8 @@ function renderCommandCenter(){
   setText('hud-ai-model-sub', summary.assistant_ready ? 'text provider configured' : 'check provider configuration');
   setText('hud-ai-providers', summary.assistant_ready===true?'CONFIGURED':summary.assistant_ready===false?'NOT CONFIGURED':'N/A');
   setText('hud-ai-providers-sub', 'see Image analysis for diagnostics');
-  setText('hud-voice-state', summary.voice_ready ? 'ON' : 'LIMITED');
-  setText('hud-voice-sub', summary.tts_ready ? 'listen + speak' : 'check voice dependencies');
+  setText('hud-voice-state', summary.voice_ready ? 'STT INSTALLED' : 'LIMITED');
+  setText('hud-voice-sub', summary.tts_ready ? 'TTS dependency installed' : 'check voice dependencies');
   setText('hud-connected-apps', String(connectedApps));
   setText('hud-connected-apps-sub', `${cameras} cameras / ws ${state.ws?.readyState === WebSocket.OPEN ? 'live' : 'poll'}`);
   setText('hud-memory-sub', `${count} indexed memory items`);
