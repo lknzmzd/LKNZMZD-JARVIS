@@ -5,7 +5,7 @@ function workspaceName(value){
 function workspaceDocument(value){
   if(!value||!Number.isSafeInteger(value.revision)||value.revision<0||!value.profiles||typeof value.profiles!=='object'||Array.isArray(value.profiles))return false;
   const keys=['move','move-provider','move-memory'], names=Object.keys(value.profiles);
-  if(names.length>8||names.some(n=>!workspaceName(n))||(value.active!==null&&!Object.hasOwn(value.profiles,value.active)))return false;
+  if(names.length>8||names.some(n=>!workspaceName(n))||(value.active!==null&&(typeof value.active!=='string'||!Object.hasOwn(value.profiles,value.active))))return false;
   return names.every(name=>{
     const v=value.profiles[name];
     return v&&['standard','compact'].includes(v.density)&&Number.isInteger(v.angle)&&v.angle>=0&&v.angle<360&&Array.isArray(v.order)&&v.order.length===3&&new Set(v.order).size===3&&v.order.every(k=>keys.includes(k))&&v.panels&&keys.every(k=>{
@@ -105,11 +105,11 @@ function createWorkspaceController(d){
     buttons[3].disabled=!signed||busy;
   }
   function render(doc,busy,message,signed){
-    const previous=list.value;
+    const previous=list.value,changed=doc?.revision!==snapshot?.revision;
     snapshot=doc;
     list.replaceChildren(new Option('Choose saved profile',''));
     for(const n of Object.keys(doc?.profiles||{}).sort())list.add(new Option(n+(doc.active===n?' (active)':''),n));
-    list.value=doc&&Object.hasOwn(doc.profiles,previous)?previous:doc?.active||'';
+    list.value=!changed&&doc&&Object.hasOwn(doc.profiles,previous)?previous:doc?.active||'';
     if(message)status.textContent=message;
     by('workspace-profile-active').textContent=doc?.active||'None';
     enable(doc,signed,busy);
