@@ -1403,44 +1403,22 @@ def api_voice_status():
 
 @app.route("/api/voice/listen", methods=["POST"])
 def api_voice_listen():
-    body = _body()
-    timeout = _parse_int(body.get("timeout"), 6)
-    phrase_time_limit = _parse_int(body.get("phrase_time_limit"), 10)
-    should_speak = bool(body.get("speak", True))
-
-    status = _dashboard_voice_status()
-    if voice_listen is None or not status.get("stt_available"):
-        return _error(
-            "Voice recognition is not available. Install SpeechRecognition and PyAudio inside the Jarvis virtual environment.",
-            status_code=503,
-            status=status,
-        )
-
+    # This endpoint is dictation only. Transcripts must be reviewed and sent separately.
+    from voice_dictation import dictate
     try:
-        _emit_dashboard_event("voice.listen_start", {"timeout": timeout, "phrase_time_limit": phrase_time_limit})
-        transcript = (voice_listen(timeout=timeout, phrase_time_limit=phrase_time_limit) or "").strip()
-        if not transcript:
-            _emit_dashboard_event("voice.listen_empty", {"status": status}, level="warning")
-            return _ok(
-                heard="",
-                result="I did not hear anything. Check your Windows microphone permission/input device, then press MIC again.",
-                route="voice_empty",
-                status=status,
-            )
-
-        result_payload = _run_personal_dashboard_command(transcript, source="voice")
-        response_text = str(result_payload.get("result", ""))
-        if should_speak and voice_speak is not None and response_text:
-            try:
-                voice_speak(response_text)
-            except Exception as speak_exc:
-                result_payload["tts_warning"] = str(speak_exc)
-
-        _emit_dashboard_event("voice.command_completed", {"heard": transcript, "result": response_text})
-        return _ok(heard=transcript, status=status, **result_payload)
-    except Exception as exc:
-        _emit_dashboard_event("voice.listen_error", {"error": str(exc)}, level="error")
-        return _error(str(exc), status_code=500, status=status)
+        session = _verified_personal_session()
+    except PermissionError:
+        return _error('Operator session expired. Sign in again.', status_code=401)
+    payload, status = dictate(_body(), authenticated=bool(session and session.get('name')))
+    if status != 200:
+        return _error(payload['error'], status_code=status)
+    try:
+        current = _verified_personal_session()
+    except PermissionError:
+        current = None
+    if not current or current.get('name') != session.get('name'):
+        return _error('Operator session changed; transcript discarded.', status_code=401)
+    return _ok(**payload)
 
 
 @app.route("/api/bootstrap/status")
