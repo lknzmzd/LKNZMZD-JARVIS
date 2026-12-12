@@ -117,3 +117,33 @@ def test_blank_pdf_rejected():
     doc.write(raw)
     with pytest.raises(ValueError):
         extract("blank.pdf",raw.getvalue())
+
+
+def test_pdf_page_reference():
+    from pypdf import PdfWriter
+    from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
+    from io import BytesIO
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=200,height=200)
+    font = DictionaryObject({NameObject("/Type"):NameObject("/Font"),
+                             NameObject("/Subtype"):NameObject("/Type1"),
+                             NameObject("/BaseFont"):NameObject("/Helvetica")})
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"):DictionaryObject({NameObject("/F1"):writer._add_object(font)})})
+    stream = DecodedStreamObject()
+    stream.set_data(b"BT /F1 12 Tf 10 100 Td (Inspect motor every 14 days.) Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    output = BytesIO()
+    writer.write(output)
+    assert extract("manual.pdf",output.getvalue()) == [("Page 1","Inspect motor every 14 days.")]
+
+
+def test_guest_cannot_access_library(lib):
+    with pytest.raises(PermissionError):
+        lib.list(None)
+    with pytest.raises(PermissionError):
+        lib.add({}, "note.txt", b"private text")
+    with pytest.raises(PermissionError):
+        lib.search(None, "text")
+    with pytest.raises(PermissionError):
+        lib.remove(None, "missing")
