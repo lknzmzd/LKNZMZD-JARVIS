@@ -52,3 +52,7 @@ Preview never invokes tools. Run validates all steps before starting; a failed s
 ## Dashboard voice dictation (V10.15 candidate)
 
 Sign in, choose a voice language, and click **DICTATE**. Read the cloud audio notice and consent to a single capture. Review the resulting transcript in the input, then send it manually. Dictation never submits a command automatically. Use **Read / stop** to play the latest displayed reply with a matching browser-reported local voice. No cloud playback fallback. Local Ollama mode disables dictation; typed local chat is unaffected. Browser capture may use its speech provider; the optional Python fallback sends audio to Google. Do not dictate confidential information. Language availability varies. See [voice release notes](../V10_15_VOICE_INTELLIGENCE.md).
+
+## Hand tracking (V10.16 candidate)
+
+Run `python setup_hand_tracking.py` once with Node.js/npm installed, then restart the dashboard. Sign in, open **Hand tracking**, click **Start camera**, and grant camera permission. Show one or two hands; pinch detection is a visual indicator, not an action. Stop the camera or close the dialog when finished. Tracking is separate from NVIDIA vision and sends no frames to the server through this module. See [release notes](../V10_16_COCKPIT_HAND_TRACKING.md).
