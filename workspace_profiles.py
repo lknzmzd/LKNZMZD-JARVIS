@@ -22,7 +22,7 @@ def exact(value, keys):
 
 
 def fraction(value):
-    if type(value) not in (int, float) or not isfinite(value) or not 0 <= value <= 1:
+    if type(value) not in (int, float) or not 0 <= value <= 1 or not isfinite(value):
         raise ValueError("Invalid normalized geometry.")
     return float(value)
 
