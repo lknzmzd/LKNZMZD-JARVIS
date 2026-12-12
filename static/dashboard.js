@@ -36,6 +36,7 @@ function setAuthSession(session){
   const changed = (state.auth?.token || null) !== (session?.token || null);
   state.auth = session || null;
   if(changed){
+    window.jarvisDocuments?.reset();
     window.jarvisWorkspaceProfiles?.reset();
     window.jarvisTelemetry?.reset();
     window.jarvisImageAnalysis?.reset();
@@ -60,7 +61,7 @@ function renderAuth(){
 }
 
 async function api(path, options={}){
-  const headers = {'Content-Type':'application/json', ...(options.headers || {})};
+  const headers = {...(options.body instanceof FormData ? {} : {'Content-Type':'application/json'}), ...(options.headers || {})};
   if(state.auth?.token) headers['X-Operator-Token'] = state.auth.token;
   headers['X-Conversation-ID'] = state.thread || 'main';
   const response = await fetch(path, {...options, headers});
@@ -615,6 +616,7 @@ async function refreshCurrentPage(){
   if(state.page === 'config') await loadConfigPage();
 }
 async function switchPage(page){
+  window.jarvisDocuments?.reset();
   window.jarvisImageAnalysis?.reset();
   window.jarvisHandTracking?.stop();
   state.page = page;
