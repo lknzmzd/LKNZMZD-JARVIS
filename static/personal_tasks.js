@@ -1,6 +1,6 @@
 'use strict';
 function mountPersonalTasks(d){
-  let generation=0,pending=null,snapshot=null,seen=new Set();
+  let generation=0,pending=null,snapshot=null,seen=new Set(),renderKey=null;
   const n=d.nodes;
   function dueTasks(data){
     return data.tasks.filter(t=>t.status==='pending'&&t.due<=data.now);
@@ -12,7 +12,7 @@ function mountPersonalTasks(d){
   }
   function reset(){
     generation++;
-    if(pending)pending.abort();pending=null;snapshot=null;seen.clear();
+    if(pending)pending.abort();pending=null;snapshot=null;seen.clear();renderKey=null;
     n.title.value='';n.due.value='';n.priority.value='normal';n.recurrence.value='once';
     n.badge.textContent='';n.tasks.replaceChildren();n.history.replaceChildren();
     n.status.textContent='Sign in to manage personal tasks.';n.summary.textContent='No task data loaded.';
@@ -23,7 +23,7 @@ function mountPersonalTasks(d){
     const node=d.element(tag);node.textContent=value;return node;
   }
   function actionButton(task,action,label){
-    const button=text('button',label);button.type='button';button.disabled=Boolean(pending);
+    const button=text('button',label);button.type='button';button.disabled=false;
     button.addEventListener('click',()=>void change(task,action));return button;
   }
   function render(){
@@ -32,6 +32,9 @@ function mountPersonalTasks(d){
     const due=dueTasks(snapshot);
     n.badge.textContent=due.length?' ('+due.length+' due)':'';
     n.summary.textContent=snapshot.tasks.filter(t=>t.status==='pending').length+' pending · '+due.length+' due';
+    const key=JSON.stringify([snapshot.tasks,snapshot.history,due.map(t=>t.id)]);
+    if(key===renderKey)return;
+    renderKey=key;
     n.tasks.replaceChildren();n.history.replaceChildren();
     for(const task of snapshot.tasks){
       const section=d.element('section');
@@ -72,7 +75,7 @@ function mountPersonalTasks(d){
       accept(data);n.status.textContent='Local tasks updated.';return true;
     }catch(error){
       if(valid()){
-        snapshot=null;n.badge.textContent='';n.tasks.replaceChildren();n.history.replaceChildren();
+        snapshot=null;renderKey=null;n.badge.textContent='';n.tasks.replaceChildren();n.history.replaceChildren();
         n.summary.textContent='Task data unavailable.';
         n.status.textContent=error.message||'Task request failed.';
       }
