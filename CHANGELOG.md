@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.14 — Intelligent Tool Orchestration (candidate)
+
+Added explicit authenticated local workflows with full-plan validation, preview-only mode, bounded arithmetic and numeric result chaining, per-step outcomes and stop-on-failure. No cloud or physical actions in the new workflow engine. Existing legacy execution paths are unchanged. [Release notes](V10_14_TOOL_ORCHESTRATION.md).
+
 ## V10.13 — HUD Command Center
 
 Responsive command center, consolidated AI status, quick actions and embedded conversation console. Operations retained. [Release notes](V10_13_HUD_COMMAND_CENTER.md).
