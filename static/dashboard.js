@@ -36,6 +36,7 @@ function setAuthSession(session){
   const changed = (state.auth?.token || null) !== (session?.token || null);
   state.auth = session || null;
   if(changed){
+    window.jarvisImageAnalysis?.reset();
     window.jarvisHandTracking?.stop();
     cancelBrowserSpeech();
     state.thread = 'main'; state.threads = []; renderThreads();
@@ -137,6 +138,7 @@ async function loadThreads(){
 }
 async function openThread(id){
   if(state.busy||!state.auth?.token)return;
+  window.jarvisImageAnalysis?.reset();
   cancelBrowserSpeech();const token=state.auth.token;state.thread=id;setBusy(true);$('terminal').replaceChildren();
   const data=await softApi(`/api/personal/conversations/${encodeURIComponent(id)}/turns`);
   setBusy(false);
@@ -639,6 +641,7 @@ async function refreshCurrentPage(){
   if(state.page === 'config') await loadConfigPage();
 }
 async function switchPage(page){
+  window.jarvisImageAnalysis?.reset();
   window.jarvisHandTracking?.stop();
   state.page = page;
   document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
