@@ -60,3 +60,7 @@ Run `python setup_hand_tracking.py` once with Node.js/npm installed, then restar
 ## Gesture Interface (V10.17 candidate)
 
 Sign in, open **Gesture interface**, start the camera, and click **Enable gestures** separately. One visible hand controls the dedicated surface. With thumb and index apart, hover a target, then pinch and hold until selected; release before selecting again. Rotate Left/Right moves the core by 30 degrees; Reset restores it. Pinch and drag the floating core to move it. Chats and Status open existing panels and stop the camera. Stop Tracking releases the camera. No command execution or OS pointer control is available from gestures. Tracking and the previous assets are local; see [gesture release notes](../V10_17_GESTURE_INTERFACE.md).
+
+## Spatial workspace (V10.18 candidate)
+
+Sign in, open **Spatial workspace**, start the camera and enable gestures. Pinch and drag any floating panel to move it. Click or keyboard-activate a panel to focus it. Optionally click **Enable two-hand resize**, show both hands with thumb and index separated briefly, pinch both and hold, then move hands apart or together. Release both to rearm. **Reset layout** restores panel positions and sizes. These controls do not submit commands. See [spatial release notes](../V10_18_SPATIAL_WORKSPACE.md).
