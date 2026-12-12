@@ -87,7 +87,7 @@ function mountDocumentLibrary(d){
     },'NVIDIA response received. Verify its citations against the displayed excerpts.');
   }
   n.open.addEventListener('click',()=>void open());
-  n.dialog.addEventListener('close',()=>reset());
+  n.dialog.addEventListener('close',()=>{if(!n.dialog.open)reset();});
   n.refresh.addEventListener('click',()=>void refresh());
   n.upload.addEventListener('click',()=>void upload());
   n.remove.addEventListener('click',()=>void remove());
