@@ -1,0 +1,21 @@
+/* V10.18: bounded, floating workspace inside the existing camera dialog. */
+.handtrack-dialog{width:min(1360px,96vw)}
+.gesture-layout{grid-template-columns:minmax(0,.82fr) minmax(0,1.25fr)}
+#gesture-surface{height:clamp(290px,49dvh,445px)}
+#spatial-scale-toggle{width:100%;margin-top:5px}
+#spatial-scale-toggle[aria-pressed=true]{color:var(--cyan);border-color:var(--cyan);background:rgba(72,245,255,.12)}
+.spatial-panel{position:absolute;box-sizing:border-box;min-width:0;min-height:0;overflow:hidden;user-select:none;cursor:grab}
+#gesture-tile.spatial-panel{left:16.67%;width:30%;height:min(145px,90%);top:50%}
+.spatial-data-panel{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;top:50%;width:30%;height:min(145px,90%);transform:translate(-50%,-50%);padding:10px;border:1px solid rgba(72,245,255,.32);border-radius:8px;background:linear-gradient(145deg,#102a37,#071721);box-shadow:0 0 16px rgba(0,0,0,.4)}
+#spatial-provider{left:50%}
+#spatial-memory{left:83.33%}
+.spatial-panel-label{font-size:9px;letter-spacing:.08em;color:var(--muted);overflow-wrap:anywhere}
+.spatial-data-panel strong{font-size:clamp(10px,1vw,15px);color:var(--cyan);overflow-wrap:anywhere}
+.spatial-data-panel span{font-size:10px;color:var(--text);overflow-wrap:anywhere}
+#gesture-drag-area .spatial-focused{outline:1px solid #48f5ff;outline-offset:-2px;box-shadow:0 0 16px rgba(72,245,255,.15)}
+.spatial-panel:focus-visible{outline:2px solid #ffbd55;outline-offset:-3px}
+#gesture-cursor{z-index:10}
+.spatial-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--muted)}
+.spatial-footer b{color:var(--cyan)}
+.spatial-footer button{font-size:10px;padding:5px 8px}
+@media(max-width:780px){.gesture-layout{grid-template-columns:minmax(0,1fr)}#gesture-surface{height:280px}.spatial-data-panel{padding:5px;gap:3px}.spatial-data-panel span{font-size:9px}.gesture-tile-label,.gesture-tile-hint{white-space:normal;text-align:center}}
