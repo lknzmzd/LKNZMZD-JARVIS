@@ -1,7 +1,7 @@
 'use strict';
 function createSpatialScaleEngine(){
-  let openSince=null, pinchSince=null, base=null, last=null, blocked=false;
-  function reset(){openSince=pinchSince=base=last=null;blocked=false;}
+  let openSince=null, pinchSince=null, base=null, last=null, lastOpen=null, blocked=false;
+  function reset(){openSince=pinchSince=base=last=lastOpen=null;blocked=false;}
   function step(input){
     if(!input||![input.time,input.a,input.b,input.distance].every(Number.isFinite)||input.distance<.06||input.a<0||input.b<0){reset();return {phase:'Show two separated hands'};}
     const {time,a,b,distance}=input;
@@ -12,6 +12,7 @@ function createSpatialScaleEngine(){
       if(pinchSince!==null||blocked)openSince=null;
       pinchSince=base=null;blocked=false;
       if(openSince===null)openSince=time;
+      lastOpen=time;
       return {phase:time-openSince>=250?'Pinch both hands to resize':'Separate both pinches'};
     }
     if(blocked)return {phase:'Release both hands to rearm'};
@@ -21,11 +22,11 @@ function createSpatialScaleEngine(){
     }
     if(!closed){
       // Hands close at different speeds; allow a brief transition, but no stale arming.
-      if(pinchSince!==null||openSince===null||time-openSince>2000){blocked=true;pinchSince=null;}
+      if(pinchSince!==null||openSince===null||lastOpen===null||time-lastOpen>500){blocked=true;pinchSince=null;}
       return {phase:'Pinch both hands together'};
     }
     if(pinchSince===null){
-      if(openSince===null||time-openSince<250||time-openSince>2000){blocked=true;return {phase:'Release both hands to rearm'};}
+      if(openSince===null||time-openSince<250||lastOpen===null||time-lastOpen>500){blocked=true;return {phase:'Release both hands to rearm'};}
       pinchSince=time;
     }
     if(time-pinchSince<180)return {phase:'Hold both pinches'};
