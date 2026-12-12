@@ -1,0 +1,31 @@
+/* V10.17 gesture surface: no page-level layout changes. */
+.handtrack-dialog{width:min(1120px,96vw)}
+.gesture-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+.gesture-preview,.gesture-workspace{min-width:0}
+.gesture-preview #handtrack-canvas{max-height:46dvh}
+.gesture-guide{padding:10px 0;color:var(--muted);font-size:11px;line-height:1.55}
+.gesture-guide b{color:var(--text);display:block;margin-bottom:5px}
+#gesture-toggle{width:100%;margin-top:5px}
+#gesture-toggle[aria-pressed=true]{color:var(--cyan);border-color:var(--cyan);background:rgba(72,245,255,.12)}
+.gesture-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin:0 0 7px}
+#gesture-state{color:var(--cyan);font-size:11px;min-height:1.3em}
+#gesture-surface{position:relative;display:grid;grid-template-rows:auto minmax(120px,1fr) auto;gap:8px;min-width:0;height:clamp(240px,43dvh,370px);padding:10px;border:1px solid rgba(72,245,255,.28);border-radius:8px;overflow:hidden;background:radial-gradient(ellipse at center,rgba(16,87,104,.14),transparent 72%),linear-gradient(90deg,rgba(72,245,255,.035) 1px,transparent 1px),linear-gradient(rgba(72,245,255,.035) 1px,transparent 1px),#051019;background-size:auto,22px 22px,22px 22px,auto}
+.gesture-button-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
+.gesture-button-row button{min-width:0;min-height:39px;padding:5px;font-size:10px;overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+#gesture-drag-area{position:relative;min-width:0;min-height:0;border:1px dashed rgba(72,245,255,.25);border-radius:6px;overflow:hidden}
+#gesture-tile{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:min(144px,72%);height:min(134px,90%);min-height:0;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px;box-sizing:border-box;border:1px solid rgba(72,245,255,.35);border-radius:7px;background:#0a1e2b;box-shadow:0 0 20px rgba(72,245,255,.09);user-select:none;overflow:hidden}
+.gesture-tile-label,.gesture-tile-hint{font-size:9px;white-space:nowrap;color:var(--muted)}
+#gesture-angle{color:var(--cyan)}
+#gesture-orb{position:relative;width:min(65px,65%);aspect-ratio:1;flex:0 1 auto;min-height:0;border-radius:50%;border:1px solid rgba(72,245,255,.65);background:radial-gradient(circle,#d0ffff 0 6%,#29dcef 10%,#0b526a 30%,#061623 75%);box-shadow:0 0 18px rgba(72,245,255,.3);transition:rotate .16s ease}
+#gesture-orb i{position:absolute;inset:5px;border:1px solid rgba(72,245,255,.5);border-radius:50%}
+#gesture-orb i:nth-child(2){inset:8px 18px;transform:rotate(45deg)}
+#gesture-orb i:nth-child(3){inset:8px 18px;transform:rotate(-45deg)}
+#gesture-orb span{position:absolute;width:7px;height:7px;top:3px;left:45%;background:#a2ffff;border-radius:50%;box-shadow:0 0 8px #48f5ff}
+#gesture-surface .gesture-hover{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 16px rgba(72,245,255,.25)}
+#gesture-cursor{position:absolute;z-index:5;pointer-events:none;width:24px;height:24px;border:2px solid #7dfdff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 12px #48f5ff;background:rgba(72,245,255,.13)}
+#gesture-cursor::after{content:'';position:absolute;inset:8px;background:#d7ffff;border-radius:50%}
+#gesture-cursor.pinching{border-color:#ffbd55;box-shadow:0 0 12px #ffbd55;background:rgba(255,189,85,.2)}
+#gesture-cursor[hidden]{display:none!important}
+.gesture-workspace>.muted-note{margin-top:8px}
+@media(max-width:780px){.gesture-layout{grid-template-columns:minmax(0,1fr)}.gesture-preview #handtrack-canvas{max-height:32dvh}.gesture-guide{padding:5px 0}#gesture-surface{height:260px}}
+@media(prefers-reduced-motion:reduce){#gesture-orb{transition:none}}
