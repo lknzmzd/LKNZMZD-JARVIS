@@ -1395,14 +1395,14 @@ def api_command():
 
 @app.route("/api/vision/image/config")
 def api_image_analysis_config():
-    from multimodal import configuration
+    from multimodal import configuration, diagnostics
     try:
         session = _verified_personal_session()
     except PermissionError:
         session = None
     if not session:
         return _error("Sign in before using image analysis.", status_code=401)
-    return _ok(configuration=configuration())
+    return _ok(configuration=configuration(), diagnostics=diagnostics())
 
 
 @app.route("/api/vision/image/analyze", methods=["POST"])
