@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.18 — Spatial Intelligence & Interactive Windows (candidate)** | Experimental personal AI assistant
+**Core V10.19 — Multimodal Intelligence (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -17,6 +17,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - Viewport-fit cockpit, on-demand status panels, clearer local operator login and optional browser hand tracking.
 - Opt-in local gesture cursor, deliberate pinch selection, hologram rotation and bounded drag with interface-only actions.
 - Three floating spatial panels with individual pinch drag, focus, optional two-hand resize and bounded layout reset.
+- Authenticated image-plus-text analysis with local preview, per-request NVIDIA consent, local provider diagnostics and optional editable local follow-up.
 - Existing skill registry, approval workflows, simulation-mode hardware and optional voice/Spotify integrations.
 
 This is a research/development system, not a production security or autonomous hardware controller. Some HUD telemetry is simulated. Cloud services require separate credentials and availability; not all legacy endpoints have been audited.
@@ -68,7 +69,7 @@ python -m pip install pytest
 python -m pytest -q tests
 ```
 
-The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.18 release notes](V10_18_SPATIAL_WORKSPACE.md). Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs` `node tests/test_gesture_interface.cjs` and `node tests/test_spatial_interface.cjs`.
+The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.19 release notes](V10_19_MULTIMODAL_INTELLIGENCE.md). Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs`, `node tests/test_gesture_interface.cjs`, `node tests/test_spatial_interface.cjs` and `node tests/test_multimodal_ui.cjs`.
 
 ## Licensing
 
