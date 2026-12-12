@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.22 — Document Intelligence & RAG (candidate)
+
+Added a local per-operator document library, bounded PDF/DOCX/TXT/Markdown extraction, keyword-ranked source previews, explicit NVIDIA answer consent, deletion and session cleanup. [Release notes](V10_22_DOCUMENT_INTELLIGENCE.md).
+
 ## V10.21 — Persistent Spatial Workspace (candidate)
 
 Added eight named local profiles per operator, normalized spatial geometry and stacking, saved core rotation, compact/standard cockpit density, active-profile restoration, revision conflict protection and session cleanup. [Release notes](V10_21_PERSISTENT_WORKSPACE.md).
