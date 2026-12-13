@@ -1457,6 +1457,20 @@ def api_personal_plans():
         return _error("Local plan storage unavailable.", status_code=503)
 
 
+@app.route("/api/personal/briefing", methods=["GET"])
+def api_personal_briefing():
+    from daily_briefing import build_briefing
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in to view your briefing.", status_code=401)
+    response = _ok(briefing=build_briefing(session))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/api/personal/tasks", methods=["GET", "POST", "PATCH"])
 def api_personal_tasks():
     from personal_tasks import store, Conflict

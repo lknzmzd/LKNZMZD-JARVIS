@@ -1,6 +1,6 @@
 'use strict';
 function mountPersonalTasks(d){
-  let generation=0,pending=null,snapshot=null,seen=new Set(),renderKey=null;
+  let generation=0,pending=null,snapshot=null,seen=new Set(),renderKey=null,briefPending=null;
   const n=d.nodes;
   function dueTasks(data){
     return data.tasks.filter(t=>t.status==='pending'&&t.due<=data.now);
@@ -9,9 +9,11 @@ function mountPersonalTasks(d){
     const signed=Boolean(d.token());
     for(const node of [n.title,n.due,n.priority,n.recurrence,n.create,n.refresh])node.disabled=!signed||Boolean(pending);
     n.open.disabled=false;
+    if(n.brief)n.brief.disabled=!signed||Boolean(briefPending);
   }
   function reset(){
     generation++;
+    clearBrief();
     if(pending)pending.abort();pending=null;snapshot=null;seen.clear();renderKey=null;
     n.title.value='';n.due.value='';n.priority.value='normal';n.recurrence.value='once';
     if(n.worker)n.worker.textContent='Desktop worker: not checked.';
@@ -19,6 +21,44 @@ function mountPersonalTasks(d){
     n.status.textContent='Sign in to manage personal tasks.';n.summary.textContent='No task data loaded.';
     if(n.dialog.open)n.dialog.close();
     controls();
+  }
+  function clearBrief(){
+    if(briefPending)briefPending.abort();briefPending=null;
+    if(n.briefOutput)n.briefOutput.textContent='';
+    if(n.briefStatus)n.briefStatus.textContent='Open briefing to see your local priorities.';
+  }
+  async function briefing(){
+    if(!d.token()||!n.dialog.open||briefPending||!n.brief)return false;
+    const token=d.token(),ticket=generation,controller=d.controller();briefPending=controller;
+    const valid=()=>ticket===generation&&token===d.token()&&briefPending===controller&&n.dialog.open;
+    n.briefOutput.textContent='';n.briefStatus.textContent='Loading local briefing…';controls();
+    const timeout=d.timeout(()=>controller.abort(),10000);
+    try{
+      const data=await d.api('/api/personal/briefing',{method:'GET',signal:controller.signal,cache:'no-store'});
+      if(!valid())return false;
+      const b=data.briefing,lines=['As of '+d.format(b.now)];
+      const tasks=b.tasks,plans=b.plans,w=b.worker,disk=b.disk;
+      if(tasks.available){
+        lines.push('','DUE / OVERDUE: '+tasks.due_count,'NEXT 24 HOURS: '+tasks.upcoming_count,'Pending total: '+tasks.pending);
+        for(const [label,items] of [['Due',tasks.due],['Upcoming',tasks.upcoming]]){
+          for(const item of items)lines.push(label+' · '+item.priority.toUpperCase()+' · '+item.title+' · '+d.format(item.due));
+        }
+        if(tasks.due_count>tasks.due.length||tasks.upcoming_count>tasks.upcoming.length)lines.push('Showing up to 10 per group; open Tasks for all.');
+      }else lines.push('','Tasks unavailable.');
+      if(plans.available){
+        lines.push('','ACTIVE PLANS: '+plans.active_count,'Checkpoints awaiting review: '+plans.checkpoint_count);
+        for(const p of plans.active)lines.push(p.goal+' · '+p.completed+'/'+p.total+' complete · '+p.ready+' ready · '+p.review_required+' review');
+      }else lines.push('','Plans unavailable.');
+      lines.push('',w.available?'Reminder worker: '+w.state+(w.stop_requested?' (stop requested)':'')+' · '+w.failed+' failed · '+w.reserved+' unconfirmed':'Reminder worker unavailable.');
+      lines.push(disk.available?'Project disk free: '+(disk.free_bytes/1073741824).toFixed(1)+' GiB':'Project disk unavailable.');
+      n.briefOutput.textContent=lines.join('\n');n.briefStatus.textContent='Local snapshot. Refresh for current values.';return true;
+    }catch(error){
+      if(valid()){n.briefOutput.textContent='';n.briefStatus.textContent='Briefing unavailable. Try again.';}
+      return false;
+    }finally{
+      d.clearTimeout(timeout);
+      if(briefPending===controller){briefPending=null;controls();}
+    }
   }
   function text(tag,value){
     const node=d.element(tag);node.textContent=value;return node;
@@ -115,12 +155,13 @@ function mountPersonalTasks(d){
   n.open.addEventListener('click',()=>void open());
   n.refresh.addEventListener('click',()=>void request());
   n.create.addEventListener('click',()=>void create());
+  if(n.brief){n.brief.addEventListener('click',()=>void briefing());n.dialog.addEventListener('close',()=>{clearBrief();controls();});}
   controls();
-  return {reset,poll,open,create,change};
+  return {reset,poll,open,create,change,briefing};
 }
 (function(){
   const by=id=>document.getElementById(id);
-  const ids={open:'open-personal-tasks',dialog:'personal-tasks-dialog',badge:'personal-tasks-badge',title:'personal-task-title',due:'personal-task-due',priority:'personal-task-priority',recurrence:'personal-task-recurrence',create:'personal-task-create',refresh:'personal-task-refresh',status:'personal-task-status',summary:'personal-task-summary',tasks:'personal-task-list',history:'personal-task-history',worker:'desktop-worker-status'};
+  const ids={open:'open-personal-tasks',dialog:'personal-tasks-dialog',badge:'personal-tasks-badge',title:'personal-task-title',due:'personal-task-due',priority:'personal-task-priority',recurrence:'personal-task-recurrence',create:'personal-task-create',refresh:'personal-task-refresh',status:'personal-task-status',summary:'personal-task-summary',tasks:'personal-task-list',history:'personal-task-history',worker:'desktop-worker-status',brief:'personal-briefing-refresh',briefOutput:'personal-briefing-output',briefStatus:'personal-briefing-status'};
   const nodes=Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,by(id)]));
   if(Object.values(nodes).some(x=>!x))return;
   window.jarvisPersonalTasks=mountPersonalTasks({

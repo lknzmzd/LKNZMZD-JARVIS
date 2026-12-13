@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.32 — Background Service Management (candidate)** | Experimental personal AI assistant
+**Core V10.33 — Personal Daily Briefing (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -30,6 +30,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - Local personal knowledge graph linking current memory, document names and tasks with source-backed and operator-approved relationships.
 - Explicit local Ollama embedding retrieval over private document fragments or personal memory, with hybrid ranking and cited excerpts.
 - Persistent operator-owned plans with validated step dependencies, explicit checkpoint reviews and manual progress tracking.
+- On-demand private daily briefing in Tasks with due and upcoming tasks, plan checkpoints, reminder worker status and project disk space.
 - Existing skill registry, approval workflows, simulation-mode hardware and optional voice/Spotify integrations.
 
 This is a research/development system, not a production security or autonomous hardware controller. Host resource readouts are measured when supported; hardware simulation and decorative HUD animations remain. Cloud services require separate credentials and availability; not all legacy endpoints have been audited.
@@ -71,6 +72,10 @@ python launcher.py reminder-stop
 
 Each command prompts for your existing local operator credentials. Run status or stop from a separate terminal while the worker is running. See [V10.32 service management](V10_32_SERVICE_MANAGEMENT.md) and [V10.31 delivery reliability](V10_31_REMINDER_RELIABILITY.md). Runtime and Windows acceptance remain pending for these candidates.
 
+## Personal daily briefing
+
+Sign in, open **Tasks → Daily briefing** to review local priorities and service status. No cloud requests or automatic execution. See [V10.33 release notes](V10_33_DAILY_BRIEFING.md).
+
 ## Documentation
 
 | Guide | Purpose |
@@ -91,7 +96,7 @@ python -m pip install pytest
 python -m pytest -q tests
 ```
 
-The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.24 release notes](V10_24_AGENT_COUNCIL.md) , [V10.25 release notes](V10_25_OFFLINE_INTELLIGENCE.md) , [V10.26 release notes](V10_26_SYSTEM_DIAGNOSTICS.md) , [V10.27 release notes](V10_27_KNOWLEDGE_GRAPH.md) , [V10.28 release notes](V10_28_SEMANTIC_RETRIEVAL.md) , [V10.29 release notes](V10_29_INTELLIGENT_PLANNING.md) [V10.30 release notes](V10_30_BACKGROUND_REMINDERS.md), [V10.31 release notes](V10_31_REMINDER_RELIABILITY.md) and [V10.32 release notes](V10_32_SERVICE_MANAGEMENT.md). Optional NVIDIA GPU telemetry: `python -m pip install nvidia-ml-py`. Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs`, `node tests/test_gesture_interface.cjs`, `node tests/test_spatial_interface.cjs` `node tests/test_multimodal_ui.cjs` `node tests/test_telemetry_ui.cjs` and `node tests/test_workspace_profiles_ui.cjs`.
+The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.24 release notes](V10_24_AGENT_COUNCIL.md) , [V10.25 release notes](V10_25_OFFLINE_INTELLIGENCE.md) , [V10.26 release notes](V10_26_SYSTEM_DIAGNOSTICS.md) , [V10.27 release notes](V10_27_KNOWLEDGE_GRAPH.md) , [V10.28 release notes](V10_28_SEMANTIC_RETRIEVAL.md) , [V10.29 release notes](V10_29_INTELLIGENT_PLANNING.md), [V10.30 release notes](V10_30_BACKGROUND_REMINDERS.md), [V10.31 release notes](V10_31_REMINDER_RELIABILITY.md) [V10.32 release notes](V10_32_SERVICE_MANAGEMENT.md) and [V10.33 release notes](V10_33_DAILY_BRIEFING.md). Optional NVIDIA GPU telemetry: `python -m pip install nvidia-ml-py`. Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs`, `node tests/test_gesture_interface.cjs`, `node tests/test_spatial_interface.cjs` `node tests/test_multimodal_ui.cjs` `node tests/test_telemetry_ui.cjs` and `node tests/test_workspace_profiles_ui.cjs`.
 
 ## Licensing
 

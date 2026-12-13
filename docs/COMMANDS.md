@@ -112,3 +112,11 @@ Sign in, open **Tasks → Open planning workspace**, enter a goal and one step p
 ## Desktop reminder worker (V10.30 candidate)
 
 From the repository, run `python reminder_worker.py`, authenticate locally, and minimize the worker window. It monitors existing personal tasks independently of the dashboard for up to 12 hours. Close the worker to stop. Tasks shows worker status and notification attempt counts. See [setup and limitations](../V10_30_BACKGROUND_REMINDERS.md).
+
+## Reminder delivery and service management (V10.31–V10.32 candidates)
+
+Run `python launcher.py reminders`, `python launcher.py reminder-status` or `python launcher.py reminder-stop` and authenticate locally. See [service management](../V10_32_SERVICE_MANAGEMENT.md).
+
+## Personal daily briefing (V10.33 candidate)
+
+Sign in, open **Tasks → Daily briefing**. Review due tasks, the next rolling 24 hours, active plan checkpoints, reminder-worker status and project disk space. Click again to refresh. See [release notes](../V10_33_DAILY_BRIEFING.md).

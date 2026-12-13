@@ -4,10 +4,10 @@ async function runTests(source){
  let count=0;const ck=(c,m)=>{if(!c)throw Error(m);count++};
  const nodes={},calls=[],notes=[];let token=null,hidden=false,allow=true,reply=null,abort=0;
  function el(){const handlers={};return {value:'',disabled:false,open:false,textContent:'',children:[],addEventListener:(k,fn)=>(handlers[k]??=[]).push(fn),fire:k=>{for(const fn of handlers[k]||[])fn();},replaceChildren(){this.children=[];},append(...a){this.children.push(...a);},showModal(){this.open=true;},close(){this.open=false;this.fire('close');}}}
- for(const k of ['open','dialog','badge','title','due','priority','recurrence','create','refresh','status','summary','tasks','history','worker'])nodes[k]=el();
+ for(const k of ['open','dialog','badge','title','due','priority','recurrence','create','refresh','status','summary','tasks','history','worker','brief','briefOutput','briefStatus'])nodes[k]=el();
  let task={id:'a',title:'<script>test</script>',due:200,priority:'high',recurrence:'daily',status:'pending',revision:1};
  let data={now:100,tasks:[task],history:[]};
- const ui=mount({nodes,token:()=>token,hidden:()=>hidden,api:async(path,options)=>{calls.push({path,options});if(reply)return await reply;return data;},controller:()=>({signal:{},abort(){abort++;}}),timeout:()=>1,clearTimeout(){},element:el,notify:m=>notes.push(m),confirm:()=>allow,format:String,parse:v=>v?Number(v):NaN});
+ const ui=mount({nodes,token:()=>token,hidden:()=>hidden,api:async(path,options)=>{calls.push({path,options});if(reply)return await reply;if(path==='/api/personal/briefing')return {briefing:{now:100,tasks:{available:true,pending:1,due_count:1,upcoming_count:0,due:[task],upcoming:[]},plans:{available:false},worker:{available:false},disk:{available:false}}};return data;},controller:()=>({signal:{},abort(){abort++;}}),timeout:()=>1,clearTimeout(){},element:el,notify:m=>notes.push(m),confirm:()=>allow,format:String,parse:v=>v?Number(v):NaN});
  await ui.poll();ck(calls.length===0,'guest polling');
  await ui.open();ck(!nodes.dialog.open,'guest dialog');notes.length=0;
  token='a';hidden=true;await ui.poll();ck(calls.length===0,'hidden tab');hidden=false;
@@ -29,6 +29,8 @@ async function runTests(source){
  let resolve;reply=new Promise(r=>resolve=r);const p=ui.poll();n=calls.length;await ui.poll();ck(calls.length===n,'single in flight');
  token='b';ui.reset();resolve(data);await p;ck(abort===1&&!nodes.dialog.open&&!nodes.badge.textContent&&nodes.tasks.children.length===0,'operator cleanup');
  ck(nodes.worker.textContent==='Desktop worker: not checked.','worker status cleared on operator change');
+ reply=null;await ui.open();await ui.briefing();ck(nodes.briefOutput.textContent.includes(task.title)&&nodes.briefOutput.textContent.includes('Plans unavailable.'),'briefing literal text and partial failure');
+ reply=new Promise(r=>resolve=r);const bp=ui.briefing();token='c';ui.reset();resolve({briefing:{}});await bp;ck(!nodes.briefOutput.textContent,'late briefing cleared after operator change');
  return count;
 }
 const fs=require('node:fs');

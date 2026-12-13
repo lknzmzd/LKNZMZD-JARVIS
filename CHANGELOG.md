@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.33 — Personal Daily Briefing (candidate)
+
+Added an authenticated on-demand Tasks briefing with rolling 24-hour priorities, active plan checkpoints, reminder health and project volume free space. [Release notes](V10_33_DAILY_BRIEFING.md).
+
 ## V10.32 — Background Service Management (candidate)
 
 Added authenticated local reminder status and graceful stop commands, scoped to the current operator and leased worker. [Release notes](V10_32_SERVICE_MANAGEMENT.md).

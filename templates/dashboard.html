@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.30 // Operator Console</title>
+  <title>JARVIS CORE V10.33 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.30 // HUD</div>
+          <div class="brand-sub">CORE OS V10.33 // HUD</div>
         </div>
       </div>
 
@@ -516,6 +516,9 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
         <label for="personal-task-recurrence">Repeat</label><select id="personal-task-recurrence"><option value="once">Once</option><option value="daily">Every 24 hours</option><option value="weekly">Every 7 days</option></select>
         <button type="button" id="personal-task-create">Create reminder</button>
         <button type="button" id="personal-task-refresh">Refresh tasks</button><button type="button" id="open-personal-plans">Open planning workspace</button>
+        <button type="button" id="personal-briefing-refresh">Daily briefing</button>
+        <p id="personal-briefing-status" role="status">Open briefing to see your local priorities.</p>
+        <pre id="personal-briefing-output" class="code-box small" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto" aria-label="Personal daily briefing"></pre>
         <p id="personal-task-status" role="status">Sign in to manage personal tasks.</p>
         <p id="desktop-worker-status" class="muted-note">Desktop worker: not checked.</p>
         <p class="muted-note">Optional: launch python reminder_worker.py in a separate terminal, sign in, and minimize its window. Close it to stop. It runs for up to 12 hours independently of the dashboard. Desktop attempts and browser reminders are separate channels.</p>
