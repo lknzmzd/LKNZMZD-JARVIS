@@ -164,3 +164,8 @@ html[data-workspace-density=compact] #page-dashboard .hud-hero-grid{gap:6px}
 .graph-node-list button[aria-current=true]{border-color:var(--cyan);color:var(--cyan)}
 .graph-detail-list section{display:grid;gap:4px}
 .graph-detail-list{max-height:52dvh}
+
+/* V10.29 planning */
+.plan-detail{max-height:48dvh}
+.plan-step{border-top:1px solid var(--line);padding:8px 0;display:grid;gap:4px}
+.plan-step button,.plan-detail>button{justify-self:start;white-space:normal;margin:3px 4px 3px 0}
