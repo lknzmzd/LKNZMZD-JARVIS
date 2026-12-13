@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.38 — Automated System Recovery (candidate)
+
+Added isolated foreground relay crash supervisor with bounded jittered restarts, intentional-stop handling and fail-closed startup/restart limits. 20 local supervisor tests passed. [Research, design and limitations](V10_38_SYSTEM_RECOVERY.md).
+
 ## V10.37 — Proactive Intelligence (candidate)
 
 Added opt-in session-local proactive signal polling, guidance badge and generic maintenance alerts with consecutive evidence, cooldown and recovery deduplication. [Release notes](V10_37_PROACTIVE_INTELLIGENCE.md).

@@ -136,3 +136,7 @@ On the trusted server, run `python sync_relay.py init-token` then `python sync_r
 ## Proactive intelligence (V10.37 candidate)
 
 Sign in, open Tasks and check Enable proactive guidance for this session. Review the guidance badge and refresh Daily briefing & guidance for details. The feature pauses in hidden tabs and resets on logout or reload. See [release notes](../V10_37_PROACTIVE_INTELLIGENCE.md).
+
+## Automated relay recovery (V10.38 candidate)
+
+After V10.36 setup, stop the old relay and run `python relay_supervisor.py --port 8765` on the trusted server. Ctrl+C stops the supervisor; persistent failures require manual review. See [recovery design](../V10_38_SYSTEM_RECOVERY.md).
