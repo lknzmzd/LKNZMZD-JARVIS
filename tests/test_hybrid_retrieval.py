@@ -71,3 +71,50 @@ def test_budget_checked():
     with pytest.raises(RuntimeError):
         h.retrieve(None,"embed","q",[record("x")],authorized=lambda:True,confirmed=lambda:True,request=request,clock=Mock(side_effect=[0,101]))
     request.assert_not_called()
+
+
+def test_live_source_adapters(tmp_path, monkeypatch):
+    import document_library as docs
+    import personal_intelligence as memory
+    a,b={"name":"Alice"},{"name":"Bob"}
+    monkeypatch.setattr(docs,"library",docs.Library(tmp_path/"docs.sqlite3"))
+    monkeypatch.setattr(memory,"DB_PATH",tmp_path/"facts.sqlite3")
+    docs.library.add(a,"a.txt",b"Conveyor inspection")
+    docs.library.add(b,"b.txt",b"Other operator document")
+    with memory.db() as conn:
+        memory._save_fact(conn,"alice","note","test","Inspect motor")
+        memory._save_fact(conn,"bob","note","test","Other operator memory")
+    assert [r["excerpt"] for r in h.candidates(a,"hybrid_documents")]==["Conveyor inspection"]
+    assert [r["excerpt"] for r in h.candidates(a,"hybrid_memory")]==["Inspect motor"]
+
+
+@pytest.mark.parametrize("mode",["hybrid_documents","hybrid_memory"])
+def test_hybrid_generation_exact_local_requests(monkeypatch,mode):
+    import json
+    import httpx
+    import offline_workspace as offline
+    monkeypatch.setenv("JARVIS_EMBEDDING_MODEL","embed:latest")
+    monkeypatch.setattr(h,"candidates",lambda session,scope:[record("Automobile maintenance")])
+    calls=[]
+    def handler(req):
+        calls.append(req)
+        assert req.url.host=="127.0.0.1" and req.url.port==11434
+        if req.url.path=="/api/tags":
+            return httpx.Response(200,json={"models":[{"name":"small:latest","size":1000},{"name":"embed:latest","size":100}]})
+        if req.url.path=="/api/show":
+            return httpx.Response(200,json={})
+        if req.url.path=="/api/embed":
+            assert json.loads(req.content)=={"model":"embed:latest","input":["Car repair","Automobile maintenance"],"truncate":False}
+            return httpx.Response(200,json={"embeddings":[[1,0],[1,0]]})
+        if req.url.path=="/api/chat":
+            body=json.loads(req.content)
+            assert body["model"]=="small:latest"
+            assert json.loads(body["messages"][-1]["content"])=={"question":"Car repair","excerpts":[{"ref":1,"text":"Automobile maintenance"}]}
+            return httpx.Response(200,json={"done":True,"done_reason":"stop","message":{"content":"Local answer [1]."}})
+        raise AssertionError("Unexpected endpoint")
+    result=offline.generate({"model":"small:latest","mode":mode,"question":"Car repair"},
+          session={"name":"Alice"},authorized=lambda:True,confirmed=lambda:True,
+          make_client=lambda:httpx.Client(base_url=offline.BASE_URL,transport=httpx.MockTransport(handler)))
+    assert result["answer"]=="Local answer [1]."
+    assert result["sources"][0]["semantic_score"]==1
+    assert [r.url.path for r in calls]==["/api/tags","/api/show","/api/show","/api/embed","/api/chat"]
