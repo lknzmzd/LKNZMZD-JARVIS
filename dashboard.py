@@ -1597,7 +1597,31 @@ def api_system_telemetry():
         session = None
     if not session:
         return _error("Sign in before viewing host telemetry.", status_code=401)
-    response = _ok(telemetry=collector.snapshot())
+    from system_diagnostics import monitor
+    sample = collector.snapshot()
+    response = _ok(telemetry=sample, diagnostics=monitor.observe(sample))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.route("/api/system/diagnostics")
+def api_system_diagnostics():
+    from system_telemetry import collector
+    from system_diagnostics import monitor, local_service_check
+    from multimodal import diagnostics as provider_diagnostics
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in to view system diagnostics.", status_code=401)
+    host = monitor.observe(collector.snapshot())
+    try:
+        providers = provider_diagnostics()
+    except Exception:
+        providers = {"text": "Provider status unavailable."}
+    response = _ok(diagnostics=host, providers=providers,
+                   local_service=local_service_check())
     response.headers["Cache-Control"] = "no-store"
     return response
 
