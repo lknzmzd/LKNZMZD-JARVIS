@@ -1466,7 +1466,13 @@ def api_personal_briefing():
         session = None
     if not session:
         return _error("Sign in to view your briefing.", status_code=401)
-    response = _ok(briefing=build_briefing(session))
+    from context_guidance import MODES, recommend
+    mode = request.args.get("mode", "balanced")
+    if mode not in MODES:
+        return _error("Invalid context mode.", status_code=400)
+    briefing = build_briefing(session)
+    briefing["context"] = recommend(briefing, mode)
+    response = _ok(briefing=briefing)
     response.headers["Cache-Control"] = "no-store"
     return response
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.34 — Context-Aware Intelligence (candidate)
+
+Added explicit local context modes and bounded, explainable recommendations over the operator briefing. No automatic execution or cloud sharing. [Release notes](V10_34_CONTEXT_GUIDANCE.md).
+
 ## V10.33 — Personal Daily Briefing (candidate)
 
 Added an authenticated on-demand Tasks briefing with rolling 24-hour priorities, active plan checkpoints, reminder health and project volume free space. [Release notes](V10_33_DAILY_BRIEFING.md).

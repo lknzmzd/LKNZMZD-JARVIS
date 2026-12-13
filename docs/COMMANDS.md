@@ -120,3 +120,7 @@ Run `python launcher.py reminders`, `python launcher.py reminder-status` or `pyt
 ## Personal daily briefing (V10.33 candidate)
 
 Sign in, open **Tasks → Daily briefing**. Review due tasks, the next rolling 24 hours, active plan checkpoints, reminder-worker status and project disk space. Click again to refresh. See [release notes](../V10_33_DAILY_BRIEFING.md).
+
+## Context-aware intelligence (V10.34 candidate)
+
+In Tasks, choose Balanced, Focus / tasks, Planning or Maintenance and click **Daily briefing & guidance**. Review the reasons and source availability. Suggestions are never executed automatically. See [release notes](../V10_34_CONTEXT_GUIDANCE.md).

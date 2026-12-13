@@ -1,0 +1,7 @@
+# V10.34 — Context-Aware Intelligence (candidate)
+
+Open Tasks, select Balanced, Focus / tasks, Planning or Maintenance, and click Daily briefing & guidance. The signed-in operator's current V10.33 snapshot is ranked by fixed rules. High-priority due tasks and high-severity maintenance issues are ranked before ordinary suggestions; within each severity the selected mode is preferred. Up to five recommendations are displayed with reasons and optional task/plan titles. Missing sources are explicitly marked. Disk warnings use less than 1 GiB free or less than 5% capacity. The mode is not stored, resets on operator change, and changing mode clears the previous output.
+
+The GET /api/personal/briefing endpoint accepts an optional mode query parameter (balanced by default). Invalid modes return 400 after authentication. No extra provider calls, camera access, occupancy inference, background monitoring, learned preferences or automatic actions. Recommendations do not assert that a task has been completed or a notification delivered. This is separate from the legacy shared context_adaptation module.
+
+Verification: run python -m pytest -q tests/test_context_guidance.py tests/test_daily_briefing.py tests/test_dashboard_routes.py and node tests/test_personal_tasks_ui.cjs. Verify each mode in the actual Windows dashboard and confirm logout clears the result. Python tests and live acceptance are not yet executed.

@@ -10,10 +10,12 @@ function mountPersonalTasks(d){
     for(const node of [n.title,n.due,n.priority,n.recurrence,n.create,n.refresh])node.disabled=!signed||Boolean(pending);
     n.open.disabled=false;
     if(n.brief)n.brief.disabled=!signed||Boolean(briefPending);
+    if(n.contextMode)n.contextMode.disabled=!signed||Boolean(briefPending);
   }
   function reset(){
     generation++;
     clearBrief();
+    if(n.contextMode)n.contextMode.value="balanced";
     if(pending)pending.abort();pending=null;snapshot=null;seen.clear();renderKey=null;
     n.title.value='';n.due.value='';n.priority.value='normal';n.recurrence.value='once';
     if(n.worker)n.worker.textContent='Desktop worker: not checked.';
@@ -34,10 +36,20 @@ function mountPersonalTasks(d){
     n.briefOutput.textContent='';n.briefStatus.textContent='Loading local briefing…';controls();
     const timeout=d.timeout(()=>controller.abort(),10000);
     try{
-      const data=await d.api('/api/personal/briefing',{method:'GET',signal:controller.signal,cache:'no-store'});
+      const mode=n.contextMode?.value||'balanced';
+      const data=await d.api('/api/personal/briefing?mode='+encodeURIComponent(mode),{method:'GET',signal:controller.signal,cache:'no-store'});
       if(!valid())return false;
       const b=data.briefing,lines=['As of '+d.format(b.now)];
       const tasks=b.tasks,plans=b.plans,w=b.worker,disk=b.disk;
+      if(b.context){
+        const c=b.context;
+        lines.push('', 'CONTEXT GUIDANCE · '+c.mode.toUpperCase());
+        for(const item of c.recommendations)lines.push((item.severity==='high'?'[HIGH] ':'')+item.title+(item.target?' · '+item.target:'')+' — '+item.reason);
+        if(!c.recommendations.length)lines.push(c.unavailable.length?'No recommendation from available sources.':'No current priority identified.');
+        if(c.total>c.recommendations.length)lines.push('Showing top 5 of '+c.total+' suggestions.');
+        if(c.unavailable.length)lines.push('Incomplete context: '+c.unavailable.join(', ')+'.');
+        lines.push('Suggestions only; nothing is executed.');
+      }
       if(tasks.available){
         lines.push('','DUE / OVERDUE: '+tasks.due_count,'NEXT 24 HOURS: '+tasks.upcoming_count,'Pending total: '+tasks.pending);
         for(const [label,items] of [['Due',tasks.due],['Upcoming',tasks.upcoming]]){
@@ -155,13 +167,14 @@ function mountPersonalTasks(d){
   n.open.addEventListener('click',()=>void open());
   n.refresh.addEventListener('click',()=>void request());
   n.create.addEventListener('click',()=>void create());
+  if(n.contextMode)n.contextMode.addEventListener('change',()=>{clearBrief();controls();});
   if(n.brief){n.brief.addEventListener('click',()=>void briefing());n.dialog.addEventListener('close',()=>{clearBrief();controls();});}
   controls();
   return {reset,poll,open,create,change,briefing};
 }
 (function(){
   const by=id=>document.getElementById(id);
-  const ids={open:'open-personal-tasks',dialog:'personal-tasks-dialog',badge:'personal-tasks-badge',title:'personal-task-title',due:'personal-task-due',priority:'personal-task-priority',recurrence:'personal-task-recurrence',create:'personal-task-create',refresh:'personal-task-refresh',status:'personal-task-status',summary:'personal-task-summary',tasks:'personal-task-list',history:'personal-task-history',worker:'desktop-worker-status',brief:'personal-briefing-refresh',briefOutput:'personal-briefing-output',briefStatus:'personal-briefing-status'};
+  const ids={open:'open-personal-tasks',dialog:'personal-tasks-dialog',badge:'personal-tasks-badge',title:'personal-task-title',due:'personal-task-due',priority:'personal-task-priority',recurrence:'personal-task-recurrence',create:'personal-task-create',refresh:'personal-task-refresh',status:'personal-task-status',summary:'personal-task-summary',tasks:'personal-task-list',history:'personal-task-history',worker:'desktop-worker-status',brief:'personal-briefing-refresh',briefOutput:'personal-briefing-output',briefStatus:'personal-briefing-status',contextMode:'personal-context-mode'};
   const nodes=Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,by(id)]));
   if(Object.values(nodes).some(x=>!x))return;
   window.jarvisPersonalTasks=mountPersonalTasks({
