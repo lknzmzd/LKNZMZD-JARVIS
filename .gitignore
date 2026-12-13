@@ -49,3 +49,6 @@ Thumbs.db
 
 # Optional downloaded hand tracking runtime (local only)
 /static/vendor/
+
+# Encrypted private task transfer bundles
+*.jarvis-sync

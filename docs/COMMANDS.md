@@ -124,3 +124,7 @@ Sign in, open **Tasks → Daily briefing**. Review due tasks, the next rolling 2
 ## Context-aware intelligence (V10.34 candidate)
 
 In Tasks, choose Balanced, Focus / tasks, Planning or Maintenance and click **Daily briefing & guidance**. Review the reasons and source availability. Suggestions are never executed automatically. See [release notes](../V10_34_CONTEXT_GUIDANCE.md).
+
+## Secure task transfer (V10.35 candidate)
+
+Run `python device_sync.py export tasks.jarvis-sync` on the source, then `python device_sync.py preview tasks.jarvis-sync` and `python device_sync.py import tasks.jarvis-sync` on the destination. Authenticate locally and use a separate strong transfer passphrase. See [release notes](../V10_35_DEVICE_SYNC.md).

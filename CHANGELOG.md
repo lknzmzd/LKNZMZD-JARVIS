@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.35 — Secure Multi-Device Sync Foundation (candidate)
+
+Added authenticated encrypted task transfer with preview, non-overwriting imports and operator scoping. No network synchronization. [Release notes](V10_35_DEVICE_SYNC.md).
+
 ## V10.34 — Context-Aware Intelligence (candidate)
 
 Added explicit local context modes and bounded, explainable recommendations over the operator briefing. No automatic execution or cloud sharing. [Release notes](V10_34_CONTEXT_GUIDANCE.md).

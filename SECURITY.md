@@ -9,3 +9,5 @@
 - Report suspected vulnerabilities privately through the repository's private vulnerability reporting feature if enabled. Do not post secrets, exploitable details or private logs in public issues. If private reporting is unavailable, ask the maintainer for a private channel.
 
 The public repository contains only source and synthetic examples. An automated scan cannot prove the absence of all confidential material. Review the code and its provenance before publication.
+
+V10.35 task transfer bundles are encrypted, but a recipient with the transfer passphrase can read or forge them. Use a separate randomly generated passphrase, transfer it separately, and never commit bundles. The local databases remain unencrypted. This feature does not authorize exposing the Flask dashboard to a network.
