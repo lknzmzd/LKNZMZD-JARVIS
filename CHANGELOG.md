@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.36 — Central Server Integration (candidate)
+
+Added a separate token-authenticated, loopback-only encrypted bundle mailbox with SSH tunnel transport, conditional replacement and digest-checked download. No live sync or server deployment. [Release notes](V10_36_SERVER_RELAY.md).
+
 ## V10.35 — Secure Multi-Device Sync Foundation (candidate)
 
 Added authenticated encrypted task transfer with preview, non-overwriting imports and operator scoping. No network synchronization. [Release notes](V10_35_DEVICE_SYNC.md).

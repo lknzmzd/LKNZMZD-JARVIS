@@ -128,3 +128,7 @@ In Tasks, choose Balanced, Focus / tasks, Planning or Maintenance and click **Da
 ## Secure task transfer (V10.35 candidate)
 
 Run `python device_sync.py export tasks.jarvis-sync` on the source, then `python device_sync.py preview tasks.jarvis-sync` and `python device_sync.py import tasks.jarvis-sync` on the destination. Authenticate locally and use a separate strong transfer passphrase. See [release notes](../V10_35_DEVICE_SYNC.md).
+
+## Central server relay (V10.36 candidate)
+
+On the trusted server, run `python sync_relay.py init-token` then `python sync_relay.py serve`. Connect via a verified SSH tunnel, then use `python relay_client.py status`, `python relay_client.py upload tasks.jarvis-sync` or `python relay_client.py download received.jarvis-sync`. Import separately using device_sync.py. See [server setup](../V10_36_SERVER_RELAY.md).

@@ -11,3 +11,5 @@
 The public repository contains only source and synthetic examples. An automated scan cannot prove the absence of all confidential material. Review the code and its provenance before publication.
 
 V10.35 task transfer bundles are encrypted, but a recipient with the transfer passphrase can read or forge them. Use a separate randomly generated passphrase, transfer it separately, and never commit bundles. The local databases remain unencrypted. This feature does not authorize exposing the Flask dashboard to a network.
+
+V10.36 introduces a separate relay bound to 127.0.0.1 only, intended exclusively for a verified SSH tunnel. The relay token grants access to the entire single mailbox. Never expose the relay through a public proxy or port forward, reuse its token for other services, or treat a matching digest as proof of the sender's identity. The existing dashboard remains localhost-only. See V10_36_SERVER_RELAY.md for limitations.
