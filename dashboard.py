@@ -1393,6 +1393,38 @@ def api_command():
         return _error("Command failed; no automatic replay was attempted.", status_code=500)
 
 
+@app.route("/api/council", methods=["GET", "POST"])
+def api_agent_council():
+    from agent_council import configuration, run_council, Busy, ROLES
+
+    def authorized():
+        try:
+            return bool(_verified_personal_session())
+        except PermissionError:
+            return False
+
+    if not authorized():
+        return _error("Sign in to use the agent council.", status_code=401)
+    try:
+        if request.method == "GET":
+            payload = dict(model=configuration(), roles=list(ROLES), max_calls=2)
+        else:
+            if request.content_length is None or request.content_length > 16384:
+                return _error("Council request exceeds limit.", status_code=413)
+            payload = dict(result=run_council(_body(), authorized=authorized))
+    except PermissionError:
+        return _error("Operator session ended or configuration changed.", status_code=401)
+    except Busy as exc:
+        return _error(str(exc), status_code=409)
+    except ValueError as exc:
+        return _error(str(exc), status_code=400)
+    except Exception:
+        return _error("Specialist response unavailable or blocked by privacy policy.", status_code=502)
+    response = _ok(**payload)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/api/personal/tasks", methods=["GET", "POST", "PATCH"])
 def api_personal_tasks():
     from personal_tasks import store, Conflict

@@ -138,3 +138,16 @@ html[data-workspace-density=compact] #page-dashboard .hud-hero-grid{gap:6px}
 .personal-task-actions button{font-size:10px;padding:5px 8px}
 #personal-tasks-badge{color:#ffbd55}
 @media(max-width:760px){.personal-tasks-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* V10.24: bounded agent council review. */
+.council-dialog{width:min(1080px,96vw)}
+.council-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+.council-grid>section{min-width:0;display:grid;align-content:start;gap:8px}
+.council-grid label,.council-grid p{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.council-grid select,.council-grid textarea{width:100%;min-width:0;margin:0}
+.council-grid h3{margin:0;color:var(--cyan);font-size:13px}
+.council-result{max-height:28dvh;min-height:60px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:7px;padding:8px;font-size:12px;line-height:1.55;background:#030b13}
+.council-consent{display:flex;gap:7px;align-items:flex-start}
+.council-consent input{flex:none;width:16px;height:16px;margin:2px 0}
+#council-outcome{color:var(--muted)}
+@media(max-width:760px){.council-grid{grid-template-columns:minmax(0,1fr)}}

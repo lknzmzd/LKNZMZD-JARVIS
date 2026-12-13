@@ -1,6 +1,6 @@
 # V10.25 — Offline Intelligence (candidate)
 
-This independent feature branch starts from merged V10.23 while the V10.24 Agent Council pull request #11 remains open. Merge and regression-test both features before declaring a combined release. The dashboard version label is deliberately left at the baseline to avoid conflicting with that pending release.
+The V10.25 branch was originally developed from V10.23. It now includes merged V10.24 (PR #11) through a conflict-resolution merge. Both the Agent Council and Offline AI workspaces are retained. The dashboard version label identifies the V10.25 candidate; full application regression and live provider tests remain pending.
 
 ## Offline AI workspace
 
@@ -20,7 +20,7 @@ Sign in and open **Offline AI**. Discover models already installed in Ollama, se
 2. Disable Ollama cloud features using its documented configuration: set `"disable_ollama_cloud": true` in the Ollama server.json configuration (preserve other settings), or set OLLAMA_NO_CLOUD=1 in the Ollama server process environment. Restart Ollama. See https://github.com/ollama/ollama/blob/main/docs/faq.mdx. For sensitive data, independently verify network isolation.
 3. Add `JARVIS_OLLAMA_LOCAL_ONLY=1` to your private JARVIS .env only after disabling cloud features. Restart JARVIS from the repository directory. Never commit .env or private data.
 4. Sign in, open Offline AI, discover models and test a harmless local question. Index a non-confidential TXT document using Documents and test Local document answer. Verify with internet disconnected. Stop Ollama and verify a local error rather than cloud fallback.
-5. The existing console Local Ollama mode uses JARVIS_OLLAMA_MODEL; the new workspace is independently selected. Agent Council integration is deferred until PR #11 is merged and tested.
+5. The existing console Local Ollama mode uses JARVIS_OLLAMA_MODEL; the new workspace is independently selected. The Agent Council remains a separate cloud advisory workspace; local council collaboration is not implemented.
 
 ## Verification
 
