@@ -8,6 +8,8 @@ from personal_tasks import TaskStore
 
 INTERVAL = 10
 LEASE = 35
+RETRY_DELAY = 60
+MAX_ATTEMPTS = 3
 
 
 class AlreadyRunning(Exception):
@@ -25,6 +27,7 @@ class ReminderMonitor:
         try:
             conn.execute("CREATE TABLE IF NOT EXISTS reminder_workers (owner TEXT PRIMARY KEY, runner TEXT NOT NULL, heartbeat INTEGER NOT NULL)")
             conn.execute("CREATE TABLE IF NOT EXISTS desktop_attempts (task_id TEXT NOT NULL REFERENCES reminders(id) ON DELETE CASCADE, due INTEGER NOT NULL, runner TEXT NOT NULL, state TEXT NOT NULL, PRIMARY KEY(task_id,due))")
+            conn.execute("CREATE TABLE IF NOT EXISTS desktop_retry (task_id TEXT NOT NULL, due INTEGER NOT NULL, attempts INTEGER NOT NULL, retry_at INTEGER NOT NULL, PRIMARY KEY(task_id,due), FOREIGN KEY(task_id,due) REFERENCES desktop_attempts(task_id,due) ON DELETE CASCADE)")
             return conn
         except Exception:
             conn.close()
@@ -46,6 +49,10 @@ class ReminderMonitor:
             for row in rows:
                 pair = (row["id"],row["due"])
                 if conn.execute("INSERT OR IGNORE INTO desktop_attempts VALUES(?,?,?,'reserved')", (*pair,self.runner)).rowcount:
+                    conn.execute("INSERT INTO desktop_retry VALUES(?,?,1,0)", pair)
+                    claims.append(pair)
+                elif conn.execute("UPDATE desktop_attempts SET state='reserved',runner=? WHERE task_id=? AND due=? AND state='failed' AND EXISTS (SELECT 1 FROM desktop_retry WHERE task_id=? AND due=? AND attempts<? AND retry_at<=?)", (self.runner,*pair,*pair,MAX_ATTEMPTS,now)).rowcount:
+                    conn.execute("UPDATE desktop_retry SET attempts=attempts+1 WHERE task_id=? AND due=?",pair)
                     claims.append(pair)
             return claims
 
@@ -54,6 +61,9 @@ class ReminderMonitor:
         if type(shown) is not bool:
             raise ValueError("Invalid attempt outcome.")
         with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if not shown:
+                conn.executemany("UPDATE desktop_retry SET retry_at=? WHERE task_id=? AND due=? AND EXISTS (SELECT 1 FROM desktop_attempts a JOIN reminders r ON r.id=a.task_id WHERE a.task_id=desktop_retry.task_id AND a.due=desktop_retry.due AND a.runner=? AND a.state='reserved' AND r.owner=?)", [(int(self.clock())+RETRY_DELAY,i,d,self.runner,owner) for i,d in claims])
             conn.executemany("UPDATE desktop_attempts SET state=? WHERE task_id=? AND due=? AND runner=? AND state='reserved' AND task_id IN (SELECT id FROM reminders WHERE owner=?)",
                              [("shown" if shown else "failed",i,d,self.runner,owner) for i,d in claims])
 
