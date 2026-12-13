@@ -151,3 +151,9 @@ html[data-workspace-density=compact] #page-dashboard .hud-hero-grid{gap:6px}
 .council-consent input{flex:none;width:16px;height:16px;margin:2px 0}
 #council-outcome{color:var(--muted)}
 @media(max-width:760px){.council-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* V10.26 diagnostics */
+.diagnostic-check{border-bottom:1px solid var(--line);padding:6px;margin-bottom:4px}
+.diagnostic-check.diagnostic-warning{border-left:2px solid #ffbd55;background:rgba(255,189,85,.06)}
+#diagnostics-badge{color:#ffbd55}
+#diagnostics-providers,#diagnostics-service{white-space:pre-wrap}
