@@ -10,6 +10,10 @@ MIN_SIMILARITY = 0.35
 MAX_DIMENSIONS = 4096
 
 
+class HybridLimit(ValueError):
+    """Fixed, safe-to-display corpus limit errors."""
+
+
 def configured_model():
     return os.getenv("JARVIS_EMBEDDING_MODEL", "").strip()
 
@@ -33,9 +37,9 @@ def candidates(session, mode):
     else:
         raise ValueError("Invalid hybrid retrieval scope.")
     if len(records)>MAX_RECORDS:
-        raise ValueError("Hybrid retrieval supports at most 128 source fragments per scope. Use existing keyword search for larger libraries.")
+        raise HybridLimit("Hybrid retrieval supports at most 128 source fragments per scope. Use existing keyword search for larger libraries.")
     if any(not isinstance(r["excerpt"],str) or not r["excerpt"].strip() or len(r["excerpt"])>1200 for r in records):
-        raise ValueError("A source fragment exceeds hybrid retrieval limits.")
+        raise HybridLimit("A source fragment exceeds hybrid retrieval limits.")
     return records
 
 
@@ -76,7 +80,7 @@ def retrieve(conn, model, question, records, *, authorized, confirmed, request, 
     if not records:
         return []
     if len(records)>MAX_RECORDS:
-        raise ValueError("Hybrid corpus too large.")
+        raise HybridLimit("Hybrid corpus too large.")
     inputs=[question]+[r["excerpt"] for r in records]
     vectors=[]
     start=clock()
