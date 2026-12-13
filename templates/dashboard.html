@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.23 // Operator Console</title>
+  <title>JARVIS CORE V10.24 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.23 // HUD</div>
+          <div class="brand-sub">CORE OS V10.24 // HUD</div>
         </div>
       </div>
 
@@ -46,7 +46,7 @@
         <button class="nav-tab" data-page="tools">Tools</button>
         <button class="nav-tab" data-page="config">Config</button>
       </nav>
-        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button><button type="button" id="open-documents">Documents</button><button type="button" id="open-personal-tasks">Tasks<span id="personal-tasks-badge"></span></button></div>
+        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button><button type="button" id="open-documents">Documents</button><button type="button" id="open-personal-tasks">Tasks<span id="personal-tasks-badge"></span></button><button type="button" id="open-agent-council">Agent council</button></div>
       </div>
       <main>
       <section class="page active" id="page-dashboard">
@@ -460,6 +460,28 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
       </div>
     </div>
   </dialog>
+  <dialog id="agent-council-dialog" class="cockpit-dialog council-dialog glass neon-frame" aria-labelledby="council-heading">
+    <div class="dialog-heading"><h2 id="council-heading">JARVIS / Agent council</h2><button type="button" data-close-dialog="agent-council-dialog">Close</button></div>
+    <div class="dialog-body council-grid">
+      <section>
+        <p class="muted-note">A specialist drafts an answer, then a critic reviews it using the same NVIDIA model. Advisory only: neither role can browse, read local files or execute actions.</p>
+        <label for="council-role">Specialist</label><select id="council-role"><option value="engineering">Engineering</option><option value="research">Research analysis (supplied information only)</option><option value="planning">Planning</option></select>
+        <label for="council-question">Question (2,000 characters maximum)</label><textarea id="council-question" rows="5" maxlength="2000" placeholder="Compare two approaches to a technical problem."></textarea>
+        <p class="muted-note">Destination: <b id="council-model">Not checked</b></p>
+        <button type="button" id="council-refresh">Refresh configuration</button>
+        <label class="council-consent"><input type="checkbox" id="council-consent" disabled> I approve up to two NVIDIA requests: my question to the specialist, then the question and generated draft to the critic. Do not include confidential information.</label>
+        <button type="button" id="council-run" disabled>Run specialist + critic</button>
+        <p id="council-status" role="status">Sign in to use the council.</p>
+        <p class="muted-note">Closing hides the results but cannot cancel work already accepted by the server. No automatic chat or memory storage.</p>
+      </section>
+      <section>
+        <h3>Specialist draft</h3><div id="council-draft" class="council-result"></div>
+        <h3>Critic review / revised recommendation</h3><div id="council-review" class="council-result"></div>
+        <p id="council-outcome" role="status"></p>
+        <p class="muted-note">The roles share one model and can share its mistakes. Verify any technical or factual claims independently.</p>
+      </section>
+    </div>
+  </dialog>
   <dialog id="personal-tasks-dialog" class="cockpit-dialog personal-tasks-dialog glass neon-frame" aria-labelledby="personal-task-heading">
     <div class="dialog-heading"><h2 id="personal-task-heading">Personal task management</h2><button type="button" data-close-dialog="personal-tasks-dialog">Close</button></div>
     <div class="dialog-body personal-tasks-grid">
@@ -556,5 +578,6 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='workspace_profiles.js') }}"></script>
   <script src="{{ url_for('static', filename='document_library.js') }}"></script>
   <script src="{{ url_for('static', filename='personal_tasks.js') }}"></script>
+  <script src="{{ url_for('static', filename='agent_council.js') }}"></script>
 </body>
 </html>
