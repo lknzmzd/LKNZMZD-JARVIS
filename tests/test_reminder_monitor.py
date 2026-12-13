@@ -68,7 +68,7 @@ def test_independent_operator_leases(setup):
     assert other.status(B)["reserved"]==1
 
 
-def test_failure_not_replayed(setup):
+def test_failure_retries_with_delay_and_limit(setup):
     tasks,clock,worker=setup
     add(tasks)
     notify=Mock(side_effect=RuntimeError("test"))
@@ -76,6 +76,27 @@ def test_failure_not_replayed(setup):
         worker.tick(A,lambda:True,notify)
     assert worker.status(A)["failed"]==1
     assert worker.tick(A,lambda:True,notify)==0
+    for moment in (1060,1120):
+        clock.return_value=moment
+        with pytest.raises(RuntimeError):
+            worker.tick(A,lambda:True,notify)
+    clock.return_value=1180
+    assert worker.tick(A,lambda:True,notify)==0
+    assert notify.call_count==3
+
+
+def test_retry_success_after_restart(setup):
+    tasks,clock,worker=setup
+    add(tasks)
+    with pytest.raises(RuntimeError):
+        worker.tick(A,lambda:True,Mock(side_effect=RuntimeError()))
+    worker.stop(A)
+    replacement=ReminderMonitor(tasks,clock)
+    clock.return_value=1060
+    assert replacement.tick(A,lambda:True,Mock())==1
+    assert replacement.status(A)["shown"]==1
+    clock.return_value=1120
+    assert replacement.tick(A,lambda:True,Mock())==0
 
 
 def test_snooze_new_occurrence(setup):
