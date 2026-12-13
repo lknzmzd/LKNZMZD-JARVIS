@@ -22,7 +22,7 @@ function mountDiagnostics(d){
   function update(data){
     if(!d.token())data=null;
     if(data&&(!Number.isInteger(data.sequence)||!Number.isFinite(data.sampled_at)||!Number.isInteger(data.warnings)||!Array.isArray(data.checks)||!Array.isArray(data.history)))return;
-    if(data&&sample&&data.sequence<=sample.sequence)return;
+    if(data&&sample&&data.sequence<=sample.sequence&&data.sampled_at<=sample.sampled_at)return;
     if(!data&&!sample)return;
     sample=data;render();
   }
