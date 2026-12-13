@@ -92,3 +92,7 @@ Sign in, open **Agent council**, choose a specialist, enter a non-confidential q
 ## Offline AI workspace (V10.25 candidate)
 
 Install and configure Ollama locally, disable its cloud features, and set `JARVIS_OLLAMA_LOCAL_ONLY=1` in your private .env. Restart JARVIS, sign in, open **Offline AI**, discover installed models and select Local reasoning or Local document answer. No cloud fallback in this workspace. See [setup and limitations](../V10_25_OFFLINE_INTELLIGENCE.md).
+
+## Intelligent system diagnostics (V10.26 candidate)
+
+Sign in and open **Diagnostics** to review measured host warnings and recent transitions. Click **Refresh local checks** to inspect redacted provider configuration, last recorded outcomes and the local Ollama port. No cloud requests or system changes are performed. See [release notes](../V10_26_SYSTEM_DIAGNOSTICS.md) for thresholds and limitations.
