@@ -1,5 +1,13 @@
 # Changelog
 
+## V10.32 — Background Service Management (candidate)
+
+Added authenticated local reminder status and graceful stop commands, scoped to the current operator and leased worker. [Release notes](V10_32_SERVICE_MANAGEMENT.md).
+
+## V10.31 — Reminder Delivery Reliability (candidate)
+
+Added durable, bounded retries for explicit desktop notification failures. [Release notes](V10_31_REMINDER_RELIABILITY.md).
+
 ## V10.30 — Background Task Service (candidate)
 
 Added a manually started authenticated desktop reminder worker, durable per-occurrence notification reservations, lease recovery and dashboard heartbeat status. No unattended OS service, native Windows toast or command execution. [Release notes](V10_30_BACKGROUND_REMINDERS.md).

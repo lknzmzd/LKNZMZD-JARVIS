@@ -1,7 +1,7 @@
 from unittest.mock import Mock
 import pytest
 from personal_tasks import TaskStore
-from reminder_monitor import ReminderMonitor, AlreadyRunning
+from reminder_monitor import ReminderMonitor, AlreadyRunning, StopRequested
 from reminder_worker import authorize, MAX_RUN_SECONDS
 
 A = {"name":"Alice"}
@@ -166,3 +166,56 @@ def test_worker_authorization_invalid():
         authorize("Alice","wrong",account=lambda k:{"name":"Alice","pin_hash":"pbkdf2_sha256$test"},verify=lambda p,h:False)
     with pytest.raises(PermissionError):
         authorize("Alice","test",account=lambda k:None,verify=lambda p,h:True)
+
+
+def test_stop_request_keeps_lease_until_worker_exits(setup):
+    tasks,clock,worker=setup
+    worker.tick(A,lambda:True,Mock())
+    manager=ReminderMonitor(tasks,clock)
+    assert manager.request_stop(A)
+    assert manager.request_stop(A)
+    assert manager.status(A)["stop_requested"]
+    with pytest.raises(AlreadyRunning):
+        manager.claim(A)
+    add(tasks)
+    notify=Mock()
+    with pytest.raises(StopRequested):
+        worker.tick(A,lambda:True,notify)
+    notify.assert_not_called()
+    worker.stop(A)
+    assert manager.status(A)["state"]=="stopped"
+    assert not manager.status(A)["stop_requested"]
+    assert manager.tick(A,lambda:True,notify)==1
+
+
+def test_stop_is_operator_scoped(setup):
+    tasks,clock,worker=setup
+    worker.claim(A)
+    other=ReminderMonitor(tasks,clock)
+    other.claim(B)
+    assert other.request_stop(B)
+    assert not other.status(A)["stop_requested"]
+    worker.claim(A)
+    with pytest.raises(StopRequested):
+        other.claim(B)
+
+
+def test_stale_stop_does_not_affect_replacement(setup):
+    tasks,clock,worker=setup
+    worker.claim(A)
+    assert worker.request_stop(A)
+    clock.return_value=1036
+    replacement=ReminderMonitor(tasks,clock)
+    assert not replacement.request_stop(A)
+    assert not replacement.status(A)["stop_requested"]
+    replacement.claim(A)
+    worker.stop(A)
+    assert replacement.status(A)["state"]=="running"
+    assert not replacement.status(A)["stop_requested"]
+
+
+def test_stop_without_active_worker_and_guest(setup):
+    _,_,worker=setup
+    assert not worker.request_stop(A)
+    with pytest.raises(PermissionError):
+        worker.request_stop(None)
