@@ -84,3 +84,7 @@ Install the updated requirements. Sign in, open **Documents**, choose a trusted 
 ## Personal task management (V10.23 candidate)
 
 Sign in, open **Tasks**, enter a title, deadline, priority and recurrence, then click **Create reminder**. The signed-in visible dashboard checks for due tasks every ten seconds. Complete, delay, cancel or delete tasks using the explicit controls. Recurring tasks advance on completion. No task description is dispatched as a command. See [release notes](../V10_23_TASK_MANAGEMENT.md).
+
+## Offline AI workspace (V10.25 candidate)
+
+Install and configure Ollama locally, disable its cloud features, and set `JARVIS_OLLAMA_LOCAL_ONLY=1` in your private .env. Restart JARVIS, sign in, open **Offline AI**, discover installed models and select Local reasoning or Local document answer. No cloud fallback in this workspace. See [setup and limitations](../V10_25_OFFLINE_INTELLIGENCE.md).
