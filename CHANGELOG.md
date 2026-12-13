@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.28 — Semantic Retrieval Engine (candidate)
+
+Added explicit local-only Ollama embedding retrieval, hybrid cosine/keyword ranking and ranked source references for document and personal memory answers. Bounded on-demand computation; no persistent vector index or cloud fallback. Python execution and live model acceptance remain pending. [Release notes](V10_28_SEMANTIC_RETRIEVAL.md).
+
 ## V10.27 — Personal Knowledge Graph (candidate)
 
 Fixed the V10.26 duplicate Flask diagnostics endpoint. Added a local operator-scoped graph projection of current memory, indexed document names and tasks, evidence navigation, explicitly approved links, and stale-link detection. [Release notes](V10_27_KNOWLEDGE_GRAPH.md).

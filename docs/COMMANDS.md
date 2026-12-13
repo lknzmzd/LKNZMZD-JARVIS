@@ -100,3 +100,7 @@ Sign in and open **Diagnostics** to review measured host warnings and recent tra
 ## Personal knowledge graph (V10.27 candidate)
 
 Sign in, open **Knowledge graph**, filter records and select a node to explore source-backed relationships. Approve a manual relationship between two existing records only if you intend to assert it. Changed or deleted source records invalidate active manual links; remove stale links separately. No document text or cloud model is used. See [release notes](../V10_27_KNOWLEDGE_GRAPH.md).
+
+## Hybrid semantic retrieval (V10.28 candidate)
+
+After disabling Ollama cloud features, set `JARVIS_OLLAMA_LOCAL_ONLY=1` and `JARVIS_EMBEDDING_MODEL` to an installed embedding model in your private .env. Open **Offline AI**, select a generative model, and choose **Hybrid document answer** or **Hybrid personal memory answer**. The selected scope is limited to 128 current fragments. Scores are ranking hints, not factual confidence. See [release notes](../V10_28_SEMANTIC_RETRIEVAL.md).
