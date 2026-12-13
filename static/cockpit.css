@@ -157,3 +157,10 @@ html[data-workspace-density=compact] #page-dashboard .hud-hero-grid{gap:6px}
 .diagnostic-check.diagnostic-warning{border-left:2px solid #ffbd55;background:rgba(255,189,85,.06)}
 #diagnostics-badge{color:#ffbd55}
 #diagnostics-providers,#diagnostics-service{white-space:pre-wrap}
+
+/* V10.27 knowledge graph */
+.graph-node-list{display:grid;align-content:start;gap:4px}
+.graph-node-list button,.graph-detail-list button{white-space:normal;text-align:left;overflow-wrap:anywhere;max-width:100%;font-size:11px}
+.graph-node-list button[aria-current=true]{border-color:var(--cyan);color:var(--cyan)}
+.graph-detail-list section{display:grid;gap:4px}
+.graph-detail-list{max-height:52dvh}
