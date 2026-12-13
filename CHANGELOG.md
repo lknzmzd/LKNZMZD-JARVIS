@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.24 — Multi-Agent Intelligence (candidate)
+
+Added the authenticated Agent council: Engineering, Research analysis and Planning specialist roles, a fixed Critic review stage, explicit two-call NVIDIA consent, bounded results and partial-failure handling. No tool dispatch or independent fact verification. [Release notes](V10_24_AGENT_COUNCIL.md).
+
 ## V10.23 — Autonomous Task Management (candidate)
 
 Added authenticated local task persistence, deadlines, priority, fixed-interval recurrence, due reminder polling, completion/snooze/cancellation history and revision conflict protection. No autonomous command execution. [Release notes](V10_23_TASK_MANAGEMENT.md).
