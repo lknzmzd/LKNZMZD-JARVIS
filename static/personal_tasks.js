@@ -14,6 +14,7 @@ function mountPersonalTasks(d){
     generation++;
     if(pending)pending.abort();pending=null;snapshot=null;seen.clear();renderKey=null;
     n.title.value='';n.due.value='';n.priority.value='normal';n.recurrence.value='once';
+    if(n.worker)n.worker.textContent='Desktop worker: not checked.';
     n.badge.textContent='';n.tasks.replaceChildren();n.history.replaceChildren();
     n.status.textContent='Sign in to manage personal tasks.';n.summary.textContent='No task data loaded.';
     if(n.dialog.open)n.dialog.close();
@@ -57,6 +58,10 @@ function mountPersonalTasks(d){
   function accept(data){
     if(!Array.isArray(data.tasks)||!Array.isArray(data.history)||!Number.isFinite(data.now))throw Error('Invalid task response.');
     snapshot=data;
+    if(n.worker){
+      const w=data.desktop_worker;
+      n.worker.textContent=w&&['running','stale','stopped'].includes(w.state)?'Desktop worker: '+w.state+' · due attempts: '+w.shown+' shown, '+w.failed+' failed, '+w.reserved+' unconfirmed.':'Desktop worker: unavailable.';
+    }
     const keys=new Set(dueTasks(data).map(t=>t.id+':'+t.due));
     const fresh=[...keys].filter(k=>!seen.has(k));
     seen=keys;
@@ -75,6 +80,7 @@ function mountPersonalTasks(d){
       accept(data);n.status.textContent='Local tasks updated.';return true;
     }catch(error){
       if(valid()){
+        if(n.worker)n.worker.textContent='Desktop worker: unavailable.';
         snapshot=null;renderKey=null;n.badge.textContent='';n.tasks.replaceChildren();n.history.replaceChildren();
         n.summary.textContent='Task data unavailable.';
         n.status.textContent=error.message||'Task request failed.';
@@ -114,7 +120,7 @@ function mountPersonalTasks(d){
 }
 (function(){
   const by=id=>document.getElementById(id);
-  const ids={open:'open-personal-tasks',dialog:'personal-tasks-dialog',badge:'personal-tasks-badge',title:'personal-task-title',due:'personal-task-due',priority:'personal-task-priority',recurrence:'personal-task-recurrence',create:'personal-task-create',refresh:'personal-task-refresh',status:'personal-task-status',summary:'personal-task-summary',tasks:'personal-task-list',history:'personal-task-history'};
+  const ids={open:'open-personal-tasks',dialog:'personal-tasks-dialog',badge:'personal-tasks-badge',title:'personal-task-title',due:'personal-task-due',priority:'personal-task-priority',recurrence:'personal-task-recurrence',create:'personal-task-create',refresh:'personal-task-refresh',status:'personal-task-status',summary:'personal-task-summary',tasks:'personal-task-list',history:'personal-task-history',worker:'desktop-worker-status'};
   const nodes=Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,by(id)]));
   if(Object.values(nodes).some(x=>!x))return;
   window.jarvisPersonalTasks=mountPersonalTasks({
