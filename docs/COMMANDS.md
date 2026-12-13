@@ -96,3 +96,7 @@ Install and configure Ollama locally, disable its cloud features, and set `JARVI
 ## Intelligent system diagnostics (V10.26 candidate)
 
 Sign in and open **Diagnostics** to review measured host warnings and recent transitions. Click **Refresh local checks** to inspect redacted provider configuration, last recorded outcomes and the local Ollama port. No cloud requests or system changes are performed. See [release notes](../V10_26_SYSTEM_DIAGNOSTICS.md) for thresholds and limitations.
+
+## Personal knowledge graph (V10.27 candidate)
+
+Sign in, open **Knowledge graph**, filter records and select a node to explore source-backed relationships. Approve a manual relationship between two existing records only if you intend to assert it. Changed or deleted source records invalidate active manual links; remove stale links separately. No document text or cloud model is used. See [release notes](../V10_27_KNOWLEDGE_GRAPH.md).
