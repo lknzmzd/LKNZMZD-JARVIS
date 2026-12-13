@@ -22,7 +22,7 @@ function mountOffline(d){
     const token=d.token(),ticket=generation,controller=d.controller();pending=controller;
     const valid=()=>ticket===generation&&token===d.token()&&n.dialog.open;
     n.status.textContent=method==='POST'?'Generating on local Ollama…':'Checking local Ollama…';controls();
-    const timeout=d.timeout(()=>controller.abort(),method==='POST'?180000:15000);
+    const timeout=d.timeout(()=>controller.abort(),method==='POST'?(hybrid()?240000:180000):15000);
     try{
       const data=await d.api('/api/offline',{method,signal:controller.signal,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});
       if(!valid())return false;
@@ -41,7 +41,7 @@ function mountOffline(d){
       n.model.add(d.option('Choose installed model',''));
       for(const m of v.models)n.model.add(d.option(m.name+' · '+d.size(m.size_bytes)+' · '+m.memory_hint,m.name));
       n.model.value=v.models.some(m=>m.name===previous)?previous:v.models.some(m=>m.name===v.configured_model)?v.configured_model:'';
-      n.memory.textContent='Available host RAM: '+d.size(v.available_ram_bytes)+'. Model file size is not a runtime memory guarantee. Embedding model: '+(v.embedding_model||'not configured')+'.';
+      n.memory.textContent='Available host RAM: '+d.size(v.available_ram_bytes)+'. Model file size is not a runtime memory guarantee. Embedding model: '+(v.embedding_model||'not configured')+(v.embedding_model&&!v.models.some(m=>m.name===v.embedding_model)?' (not installed)':'')+'.';
       n.status.textContent=!v.local_only_confirmed?'Disable Ollama cloud features and set JARVIS_OLLAMA_LOCAL_ONLY=1 in .env, then restart.':v.models.length?'Installed local models listed. Select one.':'No eligible installed local models. Install a model manually.';
     });
   }
