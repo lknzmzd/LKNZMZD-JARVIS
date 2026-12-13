@@ -84,3 +84,7 @@ Install the updated requirements. Sign in, open **Documents**, choose a trusted 
 ## Personal task management (V10.23 candidate)
 
 Sign in, open **Tasks**, enter a title, deadline, priority and recurrence, then click **Create reminder**. The signed-in visible dashboard checks for due tasks every ten seconds. Complete, delay, cancel or delete tasks using the explicit controls. Recurring tasks advance on completion. No task description is dispatched as a command. See [release notes](../V10_23_TASK_MANAGEMENT.md).
+
+## Agent council (V10.24 candidate)
+
+Sign in, open **Agent council**, choose a specialist, enter a non-confidential question, review the configured NVIDIA model and approve up to two requests. Click **Run specialist + critic**. The specialist draft and same-model critic review are shown separately; a failed review leaves an explicitly unreviewed draft. Local mode blocks cloud runs. No agent can execute commands or browse through this interface. See [release notes](../V10_24_AGENT_COUNCIL.md).
