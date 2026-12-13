@@ -38,7 +38,7 @@ class Diagnostics:
             seq, at = sample["sequence"], sample["sampled_at"]
             if self.last and seq <= self.last[0]:
                 return deepcopy(self.cached)
-            if self.last and not 0 < at-self.last[1] <= MAX_GAP:
+            if self.last and (seq != self.last[0]+1 or not 0 < at-self.last[1] <= MAX_GAP):
                 for key, state in self.states.items():
                     if state["status"] == "warning":
                         self.events.appendleft(dict(at=at, metric=key, event="monitoring_gap", value=None))
