@@ -40,6 +40,7 @@ function setAuthSession(session){
     window.jarvisKnowledgeGraph?.reset();
     window.jarvisDiagnostics?.reset();
     window.jarvisOffline?.reset();
+    window.jarvisPlans?.reset();
     window.jarvisPersonalTasks?.reset();
     window.jarvisDocuments?.reset();
     window.jarvisWorkspaceProfiles?.reset();
@@ -621,6 +622,7 @@ async function refreshCurrentPage(){
   if(state.page === 'config') await loadConfigPage();
 }
 async function switchPage(page){
+  window.jarvisPlans?.reset();
   window.jarvisKnowledgeGraph?.reset();
   window.jarvisDiagnostics?.close();
   window.jarvisCouncil?.reset();

@@ -104,3 +104,7 @@ Sign in, open **Knowledge graph**, filter records and select a node to explore s
 ## Hybrid semantic retrieval (V10.28 candidate)
 
 After disabling Ollama cloud features, set `JARVIS_OLLAMA_LOCAL_ONLY=1` and `JARVIS_EMBEDDING_MODEL` to an installed embedding model in your private .env. Open **Offline AI**, select a generative model, and choose **Hybrid document answer** or **Hybrid personal memory answer**. The selected scope is limited to 128 current fragments. Scores are ranking hints, not factual confidence. See [release notes](../V10_28_SEMANTIC_RETRIEVAL.md).
+
+## Intelligent planning (V10.29 candidate)
+
+Sign in, open **Tasks → Open planning workspace**, enter a goal and one step per line (`- | Define requirements`, `1 | ! Review requirements`). Create and approve a draft, then manually complete ready steps after satisfying their prerequisites and any checkpoint review. Saving a revision resets approval and progress. See [release notes](../V10_29_INTELLIGENT_PLANNING.md).

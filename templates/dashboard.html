@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.28 // Operator Console</title>
+  <title>JARVIS CORE V10.29 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.28 // HUD</div>
+          <div class="brand-sub">CORE OS V10.29 // HUD</div>
         </div>
       </div>
 
@@ -482,6 +482,29 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
       </section>
     </div>
   </dialog>
+  <dialog id="personal-plans-dialog" class="cockpit-dialog documents-dialog glass neon-frame" aria-labelledby="plan-heading">
+    <div class="dialog-heading"><h2 id="plan-heading">Intelligent planning / manual execution tracking</h2><button type="button" data-close-dialog="personal-plans-dialog">Close</button></div>
+    <div class="dialog-body documents-grid">
+      <section>
+        <p class="muted-note">Create a goal and ordered steps. Dependencies must refer to earlier steps. Approve the saved draft before recording progress. No commands or external actions are executed.</p>
+        <label for="plan-goal">Goal</label><input id="plan-goal" maxlength="200" placeholder="Release a tested software update">
+        <label for="plan-steps">Steps (dependencies | title; ! marks a checkpoint)</label>
+        <textarea id="plan-steps" rows="8" maxlength="5000" placeholder="- | Define requirements&#10;1 | Implement changes&#10;2 | ! Review tests"></textarea>
+        <p class="muted-note">Use - for no prerequisites, or 1,2 for multiple prerequisites. One step per line, up to 12. The generic outline is a template, not AI-generated advice.</p>
+        <button type="button" id="plan-outline">Fill generic outline</button>
+        <button type="button" id="plan-create">Create draft</button>
+        <button type="button" id="plan-revise" disabled>Save revision of loaded plan</button>
+        <p id="plan-status" role="status">Sign in to manage plans.</p>
+      </section>
+      <section>
+        <label for="plan-list">Saved plans (10 maximum)</label><select id="plan-list"></select>
+        <div class="documents-actions"><button type="button" id="plan-refresh">Refresh</button><button type="button" id="plan-load">Load selected into editor</button></div>
+        <h3 id="plan-summary">Choose a saved plan.</h3>
+        <div id="plan-detail" class="documents-results plan-detail"></div>
+        <p class="muted-note">Completing a step is your assertion of work performed. Revision replaces the current draft and clears approval and progress. Completed or cancelled plans are read-only until deleted. No cloud requests.</p>
+      </section>
+    </div>
+  </dialog>
   <dialog id="personal-tasks-dialog" class="cockpit-dialog personal-tasks-dialog glass neon-frame" aria-labelledby="personal-task-heading">
     <div class="dialog-heading"><h2 id="personal-task-heading">Personal task management</h2><button type="button" data-close-dialog="personal-tasks-dialog">Close</button></div>
     <div class="dialog-body personal-tasks-grid">
@@ -492,7 +515,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
         <label for="personal-task-priority">Priority</label><select id="personal-task-priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option></select>
         <label for="personal-task-recurrence">Repeat</label><select id="personal-task-recurrence"><option value="once">Once</option><option value="daily">Every 24 hours</option><option value="weekly">Every 7 days</option></select>
         <button type="button" id="personal-task-create">Create reminder</button>
-        <button type="button" id="personal-task-refresh">Refresh tasks</button>
+        <button type="button" id="personal-task-refresh">Refresh tasks</button><button type="button" id="open-personal-plans">Open planning workspace</button>
         <p id="personal-task-status" role="status">Sign in to manage personal tasks.</p>
         <p class="muted-note">Recurring tasks advance on completion; missed occurrences are skipped. Delaying shifts the deadline and recurrence phase. Recurrence uses elapsed time, not daylight-saving calendar rules.</p>
       </section>
@@ -645,6 +668,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='system_diagnostics.js') }}"></script>
   <script src="{{ url_for('static', filename='knowledge_graph.js') }}"></script>
   <script src="{{ url_for('static', filename='personal_tasks.js') }}"></script>
+  <script src="{{ url_for('static', filename='personal_plans.js') }}"></script>
   <script src="{{ url_for('static', filename='agent_council.js') }}"></script>
 </body>
 </html>
