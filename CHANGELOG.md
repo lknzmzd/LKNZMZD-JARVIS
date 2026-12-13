@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.29 — Intelligent Planning Engine (candidate)
+
+Added a local operator-owned planning workspace under Tasks, with validated acyclic step dependencies, explicit plan and checkpoint approval, manual completion, revision conflict protection and progress reset on revision. No automatic execution or cloud calls. [Release notes](V10_29_INTELLIGENT_PLANNING.md).
+
 ## V10.28 — Semantic Retrieval Engine (candidate)
 
 Added explicit local-only Ollama embedding retrieval, hybrid cosine/keyword ranking and ranked source references for document and personal memory answers. Bounded on-demand computation; no persistent vector index or cloud fallback. Python execution and live model acceptance remain pending. [Release notes](V10_28_SEMANTIC_RETRIEVAL.md).
