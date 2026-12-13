@@ -1604,8 +1604,38 @@ def api_system_telemetry():
     return response
 
 
-@app.route("/api/system/diagnostics")
-def api_system_diagnostics():
+@app.route("/api/knowledge-graph", methods=["GET", "POST", "DELETE"])
+def api_knowledge_graph():
+    from knowledge_graph import graph
+    import sqlite3
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in to view your knowledge graph.", status_code=401)
+    try:
+        if request.method != "GET":
+            if request.content_length is None or request.content_length > 4096:
+                return _error("Graph payload exceeds limit.", status_code=413)
+            body = _body()
+            if request.method == "POST":
+                graph.add(session, body)
+            elif set(body) != {"id"}:
+                return _error("Invalid link fields.")
+            elif not graph.remove(session, body["id"]):
+                return _error("Link unavailable.", status_code=404)
+        response = _ok(graph=graph.snapshot(session))
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except ValueError as exc:
+        return _error(str(exc), status_code=400)
+    except (sqlite3.Error, OSError):
+        return _error("Local knowledge storage unavailable.", status_code=503)
+
+
+@app.route("/api/system/host-diagnostics")
+def api_host_diagnostics():
     from system_telemetry import collector
     from system_diagnostics import monitor, local_service_check
     from multimodal import diagnostics as provider_diagnostics

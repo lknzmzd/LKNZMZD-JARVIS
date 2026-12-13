@@ -13,7 +13,7 @@ async function runTests(source){
  ck(nodes.history.children[0].textContent==='12 · cpu · warning','history');
  const previous=nodes.checks.children[0];ui.update(sample);ck(nodes.checks.children[0]===previous,'duplicate no rerender');
  ui.update({...sample,sequence:2,sampled_at:8,warnings:0});ck(nodes.badge.textContent===' (1)','older sample ignored');
- await ui.open();ck(calls.length===1&&nodes.dialog.open&&calls[0].path==='/api/system/diagnostics','manual probe on open');
+ await ui.open();ck(calls.length===1&&nodes.dialog.open&&calls[0].path==='/api/system/host-diagnostics','manual probe on open');
  ck(nodes.providers.textContent==='Configured\nNot tested'&&nodes.service.textContent==='Port 11434 checked.','provider and service outcomes');
  ui.update({...sample,sequence:4,sampled_at:16,warnings:0,checks:[{...sample.checks[0],value:null,status:'unavailable',advice:null}]});
  ck(!nodes.badge.textContent&&nodes.checks.children[0].children[0].textContent.includes('N/A'),'missing sensor not zero');

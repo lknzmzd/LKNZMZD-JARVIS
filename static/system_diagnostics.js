@@ -44,7 +44,7 @@ function mountDiagnostics(d){
     const valid=()=>ticket===generation&&token===d.token()&&n.dialog.open;
     const timeout=d.timeout(()=>controller.abort(),10000);
     try{
-      const data=await d.api('/api/system/diagnostics',{signal:controller.signal,cache:'no-store'});
+      const data=await d.api('/api/system/host-diagnostics',{signal:controller.signal,cache:'no-store'});
       if(!valid())return false;
       update(data.diagnostics);
       const p=data.providers||{};
