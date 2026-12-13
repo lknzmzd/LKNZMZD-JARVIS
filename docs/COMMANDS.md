@@ -108,3 +108,7 @@ After disabling Ollama cloud features, set `JARVIS_OLLAMA_LOCAL_ONLY=1` and `JAR
 ## Intelligent planning (V10.29 candidate)
 
 Sign in, open **Tasks → Open planning workspace**, enter a goal and one step per line (`- | Define requirements`, `1 | ! Review requirements`). Create and approve a draft, then manually complete ready steps after satisfying their prerequisites and any checkpoint review. Saving a revision resets approval and progress. See [release notes](../V10_29_INTELLIGENT_PLANNING.md).
+
+## Desktop reminder worker (V10.30 candidate)
+
+From the repository, run `python reminder_worker.py`, authenticate locally, and minimize the worker window. It monitors existing personal tasks independently of the dashboard for up to 12 hours. Close the worker to stop. Tasks shows worker status and notification attempt counts. See [setup and limitations](../V10_30_BACKGROUND_REMINDERS.md).

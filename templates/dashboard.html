@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.29 // Operator Console</title>
+  <title>JARVIS CORE V10.30 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.29 // HUD</div>
+          <div class="brand-sub">CORE OS V10.30 // HUD</div>
         </div>
       </div>
 
@@ -509,7 +509,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
     <div class="dialog-heading"><h2 id="personal-task-heading">Personal task management</h2><button type="button" data-close-dialog="personal-tasks-dialog">Close</button></div>
     <div class="dialog-body personal-tasks-grid">
       <section>
-        <p class="muted-note">Private local reminders. No task text is executed or sent to AI. Alerts require a signed-in, visible dashboard; missed reminders appear when you return.</p>
+        <p class="muted-note">Private local reminders. No task text is executed or sent to AI. Browser alerts require a signed-in, visible dashboard. The optional desktop worker can run separately.</p>
         <label for="personal-task-title">Task</label><input id="personal-task-title" maxlength="200" placeholder="Review engineering notes">
         <label for="personal-task-due">Deadline (browser local time)</label><input type="datetime-local" id="personal-task-due">
         <label for="personal-task-priority">Priority</label><select id="personal-task-priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option></select>
@@ -517,6 +517,8 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
         <button type="button" id="personal-task-create">Create reminder</button>
         <button type="button" id="personal-task-refresh">Refresh tasks</button><button type="button" id="open-personal-plans">Open planning workspace</button>
         <p id="personal-task-status" role="status">Sign in to manage personal tasks.</p>
+        <p id="desktop-worker-status" class="muted-note">Desktop worker: not checked.</p>
+        <p class="muted-note">Optional: launch python reminder_worker.py in a separate terminal, sign in, and minimize its window. Close it to stop. It runs for up to 12 hours independently of the dashboard. Desktop attempts and browser reminders are separate channels.</p>
         <p class="muted-note">Recurring tasks advance on completion; missed occurrences are skipped. Delaying shifts the deadline and recurrence phase. Recurrence uses elapsed time, not daylight-saving calendar rules.</p>
       </section>
       <section>

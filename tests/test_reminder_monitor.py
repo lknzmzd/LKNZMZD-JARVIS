@@ -1,0 +1,147 @@
+from unittest.mock import Mock
+import pytest
+from personal_tasks import TaskStore
+from reminder_monitor import ReminderMonitor, AlreadyRunning
+from reminder_worker import authorize, MAX_RUN_SECONDS
+
+A = {"name":"Alice"}
+B = {"name":"Bob"}
+
+
+@pytest.fixture
+def setup(tmp_path):
+    clock = Mock(return_value=1000)
+    tasks = TaskStore(tmp_path/"tasks.sqlite3", clock)
+    return tasks, clock, ReminderMonitor(tasks,clock)
+
+
+def add(tasks, session=A, due=1000, recurrence="once"):
+    return tasks.create(session,dict(title="Private task",due=due,priority="normal",recurrence=recurrence))
+
+
+def test_due_only_and_generic_count(setup):
+    tasks,clock,worker=setup
+    add(tasks);add(tasks,due=1200);add(tasks,B)
+    notify=Mock()
+    assert worker.tick(A,lambda:True,notify)==1
+    notify.assert_called_once_with(1)
+    assert worker.status(A)["shown"]==1
+    assert worker.status(B)["shown"]==0
+    assert worker.tick(A,lambda:True,notify)==0
+    clock.return_value=1200
+    assert worker.tick(A,lambda:True,notify)==1
+
+
+def test_restart_does_not_replay(setup):
+    tasks,clock,worker=setup
+    add(tasks)
+    worker.tick(A,lambda:True,Mock())
+    worker.stop(A)
+    replacement=ReminderMonitor(tasks,clock)
+    notify=Mock()
+    assert replacement.tick(A,lambda:True,notify)==0
+    notify.assert_not_called()
+
+
+def test_lease_and_crash_recovery(setup):
+    tasks,clock,worker=setup
+    add(tasks)
+    assert len(worker.claim(A))==1
+    replacement=ReminderMonitor(tasks,clock)
+    with pytest.raises(AlreadyRunning):
+        replacement.claim(A)
+    clock.return_value=1036
+    assert replacement.status(A)["state"]=="stale"
+    assert replacement.claim(A)==[]
+    worker.stop(A)
+    assert replacement.status(A)["state"]=="running"
+    assert replacement.status(A)["reserved"]==1
+
+
+def test_independent_operator_leases(setup):
+    tasks,clock,worker=setup
+    add(tasks,A);add(tasks,B)
+    assert len(worker.claim(A))==1
+    other=ReminderMonitor(tasks,clock)
+    assert len(other.claim(B))==1
+    assert other.status(A)["reserved"]==1
+    assert other.status(B)["reserved"]==1
+
+
+def test_failure_not_replayed(setup):
+    tasks,clock,worker=setup
+    add(tasks)
+    notify=Mock(side_effect=RuntimeError("test"))
+    with pytest.raises(RuntimeError):
+        worker.tick(A,lambda:True,notify)
+    assert worker.status(A)["failed"]==1
+    assert worker.tick(A,lambda:True,notify)==0
+
+
+def test_snooze_new_occurrence(setup):
+    tasks,clock,worker=setup
+    identifier=add(tasks)
+    worker.tick(A,lambda:True,Mock())
+    tasks.change(A,dict(id=identifier,revision=1,action="snooze"))
+    assert worker.tick(A,lambda:True,Mock())==0
+    clock.return_value=1600
+    assert worker.tick(A,lambda:True,Mock())==1
+    assert worker.status(A)["shown"]==1
+
+
+def test_recurring_completion_new_occurrence(setup):
+    tasks,clock,worker=setup
+    identifier=add(tasks,recurrence="daily")
+    worker.tick(A,lambda:True,Mock())
+    tasks.change(A,dict(id=identifier,revision=1,action="complete"))
+    clock.return_value=87400
+    assert worker.tick(A,lambda:True,Mock())==1
+
+
+def test_cancel_removes_active_attempt(setup):
+    tasks,clock,worker=setup
+    identifier=add(tasks)
+    worker.tick(A,lambda:True,Mock())
+    tasks.change(A,dict(id=identifier,revision=1,action="cancel"))
+    assert worker.claim(A)==[]
+    assert worker.status(A)["shown"]==0
+
+
+def test_revocation_before_and_after_reservation(setup):
+    tasks,clock,worker=setup
+    add(tasks)
+    notify=Mock()
+    with pytest.raises(PermissionError):
+        worker.tick(A,lambda:False,notify)
+    assert worker.status(A)["state"]=="stopped"
+    with pytest.raises(PermissionError):
+        worker.tick(A,Mock(side_effect=[True,False]),notify)
+    notify.assert_not_called()
+    assert worker.status(A)["reserved"]==1
+
+
+def test_guest_rejected(setup):
+    _,_,worker=setup
+    with pytest.raises(PermissionError):
+        worker.claim(None)
+    with pytest.raises(PermissionError):
+        worker.status({})
+
+
+def test_worker_authorization_expiry_and_credential_change():
+    clock=Mock(return_value=0)
+    record={"name":"Alice","pin_hash":"pbkdf2_sha256$test"}
+    session,valid=authorize(" Alice ","test",account=lambda key:record,verify=lambda p,h:p=="test",clock=clock)
+    assert session==A and valid()
+    clock.return_value=MAX_RUN_SECONDS
+    assert not valid()
+    clock.return_value=0
+    record["pin_hash"]="changed"
+    assert not valid()
+
+
+def test_worker_authorization_invalid():
+    with pytest.raises(PermissionError):
+        authorize("Alice","wrong",account=lambda k:{"name":"Alice","pin_hash":"pbkdf2_sha256$test"},verify=lambda p,h:False)
+    with pytest.raises(PermissionError):
+        authorize("Alice","test",account=lambda k:None,verify=lambda p,h:True)

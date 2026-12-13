@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.30 — Background Task Service (candidate)
+
+Added a manually started authenticated desktop reminder worker, durable per-occurrence notification reservations, lease recovery and dashboard heartbeat status. No unattended OS service, native Windows toast or command execution. [Release notes](V10_30_BACKGROUND_REMINDERS.md).
+
 ## V10.29 — Intelligent Planning Engine (candidate)
 
 Added a local operator-owned planning workspace under Tasks, with validated acyclic step dependencies, explicit plan and checkpoint approval, manual completion, revision conflict protection and progress reset on revision. No automatic execution or cloud calls. [Release notes](V10_29_INTELLIGENT_PLANNING.md).
