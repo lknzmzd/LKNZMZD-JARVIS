@@ -4,7 +4,7 @@ async function runTests(source){
  let count=0;const ck=(c,m)=>{if(!c)throw Error(m);count++};
  const nodes={},calls=[],notes=[];let token=null,hidden=false,allow=true,reply=null,abort=0;
  function el(){const handlers={};return {value:'',disabled:false,open:false,textContent:'',children:[],addEventListener:(k,fn)=>(handlers[k]??=[]).push(fn),fire:k=>{for(const fn of handlers[k]||[])fn();},replaceChildren(){this.children=[];},append(...a){this.children.push(...a);},showModal(){this.open=true;},close(){this.open=false;this.fire('close');}}}
- for(const k of ['open','dialog','badge','title','due','priority','recurrence','create','refresh','status','summary','tasks','history'])nodes[k]=el();
+ for(const k of ['open','dialog','badge','title','due','priority','recurrence','create','refresh','status','summary','tasks','history','worker'])nodes[k]=el();
  let task={id:'a',title:'<script>test</script>',due:200,priority:'high',recurrence:'daily',status:'pending',revision:1};
  let data={now:100,tasks:[task],history:[]};
  const ui=mount({nodes,token:()=>token,hidden:()=>hidden,api:async(path,options)=>{calls.push({path,options});if(reply)return await reply;return data;},controller:()=>({signal:{},abort(){abort++;}}),timeout:()=>1,clearTimeout(){},element:el,notify:m=>notes.push(m),confirm:()=>allow,format:String,parse:v=>v?Number(v):NaN});
@@ -13,6 +13,11 @@ async function runTests(source){
  token='a';hidden=true;await ui.poll();ck(calls.length===0,'hidden tab');hidden=false;
  await ui.open();ck(nodes.dialog.open&&calls.length===1,'authenticated open');
  ck(nodes.tasks.children[0].children[0].textContent===task.title,'literal title');
+ ck(nodes.worker.textContent==='Desktop worker: unavailable.','missing worker status');
+ data={...data,desktop_worker:{state:'running',shown:1,failed:0,reserved:0}};
+ await ui.poll();ck(nodes.worker.textContent.includes('running')&&nodes.worker.textContent.includes('1 shown'),'worker heartbeat and attempt count');
+ data={...data,desktop_worker:{state:'stale',shown:0,failed:1,reserved:1}};
+ await ui.poll();ck(nodes.worker.textContent.includes('stale')&&nodes.worker.textContent.includes('1 unconfirmed'),'stale worker and uncertain delivery');
  const original=nodes.tasks.children[0];await ui.poll();ck(nodes.tasks.children[0]===original,'unchanged render stable');
  data={...data,now:200};await ui.poll();ck(nodes.badge.textContent===' (1 due)'&&notes.length===1,'due notification');
  await ui.poll();ck(notes.length===1,'deduplicated notice');
@@ -23,6 +28,7 @@ async function runTests(source){
  await ui.change({...task,revision:0},'complete');ck(calls.at(-1).options.body===JSON.stringify(body),'stale task blocked');
  let resolve;reply=new Promise(r=>resolve=r);const p=ui.poll();n=calls.length;await ui.poll();ck(calls.length===n,'single in flight');
  token='b';ui.reset();resolve(data);await p;ck(abort===1&&!nodes.dialog.open&&!nodes.badge.textContent&&nodes.tasks.children.length===0,'operator cleanup');
+ ck(nodes.worker.textContent==='Desktop worker: not checked.','worker status cleared on operator change');
  return count;
 }
 const fs=require('node:fs');
