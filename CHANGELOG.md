@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.26 — Intelligent System Diagnostics (candidate)
+
+Added read-only host resource warnings with consecutive-sample thresholds, recovery hysteresis, bounded process-local transition history and explicit local provider/service checks. No cloud probes or automatic repairs. [Release notes](V10_26_SYSTEM_DIAGNOSTICS.md).
+
 ## V10.25 — Offline Intelligence (candidate)
 
 Added the authenticated Offline AI workspace with installed local Ollama model discovery, RAM/file-size hints, local text and document generation and inference metrics. Retains the V10.24 Agent Council. Requires independent Ollama local-only configuration. [Release notes](V10_25_OFFLINE_INTELLIGENCE.md).

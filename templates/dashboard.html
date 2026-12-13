@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.25 // Operator Console</title>
+  <title>JARVIS CORE V10.26 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.25 // HUD</div>
+          <div class="brand-sub">CORE OS V10.26 // HUD</div>
         </div>
       </div>
 
@@ -46,7 +46,7 @@
         <button class="nav-tab" data-page="tools">Tools</button>
         <button class="nav-tab" data-page="config">Config</button>
       </nav>
-        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button><button type="button" id="open-offline">Offline AI</button><button type="button" id="open-documents">Documents</button><button type="button" id="open-personal-tasks">Tasks<span id="personal-tasks-badge"></span></button><button type="button" id="open-agent-council">Agent council</button></div>
+        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button><button type="button" id="open-offline">Offline AI</button><button type="button" id="open-diagnostics">Diagnostics<span id="diagnostics-badge"></span></button><button type="button" id="open-documents">Documents</button><button type="button" id="open-personal-tasks">Tasks<span id="personal-tasks-badge"></span></button><button type="button" id="open-agent-council">Agent council</button></div>
       </div>
       <main>
       <section class="page active" id="page-dashboard">
@@ -504,6 +504,24 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
       </section>
     </div>
   </dialog>
+  <dialog id="diagnostics-dialog" class="cockpit-dialog documents-dialog glass neon-frame" aria-labelledby="diagnostics-heading">
+    <div class="dialog-heading"><h2 id="diagnostics-heading">Intelligent system diagnostics</h2><button type="button" data-close-dialog="diagnostics-dialog">Close</button></div>
+    <div class="dialog-body documents-grid">
+      <section>
+        <h3 id="diagnostics-summary">No fresh host diagnostic sample.</h3>
+        <p class="muted-note">Read-only host screening while signed-in dashboards collect telemetry. Thresholds are general heuristics, not hardware-specific safety limits. Unknown sensors are not healthy readings.</p>
+        <div id="diagnostics-checks" class="documents-results"></div>
+        <h3>Recent diagnostic transitions (current server process)</h3><div id="diagnostics-history" class="documents-results"></div>
+      </section>
+      <section>
+        <h3>Provider configuration and last recorded outcomes</h3><div id="diagnostics-providers" class="documents-results">Not checked.</div>
+        <h3>Local service / loopback port 11434</h3><div id="diagnostics-service" class="documents-results">Not checked.</div>
+        <button type="button" id="diagnostics-refresh">Refresh local checks</button>
+        <p id="diagnostics-status" role="status">Open to check local service and provider configuration.</p>
+        <p class="muted-note">No cloud health requests or automatic repairs. A TCP connection is not proof of model readiness. History is shared host metadata and resets when the server restarts.</p>
+      </section>
+    </div>
+  </dialog>
   <dialog id="offline-dialog" class="cockpit-dialog documents-dialog glass neon-frame" aria-labelledby="offline-heading">
     <div class="dialog-heading"><h2 id="offline-heading">Offline intelligence / local Ollama</h2><button type="button" data-close-dialog="offline-dialog">Close</button></div>
     <div class="dialog-body documents-grid">
@@ -600,6 +618,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='workspace_profiles.js') }}"></script>
   <script src="{{ url_for('static', filename='document_library.js') }}"></script>
   <script src="{{ url_for('static', filename='offline_workspace.js') }}"></script>
+  <script src="{{ url_for('static', filename='system_diagnostics.js') }}"></script>
   <script src="{{ url_for('static', filename='personal_tasks.js') }}"></script>
   <script src="{{ url_for('static', filename='agent_council.js') }}"></script>
 </body>
