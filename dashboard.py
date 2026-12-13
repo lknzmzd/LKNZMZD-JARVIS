@@ -1604,8 +1604,8 @@ def api_system_telemetry():
     return response
 
 
-@app.route("/api/system/diagnostics")
-def api_system_diagnostics():
+@app.route("/api/system/host-diagnostics")
+def api_host_diagnostics():
     from system_telemetry import collector
     from system_diagnostics import monitor, local_service_check
     from multimodal import diagnostics as provider_diagnostics
