@@ -32,3 +32,4 @@ def test_dashboard_literal_routes():
     assert ("GET", "/api/system/host-diagnostics") in routes
     assert ("GET", "/api/knowledge-graph") in routes
     assert ("GET", "/api/personal/briefing") in routes
+    assert ("GET", "/api/personal/proactive") in routes

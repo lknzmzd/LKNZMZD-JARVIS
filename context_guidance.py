@@ -5,7 +5,7 @@ Rules only: never execute actions, infer location/occupancy or call a provider.
 MODES = ("balanced", "focus", "planning", "maintenance")
 
 
-def recommend(briefing, mode="balanced"):
+def recommend(briefing, mode="balanced", *, limit=5):
     if mode not in MODES:
         raise ValueError("Invalid context mode.")
     tasks, plans, worker, disk = (briefing[k] for k in ("tasks", "plans", "worker", "disk"))
@@ -54,5 +54,5 @@ def recommend(briefing, mode="balanced"):
     # Otherwise prefer the explicitly selected context; stable sort preserves rule order.
     candidates.sort(key=lambda c: (c["severity"] != "high",
                                   mode != "balanced" and c["category"] != mode))
-    return dict(mode=mode, recommendations=candidates[:5], total=len(candidates),
+    return dict(mode=mode, recommendations=candidates[:limit], total=len(candidates),
                 unavailable=missing)

@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.36 — Central Server Integration (candidate)** | Experimental personal AI assistant
+**Core V10.37 — Proactive Intelligence (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -32,6 +32,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - Persistent operator-owned plans with validated step dependencies, explicit checkpoint reviews and manual progress tracking.
 - On-demand private daily briefing in Tasks with due and upcoming tasks, plan checkpoints, reminder worker status and project disk space.
 - Explainable local context guidance with Balanced, Focus, Planning and Maintenance modes; suggestions only.
+- Optional session-local proactive guidance badge and deduplicated maintenance alerts while the dashboard is visible.
 - Authenticated encrypted task bundle export, preview and conflict-safe import between devices; no live synchronization.
 - Optional separate loopback-only server mailbox over SSH tunnels, with token authentication and conditional bundle replacement.
 - Existing skill registry, approval workflows, simulation-mode hardware and optional voice/Spotify integrations.
@@ -91,6 +92,10 @@ Use `python device_sync.py export tasks.jarvis-sync` on the source and `python d
 
 Use the separate `sync_relay.py` and `relay_client.py` utilities to transfer encrypted task bundles through a private SSH tunnel. Do not expose the dashboard or relay directly to the network. See [V10.36 server setup](V10_36_SERVER_RELAY.md).
 
+## Proactive intelligence
+
+In **Tasks**, enable proactive guidance for this session. JARVIS checks local signals while the dashboard is visible, with bounded notification frequency. See [V10.37 release notes](V10_37_PROACTIVE_INTELLIGENCE.md).
+
 ## Documentation
 
 | Guide | Purpose |
@@ -111,7 +116,7 @@ python -m pip install pytest
 python -m pytest -q tests
 ```
 
-The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.24 release notes](V10_24_AGENT_COUNCIL.md) , [V10.25 release notes](V10_25_OFFLINE_INTELLIGENCE.md) , [V10.26 release notes](V10_26_SYSTEM_DIAGNOSTICS.md) , [V10.27 release notes](V10_27_KNOWLEDGE_GRAPH.md) , [V10.28 release notes](V10_28_SEMANTIC_RETRIEVAL.md) , [V10.29 release notes](V10_29_INTELLIGENT_PLANNING.md), [V10.30 release notes](V10_30_BACKGROUND_REMINDERS.md), [V10.31 release notes](V10_31_REMINDER_RELIABILITY.md), [V10.32 release notes](V10_32_SERVICE_MANAGEMENT.md), [V10.33 release notes](V10_33_DAILY_BRIEFING.md), [V10.34 release notes](V10_34_CONTEXT_GUIDANCE.md), [V10.35 release notes](V10_35_DEVICE_SYNC.md) and [V10.36 release notes](V10_36_SERVER_RELAY.md). Optional NVIDIA GPU telemetry: `python -m pip install nvidia-ml-py`. Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs`, `node tests/test_gesture_interface.cjs`, `node tests/test_spatial_interface.cjs` `node tests/test_multimodal_ui.cjs` `node tests/test_telemetry_ui.cjs` and `node tests/test_workspace_profiles_ui.cjs`.
+The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.24 release notes](V10_24_AGENT_COUNCIL.md) , [V10.25 release notes](V10_25_OFFLINE_INTELLIGENCE.md) , [V10.26 release notes](V10_26_SYSTEM_DIAGNOSTICS.md) , [V10.27 release notes](V10_27_KNOWLEDGE_GRAPH.md) , [V10.28 release notes](V10_28_SEMANTIC_RETRIEVAL.md) , [V10.29 release notes](V10_29_INTELLIGENT_PLANNING.md), [V10.30 release notes](V10_30_BACKGROUND_REMINDERS.md), [V10.31 release notes](V10_31_REMINDER_RELIABILITY.md), [V10.32 release notes](V10_32_SERVICE_MANAGEMENT.md), [V10.33 release notes](V10_33_DAILY_BRIEFING.md), [V10.34 release notes](V10_34_CONTEXT_GUIDANCE.md), [V10.35 release notes](V10_35_DEVICE_SYNC.md), [V10.36 release notes](V10_36_SERVER_RELAY.md) and [V10.37 release notes](V10_37_PROACTIVE_INTELLIGENCE.md). Optional NVIDIA GPU telemetry: `python -m pip install nvidia-ml-py`. Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs`, `node tests/test_gesture_interface.cjs`, `node tests/test_spatial_interface.cjs` `node tests/test_multimodal_ui.cjs` `node tests/test_telemetry_ui.cjs` and `node tests/test_workspace_profiles_ui.cjs`.
 
 ## Licensing
 

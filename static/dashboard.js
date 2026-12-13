@@ -42,6 +42,7 @@ function setAuthSession(session){
     window.jarvisOffline?.reset();
     window.jarvisPlans?.reset();
     window.jarvisPersonalTasks?.reset();
+    window.jarvisProactive?.reset();
     window.jarvisDocuments?.reset();
     window.jarvisWorkspaceProfiles?.reset();
     window.jarvisTelemetry?.reset();
@@ -1075,6 +1076,7 @@ async function init(){
   window.jarvisTelemetry?.poll();
   void window.jarvisPersonalTasks?.poll();
   setInterval(()=>window.jarvisPersonalTasks?.poll(),10000);
+  setInterval(()=>window.jarvisProactive?.poll(),10000);
   setInterval(()=>window.jarvisTelemetry?.poll(),4000);
   setInterval(tickClock, 1000);
   setInterval(() => { if(!state.ws || state.ws.readyState !== WebSocket.OPEN) refreshCurrentPage().catch(() => {}); }, 6000);

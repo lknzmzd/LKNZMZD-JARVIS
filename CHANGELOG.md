@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.37 — Proactive Intelligence (candidate)
+
+Added opt-in session-local proactive signal polling, guidance badge and generic maintenance alerts with consecutive evidence, cooldown and recovery deduplication. [Release notes](V10_37_PROACTIVE_INTELLIGENCE.md).
+
 ## V10.36 — Central Server Integration (candidate)
 
 Added a separate token-authenticated, loopback-only encrypted bundle mailbox with SSH tunnel transport, conditional replacement and digest-checked download. No live sync or server deployment. [Release notes](V10_36_SERVER_RELAY.md).

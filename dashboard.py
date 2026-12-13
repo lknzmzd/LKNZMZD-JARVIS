@@ -1477,6 +1477,21 @@ def api_personal_briefing():
     return response
 
 
+@app.route("/api/personal/proactive", methods=["GET"])
+def api_personal_proactive():
+    from daily_briefing import build_briefing
+    from proactive_guidance import proactive_snapshot
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in to view proactive guidance.", status_code=401)
+    response = _ok(proactive=proactive_snapshot(build_briefing(session)))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/api/personal/tasks", methods=["GET", "POST", "PATCH"])
 def api_personal_tasks():
     from personal_tasks import store, Conflict

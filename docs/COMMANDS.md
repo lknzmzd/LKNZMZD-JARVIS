@@ -132,3 +132,7 @@ Run `python device_sync.py export tasks.jarvis-sync` on the source, then `python
 ## Central server relay (V10.36 candidate)
 
 On the trusted server, run `python sync_relay.py init-token` then `python sync_relay.py serve`. Connect via a verified SSH tunnel, then use `python relay_client.py status`, `python relay_client.py upload tasks.jarvis-sync` or `python relay_client.py download received.jarvis-sync`. Import separately using device_sync.py. See [server setup](../V10_36_SERVER_RELAY.md).
+
+## Proactive intelligence (V10.37 candidate)
+
+Sign in, open Tasks and check Enable proactive guidance for this session. Review the guidance badge and refresh Daily briefing & guidance for details. The feature pauses in hidden tabs and resets on logout or reload. See [release notes](../V10_37_PROACTIVE_INTELLIGENCE.md).
