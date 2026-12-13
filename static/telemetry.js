@@ -38,6 +38,7 @@ function telemetryPaths(rows,key){
   }
   function render(){
     const t=sample&&performance.now()-lastAt<=12000?sample:{};
+    if(!Object.keys(t).length)window.jarvisDiagnostics?.update(null);
     const gpu=t.gpu||{};
     const rx=t.rx_bytes_per_second,tx=t.tx_bytes_per_second;
     const rate=Number.isFinite(rx)&&Number.isFinite(tx)?telemetryBytes(rx+tx,true):'N/A';
@@ -85,6 +86,7 @@ function telemetryPaths(rows,key){
       if(ticket!==generation||state.auth?.token!==token)return;
       if(!data.telemetry||!Number.isFinite(data.telemetry.sampled_at)||!Number.isInteger(data.telemetry.sequence)||data.telemetry.sequence<1)throw Error('Invalid sample');
       sample=data.telemetry;lastAt=performance.now();failed=false;history.push(sample);
+      window.jarvisDiagnostics?.update(data.diagnostics||null);
     }catch{if(ticket===generation){sample=null;failed=true;history.clear();}}
     finally{clearTimeout(timeout);if(pending===controller)pending=null;if(ticket===generation)render();}
   }
