@@ -558,7 +558,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
         <label for="offline-question">Question (1,000 characters maximum)</label><textarea id="offline-question" rows="5" maxlength="1000"></textarea>
         <button type="button" id="offline-run" disabled>Generate locally</button>
         <p id="offline-status" role="status">Sign in and discover local models.</p>
-        <p class="muted-note">No tool dispatch, automatic model downloads or automatic context from memory. Document and memory modes use up to three retrieved excerpts. Hybrid modes require an installed JARVIS_EMBEDDING_MODEL and at most 128 source fragments in the selected scope. Text is embedded by local Ollama; no persistent vector index. Scores are ranking hints, not factual confidence. Closing cannot cancel processing already accepted by Ollama.</p>
+        <p class="muted-note">No tool dispatch, automatic model downloads or automatic context from memory. Document and memory modes use up to three retrieved excerpts. Hybrid modes require an installed JARVIS_EMBEDDING_MODEL and at most 128 source fragments in the selected scope. Hybrid mode sends the question and all current fragments in the selected scope to the local Ollama service for embedding, then uses up to three ranked excerpts for generation. No persistent vector index. Scores are ranking hints, not factual confidence. Closing cannot cancel processing already accepted by Ollama.</p>
       </section>
       <section>
         <h3>Local answer</h3><div id="offline-answer" class="documents-results"></div>
