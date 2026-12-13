@@ -37,6 +37,7 @@ function setAuthSession(session){
   state.auth = session || null;
   if(changed){
     window.jarvisCouncil?.reset();
+    window.jarvisDiagnostics?.reset();
     window.jarvisOffline?.reset();
     window.jarvisPersonalTasks?.reset();
     window.jarvisDocuments?.reset();
@@ -619,6 +620,7 @@ async function refreshCurrentPage(){
   if(state.page === 'config') await loadConfigPage();
 }
 async function switchPage(page){
+  window.jarvisDiagnostics?.close();
   window.jarvisCouncil?.reset();
   window.jarvisOffline?.reset();
   window.jarvisDocuments?.reset();
