@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.24 // Operator Console</title>
+  <title>JARVIS CORE V10.25 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.24 // HUD</div>
+          <div class="brand-sub">CORE OS V10.25 // HUD</div>
         </div>
       </div>
 
@@ -46,7 +46,7 @@
         <button class="nav-tab" data-page="tools">Tools</button>
         <button class="nav-tab" data-page="config">Config</button>
       </nav>
-        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button><button type="button" id="open-documents">Documents</button><button type="button" id="open-personal-tasks">Tasks<span id="personal-tasks-badge"></span></button><button type="button" id="open-agent-council">Agent council</button></div>
+        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button><button type="button" id="open-offline">Offline AI</button><button type="button" id="open-documents">Documents</button><button type="button" id="open-personal-tasks">Tasks<span id="personal-tasks-badge"></span></button><button type="button" id="open-agent-council">Agent council</button></div>
       </div>
       <main>
       <section class="page active" id="page-dashboard">
@@ -504,6 +504,28 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
       </section>
     </div>
   </dialog>
+  <dialog id="offline-dialog" class="cockpit-dialog documents-dialog glass neon-frame" aria-labelledby="offline-heading">
+    <div class="dialog-heading"><h2 id="offline-heading">Offline intelligence / local Ollama</h2><button type="button" data-close-dialog="offline-dialog">Close</button></div>
+    <div class="dialog-body documents-grid">
+      <section>
+        <p class="muted-note">Uses the Ollama service on this computer at 127.0.0.1:11434. No JARVIS cloud fallback. Disable cloud features in Ollama itself before sending private text. Model installation is manual.</p>
+        <button type="button" id="offline-refresh">Discover installed models</button>
+        <label for="offline-model">Local model</label><select id="offline-model"></select>
+        <p id="offline-memory" class="muted-note"></p>
+        <label for="offline-mode">Mode</label><select id="offline-mode"><option value="chat">Local reasoning</option><option value="documents">Local document answer</option></select>
+        <label for="offline-question">Question (1,000 characters maximum)</label><textarea id="offline-question" rows="5" maxlength="1000"></textarea>
+        <button type="button" id="offline-run" disabled>Generate locally</button>
+        <p id="offline-status" role="status">Sign in and discover local models.</p>
+        <p class="muted-note">No tool dispatch, automatic model downloads or automatic context from memory. Document mode uses up to three locally retrieved excerpts. Closing cannot cancel processing already accepted by Ollama.</p>
+      </section>
+      <section>
+        <h3>Local answer</h3><div id="offline-answer" class="documents-results"></div>
+        <p id="offline-metrics" class="muted-note"></p>
+        <h3>Retrieved source excerpts</h3><div id="offline-sources" class="documents-results"></div>
+        <p class="muted-note">The model can make mistakes. Check citations and source text.</p>
+      </section>
+    </div>
+  </dialog>
   <dialog id="documents-dialog" class="cockpit-dialog documents-dialog glass neon-frame" aria-labelledby="documents-title">
     <div class="dialog-heading"><h2 id="documents-title">Document intelligence / local library</h2><button type="button" data-close-dialog="documents-dialog">Close</button></div>
     <div class="dialog-body documents-grid">
@@ -577,6 +599,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='telemetry.js') }}"></script>
   <script src="{{ url_for('static', filename='workspace_profiles.js') }}"></script>
   <script src="{{ url_for('static', filename='document_library.js') }}"></script>
+  <script src="{{ url_for('static', filename='offline_workspace.js') }}"></script>
   <script src="{{ url_for('static', filename='personal_tasks.js') }}"></script>
   <script src="{{ url_for('static', filename='agent_council.js') }}"></script>
 </body>

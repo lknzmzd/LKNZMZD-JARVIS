@@ -1457,6 +1457,46 @@ def api_personal_tasks():
         return _error("Local task storage unavailable.", status_code=503)
 
 
+@app.route("/api/offline", methods=["GET", "POST"])
+def api_offline_workspace():
+    from offline_workspace import discover, generate, Busy
+
+    def session_or_none():
+        try:
+            return _verified_personal_session()
+        except PermissionError:
+            return None
+
+    session = session_or_none()
+    if not session:
+        return _error("Sign in to use offline intelligence.", status_code=401)
+
+    def authorized():
+        current = session_or_none()
+        return bool(current and current.get("name") == session.get("name"))
+
+    try:
+        if request.method == "GET":
+            payload = dict(inventory=discover())
+        else:
+            if request.content_length is None or request.content_length > 8192:
+                return _error("Local request exceeds limit.", status_code=413)
+            payload = dict(result=generate(_body(), session=session, authorized=authorized))
+        if not authorized():
+            return _error("Operator session ended.", status_code=401)
+    except PermissionError:
+        return _error("Operator session or local-only setting changed.", status_code=401)
+    except Busy as exc:
+        return _error(str(exc), status_code=409)
+    except ValueError:
+        return _error("Check the installed model, question and local-only setup.")
+    except Exception:
+        return _error("Local Ollama or document storage unavailable. No cloud fallback was attempted.", status_code=503)
+    response = _ok(**payload)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/api/documents", methods=["GET", "POST", "DELETE"])
 @app.route("/api/documents/<operation>", methods=["POST"])
 def api_document_library(operation=None):

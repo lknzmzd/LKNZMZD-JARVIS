@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.25 — Offline Intelligence (candidate)
+
+Added the authenticated Offline AI workspace with installed local Ollama model discovery, RAM/file-size hints, local text and document generation and inference metrics. Retains the V10.24 Agent Council. Requires independent Ollama local-only configuration. [Release notes](V10_25_OFFLINE_INTELLIGENCE.md).
+
 ## V10.24 — Multi-Agent Intelligence (candidate)
 
 Added the authenticated Agent council: Engineering, Research analysis and Planning specialist roles, a fixed Critic review stage, explicit two-call NVIDIA consent, bounded results and partial-failure handling. No tool dispatch or independent fact verification. [Release notes](V10_24_AGENT_COUNCIL.md).
