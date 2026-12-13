@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.27 — Personal Knowledge Graph (candidate)
+
+Fixed the V10.26 duplicate Flask diagnostics endpoint. Added a local operator-scoped graph projection of current memory, indexed document names and tasks, evidence navigation, explicitly approved links, and stale-link detection. [Release notes](V10_27_KNOWLEDGE_GRAPH.md).
+
 ## V10.26 — Intelligent System Diagnostics (candidate)
 
 Added read-only host resource warnings with consecutive-sample thresholds, recovery hysteresis, bounded process-local transition history and explicit local provider/service checks. No cloud probes or automatic repairs. [Release notes](V10_26_SYSTEM_DIAGNOSTICS.md).
