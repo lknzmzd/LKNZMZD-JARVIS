@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.27 // Operator Console</title>
+  <title>JARVIS CORE V10.28 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.27 // HUD</div>
+          <div class="brand-sub">CORE OS V10.28 // HUD</div>
         </div>
       </div>
 
@@ -554,11 +554,11 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
         <button type="button" id="offline-refresh">Discover installed models</button>
         <label for="offline-model">Local model</label><select id="offline-model"></select>
         <p id="offline-memory" class="muted-note"></p>
-        <label for="offline-mode">Mode</label><select id="offline-mode"><option value="chat">Local reasoning</option><option value="documents">Local document answer</option></select>
+        <label for="offline-mode">Mode</label><select id="offline-mode"><option value="chat">Local reasoning</option><option value="documents">Local document answer (keyword)</option><option value="hybrid_documents">Hybrid document answer</option><option value="hybrid_memory">Hybrid personal memory answer</option></select>
         <label for="offline-question">Question (1,000 characters maximum)</label><textarea id="offline-question" rows="5" maxlength="1000"></textarea>
         <button type="button" id="offline-run" disabled>Generate locally</button>
         <p id="offline-status" role="status">Sign in and discover local models.</p>
-        <p class="muted-note">No tool dispatch, automatic model downloads or automatic context from memory. Document mode uses up to three locally retrieved excerpts. Closing cannot cancel processing already accepted by Ollama.</p>
+        <p class="muted-note">No tool dispatch, automatic model downloads or automatic context from memory. Document and memory modes use up to three retrieved excerpts. Hybrid modes require an installed JARVIS_EMBEDDING_MODEL and at most 128 source fragments in the selected scope. Text is embedded by local Ollama; no persistent vector index. Scores are ranking hints, not factual confidence. Closing cannot cancel processing already accepted by Ollama.</p>
       </section>
       <section>
         <h3>Local answer</h3><div id="offline-answer" class="documents-results"></div>
