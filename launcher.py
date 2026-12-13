@@ -10,10 +10,14 @@ from runtime_health import collect_runtime_health, summarize_runtime_health
 
 def main():
     parser = argparse.ArgumentParser(description="Jarvis launcher")
-    parser.add_argument("mode", nargs="?", default="health", choices=["health", "doctor", "text", "voice", "dashboard", "monitor", "jobs", "approvals", "skills", "brain"])
+    parser.add_argument("mode", nargs="?", default="health", choices=["health", "doctor", "text", "voice", "dashboard", "monitor", "jobs", "approvals", "skills", "brain", "reminders", "reminder-status", "reminder-stop"])
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", default="5000")
     args = parser.parse_args()
+
+    if args.mode in {"reminders", "reminder-status", "reminder-stop"}:
+        action = {"reminders": "start", "reminder-status": "status", "reminder-stop": "stop"}[args.mode]
+        raise SystemExit(subprocess.call([sys.executable, "reminder_worker.py", action]))
 
     if args.mode == "health":
         health = collect_runtime_health()

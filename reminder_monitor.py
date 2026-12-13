@@ -16,6 +16,10 @@ class AlreadyRunning(Exception):
     pass
 
 
+class StopRequested(Exception):
+    pass
+
+
 class ReminderMonitor:
     def __init__(self, tasks=None, clock=time.time):
         self.tasks = tasks if tasks is not None else TaskStore()
@@ -28,6 +32,7 @@ class ReminderMonitor:
             conn.execute("CREATE TABLE IF NOT EXISTS reminder_workers (owner TEXT PRIMARY KEY, runner TEXT NOT NULL, heartbeat INTEGER NOT NULL)")
             conn.execute("CREATE TABLE IF NOT EXISTS desktop_attempts (task_id TEXT NOT NULL REFERENCES reminders(id) ON DELETE CASCADE, due INTEGER NOT NULL, runner TEXT NOT NULL, state TEXT NOT NULL, PRIMARY KEY(task_id,due))")
             conn.execute("CREATE TABLE IF NOT EXISTS desktop_retry (task_id TEXT NOT NULL, due INTEGER NOT NULL, attempts INTEGER NOT NULL, retry_at INTEGER NOT NULL, PRIMARY KEY(task_id,due), FOREIGN KEY(task_id,due) REFERENCES desktop_attempts(task_id,due) ON DELETE CASCADE)")
+            conn.execute("CREATE TABLE IF NOT EXISTS reminder_stop_requests (owner TEXT PRIMARY KEY, runner TEXT NOT NULL)")
             return conn
         except Exception:
             conn.close()
@@ -41,6 +46,9 @@ class ReminderMonitor:
             row = conn.execute("SELECT runner,heartbeat FROM reminder_workers WHERE owner=?", (owner,)).fetchone()
             if row and row["runner"] != self.runner and 0 <= now-row["heartbeat"] <= LEASE:
                 raise AlreadyRunning("Another reminder process is active for this operator.")
+            if conn.execute("SELECT 1 FROM reminder_stop_requests WHERE owner=? AND runner=?", (owner,self.runner)).fetchone():
+                raise StopRequested("Worker stop requested.")
+            conn.execute("DELETE FROM reminder_stop_requests WHERE owner=? AND runner<>?", (owner,self.runner))
             conn.execute("INSERT INTO reminder_workers VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET runner=excluded.runner, heartbeat=excluded.heartbeat", (owner,self.runner,now))
             # Retain only the current pending occurrence of each task.
             conn.execute("DELETE FROM desktop_attempts WHERE task_id IN (SELECT id FROM reminders WHERE owner=?) AND NOT EXISTS (SELECT 1 FROM reminders r WHERE r.id=desktop_attempts.task_id AND r.due=desktop_attempts.due AND r.status='pending')", (owner,))
@@ -67,20 +75,34 @@ class ReminderMonitor:
             conn.executemany("UPDATE desktop_attempts SET state=? WHERE task_id=? AND due=? AND runner=? AND state='reserved' AND task_id IN (SELECT id FROM reminders WHERE owner=?)",
                              [("shown" if shown else "failed",i,d,self.runner,owner) for i,d in claims])
 
+    def request_stop(self, session):
+        """Signal only the currently leased worker; never release its lease."""
+        owner = self.tasks.owner(session)
+        now = int(self.clock())
+        with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT runner,heartbeat FROM reminder_workers WHERE owner=?", (owner,)).fetchone()
+            if not row or not 0 <= now-row["heartbeat"] <= LEASE:
+                return False
+            conn.execute("INSERT INTO reminder_stop_requests VALUES(?,?) ON CONFLICT(owner) DO UPDATE SET runner=excluded.runner", (owner,row["runner"]))
+            return True
+
     def stop(self, session):
         owner = self.tasks.owner(session)
         with closing(self.connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
             conn.execute("DELETE FROM reminder_workers WHERE owner=? AND runner=?", (owner,self.runner))
+            conn.execute("DELETE FROM reminder_stop_requests WHERE owner=? AND runner=?", (owner,self.runner))
 
     def status(self, session):
         owner = self.tasks.owner(session)
         now = int(self.clock())
         with closing(self.connect()) as conn:
-            row = conn.execute("SELECT heartbeat FROM reminder_workers WHERE owner=?", (owner,)).fetchone()
+            row = conn.execute("SELECT w.heartbeat, EXISTS(SELECT 1 FROM reminder_stop_requests s WHERE s.owner=w.owner AND s.runner=w.runner) AS stop_requested FROM reminder_workers w WHERE w.owner=?", (owner,)).fetchone()
             counts = dict(conn.execute("SELECT a.state,COUNT(*) FROM desktop_attempts a JOIN reminders r ON r.id=a.task_id AND r.due=a.due WHERE r.owner=? AND r.status='pending' AND r.due<=? GROUP BY a.state",(owner,now)).fetchall())
         heartbeat = row["heartbeat"] if row else None
         return dict(state="running" if heartbeat is not None and 0<=now-heartbeat<=LEASE else "stale" if row else "stopped",
-                    heartbeat=heartbeat, shown=counts.get("shown",0), failed=counts.get("failed",0), reserved=counts.get("reserved",0))
+                    heartbeat=heartbeat, stop_requested=bool(row and row["stop_requested"] and 0<=now-heartbeat<=LEASE), shown=counts.get("shown",0), failed=counts.get("failed",0), reserved=counts.get("reserved",0))
 
     def tick(self, session, authorized, notify):
         if not authorized():

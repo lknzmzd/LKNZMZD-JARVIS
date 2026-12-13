@@ -1,10 +1,12 @@
 """Manually launched local desktop reminder worker (interactive user session)."""
+import argparse
 import getpass
+import json
 import os
 import time
 from pathlib import Path
 
-from reminder_monitor import ReminderMonitor, AlreadyRunning, INTERVAL
+from reminder_monitor import ReminderMonitor, AlreadyRunning, StopRequested, INTERVAL
 
 MAX_RUN_SECONDS = 12 * 60 * 60
 
@@ -67,6 +69,10 @@ def desktop(session, valid, monitor):
     def poll():
         try:
             monitor.tick(session,valid,notify)
+        except StopRequested:
+            print("Authenticated stop requested. Closing reminder worker.")
+            root.destroy()
+            return
         except (PermissionError,AlreadyRunning):
             print("Reminder authorization expired or another worker is active. Stopping.")
             root.destroy()
@@ -86,7 +92,10 @@ def desktop(session, valid, monitor):
             print("Could not clear heartbeat; it will expire.")
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Manage local JARVIS reminders")
+    parser.add_argument("action", nargs="?", default="start", choices=("start","status","stop"))
+    args = parser.parse_args(argv)
     os.chdir(Path(__file__).resolve().parent)
     from operator_auth import _verify_pin
     name = input("Local JARVIS operator: ")
@@ -94,8 +103,19 @@ def main():
         session,valid = authorize(name,getpass.getpass("PIN/passphrase: "),account=account,verify=_verify_pin)
     except PermissionError:
         raise SystemExit("Local operator authentication failed.") from None
-    print("Reminder worker runs for up to 12 hours. Minimize its window; close it to stop.")
-    desktop(session,valid,ReminderMonitor())
+    if not valid():
+        raise SystemExit("Local operator authorization expired.")
+    monitor = ReminderMonitor()
+    if args.action == "status":
+        print(json.dumps(monitor.status(session), indent=2))
+    elif args.action == "stop":
+        if monitor.request_stop(session):
+            print("Stop requested. Check status after the next worker poll.")
+        else:
+            print("No active reminder worker for this operator.")
+    else:
+        print("Reminder worker runs for up to 12 hours. Minimize its window; close it to stop.")
+        desktop(session,valid,monitor)
 
 
 if __name__ == "__main__":
