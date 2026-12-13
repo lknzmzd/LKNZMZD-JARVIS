@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.26 — Intelligent System Diagnostics (candidate)** | Experimental personal AI assistant
+**Core V10.27 — Personal Knowledge Graph (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -25,6 +25,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - Persistent operator-specific personal tasks, due reminders, priorities, fixed-interval recurrence and completion history.
 - Bounded NVIDIA specialist/critic council with explicit two-request consent, role-specific analysis and partial-result handling.
 - Read-only measured host diagnostics with sustained resource warnings, recovery tracking and local provider/service checks.
+- Local personal knowledge graph linking current memory, document names and tasks with source-backed and operator-approved relationships.
 - Existing skill registry, approval workflows, simulation-mode hardware and optional voice/Spotify integrations.
 
 This is a research/development system, not a production security or autonomous hardware controller. Host resource readouts are measured when supported; hardware simulation and decorative HUD animations remain. Cloud services require separate credentials and availability; not all legacy endpoints have been audited.
@@ -76,7 +77,7 @@ python -m pip install pytest
 python -m pytest -q tests
 ```
 
-The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.24 release notes](V10_24_AGENT_COUNCIL.md) , [V10.25 release notes](V10_25_OFFLINE_INTELLIGENCE.md) and [V10.26 release notes](V10_26_SYSTEM_DIAGNOSTICS.md). Optional NVIDIA GPU telemetry: `python -m pip install nvidia-ml-py`. Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs`, `node tests/test_gesture_interface.cjs`, `node tests/test_spatial_interface.cjs` `node tests/test_multimodal_ui.cjs` `node tests/test_telemetry_ui.cjs` and `node tests/test_workspace_profiles_ui.cjs`.
+The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.24 release notes](V10_24_AGENT_COUNCIL.md) , [V10.25 release notes](V10_25_OFFLINE_INTELLIGENCE.md) , [V10.26 release notes](V10_26_SYSTEM_DIAGNOSTICS.md) and [V10.27 release notes](V10_27_KNOWLEDGE_GRAPH.md). Optional NVIDIA GPU telemetry: `python -m pip install nvidia-ml-py`. Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs`, `node tests/test_gesture_interface.cjs`, `node tests/test_spatial_interface.cjs` `node tests/test_multimodal_ui.cjs` `node tests/test_telemetry_ui.cjs` and `node tests/test_workspace_profiles_ui.cjs`.
 
 ## Licensing
 
