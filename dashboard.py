@@ -1460,6 +1460,7 @@ def api_personal_tasks():
 @app.route("/api/offline", methods=["GET", "POST"])
 def api_offline_workspace():
     from offline_workspace import discover, generate, Busy
+    from hybrid_retrieval import HybridLimit
 
     def session_or_none():
         try:
@@ -1488,6 +1489,8 @@ def api_offline_workspace():
         return _error("Operator session or local-only setting changed.", status_code=401)
     except Busy as exc:
         return _error(str(exc), status_code=409)
+    except HybridLimit as exc:
+        return _error(str(exc), status_code=400)
     except ValueError:
         return _error("Check the installed model, question and local-only setup.")
     except Exception:
