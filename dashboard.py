@@ -1476,7 +1476,13 @@ def api_personal_tasks():
                 store.create(session, body)
             else:
                 store.change(session, body)
-        response = _ok(**store.snapshot(session))
+        from reminder_monitor import ReminderMonitor
+        snapshot = store.snapshot(session)
+        try:
+            snapshot["desktop_worker"] = ReminderMonitor(tasks=store).status(session)
+        except (sqlite3.Error, OSError):
+            snapshot["desktop_worker"] = {"state": "unavailable"}
+        response = _ok(**snapshot)
         response.headers["Cache-Control"] = "no-store"
         return response
     except Conflict as exc:
