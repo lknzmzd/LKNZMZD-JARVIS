@@ -9,6 +9,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - NVIDIA Nemotron 3 Ultra reasoning and optional OpenAI text fallback.
 - NVIDIA Nemotron 3.5 Super VL camera analysis (explicit opt-in; images leave the device).
 - Optional Ollama local chat with no automatic cloud fallback in local-chat mode.
+- Offline AI workspace with installed-model discovery, local document answers and inference metrics; requires local-only Ollama configuration. See [V10.25 candidate notes](V10_25_OFFLINE_INTELLIGENCE.md).
 - Operator-scoped SQLite facts, conversation history, memory revisions, profile fields and bounded relationship search.
 - Named conversations, approved response styles, streaming in cloud-chat mode and formatted code.
 - Flask HUD, WebSocket status updates, command console and separate Operations view.
