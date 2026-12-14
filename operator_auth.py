@@ -139,7 +139,8 @@ def login_operator(name: str, pin: str) -> Optional[Dict[str, Any]]:
     key = str(name).strip().lower()
     data = load_operator_auth()
     acct = data.get('operators', {}).get(key)
-    if not acct or get_identity_role(name) not in ('owner','admin','operator','member','guest','user'):
+    role = get_identity_role(name)
+    if not acct or role not in ('owner','admin','resident','guest','temporary_visitor'):
         return None
     if not str(acct.get('pin_hash') or '').startswith('pbkdf2_sha256$') or not _verify_pin(pin, acct.get('pin_hash')):
         emit_event('operator.login_failed', {'name': name}, source='dashboard', level='warning')
@@ -148,7 +149,7 @@ def login_operator(name: str, pin: str) -> Optional[Dict[str, Any]]:
     session = {
         'token': token,
         'name': acct.get('name') or name,
-        'role': get_identity_role(name),
+        'role': role,
         'created_at': _now_ts(),
         'created_at_iso': _now_iso(),
         'expires_at': _now_ts() + SESSION_TTL_S,
