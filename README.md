@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.40 — Legacy Execution Isolation (candidate)** | Experimental personal AI assistant
+**Core V10.41 — Full Regression & Stabilization (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -107,6 +107,10 @@ The dashboard now requires operator authentication for API access, with shared l
 ## Legacy job execution isolation
 
 Legacy queued device actions are disabled pending a per-action authorization redesign. Existing job history remains readable without replay or modification. Interrupted jobs display unknown outcomes; previously queued jobs display quarantined. The old quick-action and emergency queue buttons are disabled, not physical safety controls. Personal tasks, planning and reminder workers are separate. See [V10.40 release notes](V10_40_LEGACY_ISOLATION.md).
+
+## Full regression
+
+Use a disposable clean checkout (not a live JARVIS installation) with no real credentials or runtime data. Run `python -m pytest -q tests` and `python run_browser_tests.py`. CI now discovers the complete Python and JavaScript test collections on Windows and Linux. See [V10.41 verification scope](V10_41_FULL_REGRESSION.md).
 
 ## Documentation
 

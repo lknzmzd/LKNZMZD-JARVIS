@@ -1,6 +1,17 @@
+import pytest
+import semantic_memory
 from agent_brain import brain_status, think
 from semantic_memory import remember_fact, search_memory, semantic_memory_summary
 from skill_registry import registry_summary
+
+
+@pytest.fixture(autouse=True)
+def isolated_legacy_memory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(semantic_memory, 'MEMORY_FILE', tmp_path / 'semantic_memory.json')
+    monkeypatch.setenv('JARVIS_AI_PROVIDER', 'offline')
+    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
+    monkeypatch.delenv('NVIDIA_API_KEY', raising=False)
 
 
 def test_semantic_memory_roundtrip():

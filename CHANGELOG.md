@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.41 — Full Regression & Stabilization (candidate)
+
+Expanded CI to all Python and JavaScript controller suites, added real Flask dashboard integration checks, and isolated legacy semantic-memory tests. [Verification scope](V10_41_FULL_REGRESSION.md).
+
 ## V10.40 — Legacy Execution Isolation (candidate)
 
 Removed legacy job dispatch and worker startup paths; preserved a bounded read-only archive with explicit uncertain outcomes and quarantined queue entries. Disabled legacy queue controls and endpoints. [Design and limits](V10_40_LEGACY_ISOLATION.md).

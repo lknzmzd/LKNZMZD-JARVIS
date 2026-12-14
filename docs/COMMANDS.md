@@ -148,3 +148,7 @@ Use the localhost dashboard and sign in. Shared legacy routes require owner/admi
 ## Legacy job isolation (V10.40 candidate)
 
 `python launcher.py jobs` shows read-only legacy history and execution availability. The old device-job enqueue, cancellation and emergency queue endpoints are disabled. They are not a physical emergency stop. Personal task reminders are unaffected. See [release notes](../V10_40_LEGACY_ISOLATION.md).
+
+## Full regression (V10.41 candidate)
+
+In a disposable clean checkout with no real credentials or data, run `python -m pytest -q tests` and `python run_browser_tests.py`. See [verification scope](../V10_41_FULL_REGRESSION.md).
