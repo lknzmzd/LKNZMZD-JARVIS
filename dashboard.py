@@ -1370,7 +1370,7 @@ def api_command():
 
 @app.route("/api/council", methods=["GET", "POST"])
 def api_agent_council():
-    from agent_council import configuration, run_council, Busy, ROLES
+    from agent_council import configuration, run_council, Busy, ROLES, MODES
 
     def authorized():
         try:
@@ -1382,7 +1382,7 @@ def api_agent_council():
         return _error("Sign in to use the agent council.", status_code=401)
     try:
         if request.method == "GET":
-            payload = dict(model=configuration(), roles=list(ROLES), max_calls=2)
+            payload = dict(model=configuration(), roles=list(ROLES), max_calls=2, modes=MODES)
         else:
             if request.content_length is None or request.content_length > 16384:
                 return _error("Council request exceeds limit.", status_code=413)

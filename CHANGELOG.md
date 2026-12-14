@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.43 — Agent Intelligence Optimization (candidate)
+
+Added explicit single-pass and specialist/critic reasoning budgets, mode-specific consent, privacy preflight and call/elapsed metrics. Removed unnecessary full-context construction from general answers; scoped fallback suppresses shared semantic-memory hits. Added deterministic evaluations. [Design](V10_43_AGENT_OPTIMIZATION.md).
+
 ## V10.42 — Continuous Additive Multi-Device Sync (candidate)
 
 Added explicit foreground two-way additive task synchronization over the encrypted relay, transactional conflict detection, deletion receipts and bounded network retries. No edit/deletion propagation. [Design and limits](V10_42_CONTINUOUS_SYNC.md).

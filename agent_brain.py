@@ -92,7 +92,14 @@ def think(query: str) -> str:
             pass
         return answer
 
-    ctx = build_brain_context(query)
+    # Successful cloud and local-model answers need no legacy context snapshot.
+    # The fallback reads only what it needs; scoped requests must not surface shared memory.
+    def fallback(error=None):
+        ctx = {'runtime': summarize_runtime_health(collect_runtime_health()),
+               'memory_hits': [] if scope_active() or classify_privacy(query)['private']
+               else search_memory(query, limit=3, min_score=0.01)}
+        return _offline_answer(query, ctx, cloud_error=error)
+
     if assistant_is_available() and not classify_privacy(query)['private']:
         try:
             answer = contextual_text(query, instructions='Match the requested level of detail. Provide advice only; do not execute actions.', ask=ask_text)
@@ -100,15 +107,15 @@ def think(query: str) -> str:
             if provider:
                 answer = f'[{"Nemotron 3 Ultra" if provider == "nvidia" else "OpenAI"}] {answer}'
         except Exception as exc:
-            answer = _offline_answer(query, ctx, cloud_error=str(exc))
+            answer = fallback(type(exc).__name__)
     elif os.getenv('JARVIS_OLLAMA_MODEL','').strip() and os.getenv('JARVIS_AUTO_LOCAL','1').lower() not in {'0','false','no','off'}:
         # Only the general-answer brain reaches here, after deterministic answers.
         # No tool, runtime, memory or camera payload is sent to Ollama.
         from local_inference import local_chat
         candidate = local_chat(query)
-        answer = candidate if candidate.startswith('[Local Ollama:') else _offline_answer(query, ctx)
+        answer = candidate if candidate.startswith('[Local Ollama:') else fallback()
     else:
-        answer = _offline_answer(query, ctx)
+        answer = fallback()
     if scope_active():
         return answer
     try:
@@ -138,7 +145,7 @@ def _offline_answer(query: str, ctx: dict[str, Any], cloud_error: str | None = N
     parts = []
     if cloud_error:
         parts.append('Cloud brain is unavailable, so I am answering with local brain mode.')
-    elif hits:
+    elif hits and not scope_active() and not classify_privacy(query)['private']:
         parts.append('I found related memory: ' + ' | '.join(h.get('text', '') for h in hits[:3]))
     else:
         parts.append('I am running in offline brain mode because cloud reasoning is unavailable or the request is private.')

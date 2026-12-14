@@ -72,3 +72,35 @@ def test_output_bound_and_review_input():
     assert len(result['draft'])==len(result['review'])==MAX_RESPONSE
     assert result['draft_truncated'] and result['review_truncated']
     assert json.loads(invoke.call_args_list[1].args[0])['draft']==result['draft']
+
+
+def test_single_pass_budget_and_mode():
+    invoke = Mock(return_value='Draft')
+    result = run(dict(BODY, mode='single'), invoke)
+    assert result['status'] == 'single' and result['mode'] == 'single'
+    assert result['calls'] == result['max_calls'] == 1
+    assert result['review'] is None and result['elapsed_ms'] >= 0
+    invoke.assert_called_once()
+
+
+@pytest.mark.parametrize('mode', ['auto', None, [], 2])
+def test_invalid_mode_no_call(mode):
+    invoke = Mock()
+    with pytest.raises(ValueError):
+        run(dict(BODY, mode=mode), invoke)
+    invoke.assert_not_called()
+
+
+def test_private_question_rejected_before_provider():
+    invoke = Mock()
+    with pytest.raises(ValueError):
+        run(dict(BODY, question='Read my private key'), invoke)
+    invoke.assert_not_called()
+
+
+def test_generated_sensitive_draft_not_resent():
+    invoke = Mock(return_value='Example contact: sample@example.test')
+    result = run(invoke=invoke)
+    assert result['status'] == 'partial' and result['calls'] == 1
+    assert result['review'] is None and 'privacy filter' in result['reason']
+    invoke.assert_called_once()

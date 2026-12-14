@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.42 // Operator Console</title>
+  <title>JARVIS CORE V10.43 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.42 // HUD</div>
+          <div class="brand-sub">CORE OS V10.43 // HUD</div>
         </div>
       </div>
 
@@ -470,7 +470,8 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
         <label for="council-question">Question (2,000 characters maximum)</label><textarea id="council-question" rows="5" maxlength="2000" placeholder="Compare two approaches to a technical problem."></textarea>
         <p class="muted-note">Destination: <b id="council-model">Not checked</b></p>
         <button type="button" id="council-refresh">Refresh configuration</button>
-        <label class="council-consent"><input type="checkbox" id="council-consent" disabled> I approve up to two NVIDIA requests: my question to the specialist, then the question and generated draft to the critic. Do not include confidential information.</label>
+        <label for="council-mode">Reasoning mode</label><select id="council-mode"><option value="review">Specialist + critic (up to 2 calls)</option><option value="single">Single pass (1 call)</option></select>
+        <label class="council-consent"><input type="checkbox" id="council-consent" disabled> <span id="council-consent-text">I approve up to two NVIDIA requests: my question to the specialist, then the question and generated draft to the critic. Do not include confidential information.</span></label>
         <button type="button" id="council-run" disabled>Run specialist + critic</button>
         <p id="council-status" role="status">Sign in to use the council.</p>
         <p class="muted-note">Closing hides the results but cannot cancel work already accepted by the server. No automatic chat or memory storage.</p>

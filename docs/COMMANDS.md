@@ -156,3 +156,7 @@ In a disposable clean checkout with no real credentials or data, run `python -m 
 ## Continuous additive synchronization (V10.42 candidate)
 
 With the private relay and verified SSH tunnel running, use `python continuous_sync.py` on each laptop. Enter local credentials, relay token and separate transfer passphrase, then type START. Ctrl+C stops the foreground worker. Divergent edits stop synchronization. See [design](../V10_42_CONTINUOUS_SYNC.md).
+
+## Agent reasoning modes (V10.43 candidate)
+
+Open Agent Council, choose Single pass (one NVIDIA request) or Specialist + critic (up to two), enter a nonconfidential question and approve the selected mode. Changing the mode resets consent. Call count and elapsed time are reported; same-model review is not independent verification. See [evaluation design](../V10_43_AGENT_OPTIMIZATION.md).
