@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.41 — Full Regression & Stabilization (candidate)** | Experimental personal AI assistant
+**Core V10.42 — Continuous Additive Multi-Device Sync (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -111,6 +111,10 @@ Legacy queued device actions are disabled pending a per-action authorization red
 ## Full regression
 
 Use a disposable clean checkout (not a live JARVIS installation) with no real credentials or runtime data. Run `python -m pytest -q tests` and `python run_browser_tests.py`. CI now discovers the complete Python and JavaScript test collections on Windows and Linux. See [V10.41 verification scope](V10_41_FULL_REGRESSION.md).
+
+## Continuous additive task synchronization
+
+On each laptop with a verified SSH tunnel to the private relay, run `python continuous_sync.py`, authenticate and explicitly authorize sharing current task records. New IDs synchronize automatically; conflicting edits stop the worker and deletions remain local. See [V10.42 design and limitations](V10_42_CONTINUOUS_SYNC.md).
 
 ## Documentation
 

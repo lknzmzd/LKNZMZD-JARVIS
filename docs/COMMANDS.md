@@ -152,3 +152,7 @@ Use the localhost dashboard and sign in. Shared legacy routes require owner/admi
 ## Full regression (V10.41 candidate)
 
 In a disposable clean checkout with no real credentials or data, run `python -m pytest -q tests` and `python run_browser_tests.py`. See [verification scope](../V10_41_FULL_REGRESSION.md).
+
+## Continuous additive synchronization (V10.42 candidate)
+
+With the private relay and verified SSH tunnel running, use `python continuous_sync.py` on each laptop. Enter local credentials, relay token and separate transfer passphrase, then type START. Ctrl+C stops the foreground worker. Divergent edits stop synchronization. See [design](../V10_42_CONTINUOUS_SYNC.md).

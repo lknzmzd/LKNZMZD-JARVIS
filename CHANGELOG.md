@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.42 — Continuous Additive Multi-Device Sync (candidate)
+
+Added explicit foreground two-way additive task synchronization over the encrypted relay, transactional conflict detection, deletion receipts and bounded network retries. No edit/deletion propagation. [Design and limits](V10_42_CONTINUOUS_SYNC.md).
+
 ## V10.41 — Full Regression & Stabilization (candidate)
 
 Expanded CI to all Python and JavaScript controller suites, added real Flask dashboard integration checks, and isolated legacy semantic-memory tests. [Verification scope](V10_41_FULL_REGRESSION.md).

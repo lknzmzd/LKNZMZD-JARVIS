@@ -91,6 +91,9 @@ class TaskStore:
             if action=="delete":
                 if row["status"]=="pending":
                     raise ValueError("Cancel or complete the task before deleting it.")
+                # Retain deletion receipts for locally created as well as imported IDs.
+                conn.execute("CREATE TABLE IF NOT EXISTS imported_task_ids (owner TEXT NOT NULL, task_id TEXT NOT NULL, PRIMARY KEY(owner,task_id))")
+                conn.execute("INSERT OR IGNORE INTO imported_task_ids VALUES(?,?)", (owner,task_id))
                 conn.execute("DELETE FROM reminders WHERE id=? AND owner=?", (task_id,owner))
                 return
             if row["status"]!="pending":
