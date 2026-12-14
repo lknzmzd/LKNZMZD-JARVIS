@@ -42,6 +42,7 @@ jobs:
           tests/test_sync_relay.py
           tests/test_relay_supervisor.py
           tests/test_dashboard_routes.py
+          tests/test_job_quarantine.py
           tests/test_dashboard_boundary.py
           tests/test_public_setup.py
       - name: Browser controller regressions

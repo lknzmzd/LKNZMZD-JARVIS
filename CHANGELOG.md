@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.40 — Legacy Execution Isolation (candidate)
+
+Removed legacy job dispatch and worker startup paths; preserved a bounded read-only archive with explicit uncertain outcomes and quarantined queue entries. Disabled legacy queue controls and endpoints. [Design and limits](V10_40_LEGACY_ISOLATION.md).
+
 ## V10.39 — Security & Architecture Audit (candidate)
 
 Added localhost request perimeter, authenticated legacy API access, owner/admin restriction, role revalidation, response headers, polling-only monitoring and temporary Spotify linking quarantine. [Audit and acceptance](V10_39_SECURITY_AUDIT.md).

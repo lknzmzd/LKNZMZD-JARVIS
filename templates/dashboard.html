@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.39 // Operator Console</title>
+  <title>JARVIS CORE V10.40 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.39 // HUD</div>
+          <div class="brand-sub">CORE OS V10.40 // HUD</div>
         </div>
       </div>
 
@@ -200,8 +200,8 @@
 
           <aside class="right-stack">
             <section class="panel glass neon-frame alert-panel"><div class="panel-title"><span>Alert Center</span><button id="clear-events" class="mini-btn ghost">Clear</button></div><div id="ops-events-feed" class="alert-list"></div></section>
-            <section class="panel glass neon-frame"><div class="panel-title"><span>Quick Actions</span><small id="ops-operator-meta">guest</small></div><div id="ops-quick-actions" class="action-grid">
-              <button data-queue="door.lock">Lock Door</button><button data-queue="door.unlock">Unlock Door</button><button data-queue="lights.on">Lights On</button><button data-queue="lights.off">Lights Off</button><button data-queue="security.enable_home">Arm Home</button><button data-queue="security.disable">Disarm</button><button data-queue="autonomy.start">Start Autonomy</button><button data-queue="autonomy.stop">Stop Autonomy</button><button data-queue="system.emergency_stop" class="warn">Emergency Stop</button><button data-queue="system.lockdown" class="danger">Lockdown</button>
+            <section class="panel glass neon-frame"><div class="panel-title"><span>Quick Actions (paused)</span><small id="ops-operator-meta">guest</small></div><div id="ops-quick-actions" class="action-grid">
+              <button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="door.lock">Lock Door</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="door.unlock">Unlock Door</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="lights.on">Lights On</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="lights.off">Lights Off</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="security.enable_home">Arm Home</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="security.disable">Disarm</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="autonomy.start">Start Autonomy</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="autonomy.stop">Stop Autonomy</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="system.emergency_stop" class="warn">Emergency Stop</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="system.lockdown" class="danger">Lockdown</button>
             </div></section>
             <section class="panel glass neon-frame"><div class="panel-title"><span>Active Tasks</span><button id="refresh-jobs" class="mini-btn ghost">Reload</button></div><div id="jobs-list" class="task-list"></div></section>
             <section class="panel glass neon-frame"><div class="panel-title"><span>Assistant Modules</span><small id="module-count">--</small></div><div id="module-grid" class="module-grid"></div></section>
@@ -273,7 +273,7 @@ fact history: 2</pre></details></section>
           <section class="panel glass neon-frame"><div class="panel-title"><span>Policy Check</span></div><input id="policy-action-input" placeholder="action e.g. door_unlock" value="door_unlock"><button id="policy-check-btn">Check Policy</button><pre id="policy-check-output" class="code-box small"></pre></section>
           <section class="panel glass neon-frame wide"><div class="panel-title"><span>Audit Log</span><button data-post="/api/audit/clear" class="mini-btn ghost">Clear</button></div><pre id="security-audit" class="code-box tall"></pre></section>
           <section class="panel glass neon-frame"><div class="panel-title"><span>Approvals</span></div><div id="security-approvals" class="approval-list"></div></section>
-          <section class="panel glass neon-frame"><div class="panel-title"><span>Emergency</span></div><div class="action-grid vertical"><button data-post="/api/emergency/stop" class="warn">Emergency Stop</button><button data-post="/api/emergency/lockdown" class="danger">Lockdown</button><button data-post="/api/security/alerts/clear">Clear Alerts</button></div></section>
+          <section class="panel glass neon-frame"><div class="panel-title"><span>Emergency (queue disabled)</span></div><div class="action-grid vertical"><button disabled title="Legacy queue disabled — not a physical emergency control" data-post="/api/emergency/stop" class="warn">Emergency Stop</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-post="/api/emergency/lockdown" class="danger">Lockdown</button><button data-post="/api/security/alerts/clear">Clear Alerts</button></div></section>
         </div>
       </section>
 
@@ -374,8 +374,9 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
             </div>
             <div class="hud-panel glass neon-frame">
               <div class="panel-title"><span>Quick Actions</span><small id="operator-meta">guest</small></div>
+              <p class="muted-note">Legacy device job execution is disabled. These controls do not operate physical equipment.</p>
               <div id="quick-actions" class="action-grid hud-action-grid">
-                <button data-queue="door.lock">Lock Door</button><button data-queue="door.unlock">Unlock Door</button><button data-queue="lights.on">Lights On</button><button data-queue="lights.off">Lights Off</button><button data-queue="security.enable_home">Arm Home</button><button data-queue="security.disable">Disarm</button><button data-queue="autonomy.start">Start Autonomy</button><button data-queue="autonomy.stop">Stop Autonomy</button><button data-queue="system.emergency_stop" class="warn">Emergency Stop</button><button data-queue="system.lockdown" class="danger">Lockdown</button>
+                <button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="door.lock">Lock Door</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="door.unlock">Unlock Door</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="lights.on">Lights On</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="lights.off">Lights Off</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="security.enable_home">Arm Home</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="security.disable">Disarm</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="autonomy.start">Start Autonomy</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="autonomy.stop">Stop Autonomy</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="system.emergency_stop" class="warn">Emergency Stop</button><button disabled title="Legacy queue disabled — not a physical emergency control" data-queue="system.lockdown" class="danger">Lockdown</button>
               </div>
             </div>
             <div class="hud-panel glass neon-frame">

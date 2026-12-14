@@ -640,10 +640,7 @@ async function switchPage(page){
   await refreshCurrentPage();
 }
 async function queueAction(action){
-  const data = await api('/api/jobs/enqueue', {method:'POST', body:JSON.stringify({action})});
-  if(data.approval_required){ toast(`Approval requested for ${action}`); await loadSecurityPage().catch(()=>{}); return; }
-  toast(`Queued ${data.job?.action || action}`);
-  await refreshCurrentPage();
+  toast('Legacy job execution is disabled. No action was queued.', true);
 }
 async function streamCloud(question, valid){
   const headers={'Content-Type':'application/json','X-Conversation-ID':state.thread};

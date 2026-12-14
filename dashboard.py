@@ -153,10 +153,10 @@ from decision_fusion import build_fused_decision
 from action_graph import build_execution_graph_from_fusion
 from runtime_health import collect_runtime_health, summarize_runtime_health
 from monitor_overview import build_monitor_overview
-from job_queue import enqueue_job, list_jobs, get_job, cancel_job, job_summary, ensure_worker_running
+from job_queue import list_jobs, get_job, job_summary, JobHistoryUnavailable, NOTICE as JOB_QUEUE_NOTICE
 from camera_registry import list_cameras
 from operator_controls import authorize_action, operator_capabilities, current_operator, capabilities_for_role
-from approval_manager import list_approvals, request_approval, approve_request, reject_request, consume_approval, approval_summary
+from approval_manager import list_approvals, request_approval, approve_request, reject_request, approval_summary
 from websocket_support import Sock, sock_is_available
 from camera_capture import capture_snapshot
 from operator_auth import login_operator, logout_operator, get_session, list_operator_accounts, session_summary as auth_session_summary
@@ -811,31 +811,6 @@ def _operator_from_request() -> dict:
         return {"name": session.get("name"), "role": session.get("role"), "token": token, "authenticated": True}
     return {"name": None, "role": "unknown", "token": None, "authenticated": False}
 
-
-def _authorize_or_request(action: str, args: dict | None = None):
-    operator = _operator_from_request()
-    auth = authorize_action(action, operator_name=operator.get("name"), operator_role=operator.get("role"))
-    if auth.get("allowed"):
-        return {"decision": "allowed", "auth": auth}
-
-    approval_id = str(_body_value("approval_id", "")).strip()
-    approval_token = str(_body_value("approval_token", "")).strip()
-    if auth.get("approval_required") and approval_id and approval_token:
-        approval = consume_approval(approval_id, approval_token)
-        if approval and approval.get("action") == action:
-            return {"decision": "approved", "approval": approval, "auth": auth}
-
-    if auth.get("approval_required"):
-        approval = request_approval(
-            action=action,
-            args=args or {},
-            requester=operator.get("name"),
-            requester_role=operator.get("role"),
-            reason=f"{operator.get('role')} requires approval for {action}",
-        )
-        return {"decision": "approval_required", "approval": approval, "auth": auth}
-
-    return {"decision": "denied", "auth": auth}
 
 def _run_action(action_name: str, fn, *args, **kwargs):
     try:
@@ -1931,66 +1906,29 @@ def api_monitor_overview():
 def api_jobs():
     try:
         return _ok(items=list_jobs(limit=_parse_int(_query("limit", 100), 100)), summary=job_summary())
-    except Exception as exc:
-        return _error(str(exc), status_code=500)
+    except JobHistoryUnavailable:
+        return _error("Legacy job history unavailable; original retained.", status_code=503)
+    except (TypeError, ValueError):
+        return _error("Invalid history query.", status_code=400)
 
 
 @app.route("/api/jobs/<job_id>")
 def api_job_get(job_id: str):
-    job = get_job(job_id)
+    try:
+        job = get_job(job_id)
+    except JobHistoryUnavailable:
+        return _error("Legacy job history unavailable; original retained.", status_code=503)
     if not job:
         return _error("Job not found", status_code=404)
     return _ok(job=job)
 
 
 @app.route("/api/jobs/enqueue", methods=["POST"])
-def api_job_enqueue():
-    action = str(_body_value("action", "")).strip()
-    if not action:
-        return _error("Missing action", status_code=400)
-    args = _body_value("args", {})
-    run_delay_s = _body_value("run_delay_s")
-    run_at = None
-    if run_delay_s is not None:
-        try:
-            run_at = __import__("time").time() + max(0, float(run_delay_s))
-        except (TypeError, ValueError):
-            return _error("Invalid run_delay_s", status_code=400)
-    auth_result = _authorize_or_request(action, args if isinstance(args, dict) else {})
-    if auth_result.get("decision") == "approval_required":
-        return _ok(approval_required=True, approval=auth_result.get("approval"), auth=auth_result.get("auth"))
-    if auth_result.get("decision") == "denied":
-        return _error("Action denied for current operator", status_code=403, auth=auth_result.get("auth"))
-    try:
-        job = enqueue_job(action=action, args=args if isinstance(args, dict) else {}, source="dashboard", run_at=run_at)
-        return _ok(job=job, auth=auth_result.get("auth"))
-    except Exception as exc:
-        return _error(str(exc), status_code=500)
-
-
 @app.route("/api/jobs/<job_id>/cancel", methods=["POST"])
-def api_job_cancel(job_id: str):
-    if not cancel_job(job_id):
-        return _error("Queued job not found", status_code=404)
-    return _ok(job_id=job_id, cancelled=True)
-
-
 @app.route("/api/emergency/stop", methods=["POST"])
-def api_emergency_stop():
-    try:
-        job = enqueue_job("system.emergency_stop", source="dashboard")
-        return _ok(job=job)
-    except Exception as exc:
-        return _error(str(exc), status_code=500)
-
-
 @app.route("/api/emergency/lockdown", methods=["POST"])
-def api_emergency_lockdown():
-    try:
-        job = enqueue_job("system.lockdown", source="dashboard")
-        return _ok(job=job)
-    except Exception as exc:
-        return _error(str(exc), status_code=500)
+def api_legacy_job_disabled(job_id=None):
+    return _error(JOB_QUEUE_NOTICE, status_code=503)
 
 
 @app.route("/api/status")
@@ -2888,24 +2826,6 @@ def api_cameras():
         return _ok(items=tiles)
     except Exception as exc:
         return _error(str(exc), status_code=500)
-
-
-if sock is not None:
-    @sock.route("/ws/monitor")
-    def ws_monitor(ws):
-        ensure_worker_running()
-        while True:
-            payload = {
-                "type": "snapshot",
-                "overview": build_monitor_overview(),
-                "jobs": list_jobs(limit=50),
-                "approvals": list_approvals(limit=50),
-                "cameras": list_cameras(),
-                "operator": current_operator(),
-                "sent_at": time.time(),
-            }
-            ws.send(json.dumps(payload))
-            time.sleep(2.0)
 
 
 if __name__ == "__main__":

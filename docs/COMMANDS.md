@@ -144,3 +144,7 @@ After V10.36 setup, stop the old relay and run `python relay_supervisor.py --por
 ## Dashboard security boundary (V10.39 candidate)
 
 Use the localhost dashboard and sign in. Shared legacy routes require owner/admin. WebSocket monitoring is replaced with authenticated polling; new Spotify linking is temporarily disabled pending OAuth review. See [audit](../V10_39_SECURITY_AUDIT.md).
+
+## Legacy job isolation (V10.40 candidate)
+
+`python launcher.py jobs` shows read-only legacy history and execution availability. The old device-job enqueue, cancellation and emergency queue endpoints are disabled. They are not a physical emergency stop. Personal task reminders are unaffected. See [release notes](../V10_40_LEGACY_ISOLATION.md).
