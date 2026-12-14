@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.43 — Agent Intelligence Optimization (candidate)** | Experimental personal AI assistant
+**Core V10.44 — Advanced Memory Architecture (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -119,6 +119,10 @@ On each laptop with a verified SSH tunnel to the private relay, run `python cont
 ## Agent reasoning modes
 
 In Agent Council choose **Single pass** (one NVIDIA request) or **Specialist + critic** (up to two). Each requires explicit consent; changing mode clears consent. Results show call count and elapsed time, not an accuracy score. General successful answers no longer build a full legacy context snapshot. See [V10.43 evaluation design](V10_43_AGENT_OPTIMIZATION.md).
+
+## Personal memory review
+
+In Memory → Personal Cognitive Memory, acknowledge the displayed fact and filter for facts that need review. Changed values invalidate prior acknowledgments; age-based reminders do not certify truth. See [V10.44 memory architecture](V10_44_MEMORY_ARCHITECTURE.md).
 
 ## Documentation
 

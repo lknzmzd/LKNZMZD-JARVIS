@@ -15,6 +15,7 @@ from pathlib import Path
 
 from ai_privacy import classify_privacy
 import cognitive_memory as cm
+import memory_review as mr
 from object_location_memory import _fact, _normalize_command, _SAVE, _RECALL, _RESERVED
 
 DB_PATH = Path(__file__).resolve().parent / 'data' / 'personal_intelligence.sqlite3'
@@ -45,7 +46,7 @@ def db():
         CREATE INDEX IF NOT EXISTS conversations_owner ON conversations(owner,created);
         CREATE TABLE IF NOT EXISTS usage(id INTEGER PRIMARY KEY, provider TEXT NOT NULL, model TEXT NOT NULL, channel TEXT NOT NULL, outcome TEXT NOT NULL, elapsed REAL NOT NULL, input_tokens INTEGER, output_tokens INTEGER, created REAL NOT NULL);
         ''')
-        conn.executescript(cm.SCHEMA + "INSERT OR IGNORE INTO fact_id_counter SELECT 1,COALESCE(MAX(id),0) FROM facts;")
+        conn.executescript(cm.SCHEMA + mr.SCHEMA + "INSERT OR IGNORE INTO fact_id_counter SELECT 1,COALESCE(MAX(id),0) FROM facts;")
         with conn:
             yield conn
     finally:
@@ -181,13 +182,34 @@ def _find_facts(conn, owner, query):
     return cm.ranked(rows,query)
 
 
-def personal_facts(session, query=''):
+def personal_facts(session, query='', *, include_review=False, review_only=False):
     owner=owner_key(session)
     if not owner: raise PermissionError('Sign in to view personal facts.')
     with db() as conn:
-        rows=conn.execute('SELECT * FROM facts WHERE owner=? ORDER BY updated DESC,id DESC LIMIT ?', (owner,MAX_FACTS)).fetchall()
-        if query.strip(): rows=cm.ranked(rows,query,limit=100)
-        return [{'id':r['id'],'kind':r['kind'],'text':cm.fact_text(r),'updated':r['updated'],'source':'operator-reported'} for r in rows]
+        sql=mr.QUERY if include_review or review_only else 'SELECT * FROM facts WHERE owner=?'
+        order=' ORDER BY f.updated DESC,f.id DESC LIMIT ?' if include_review or review_only else ' ORDER BY updated DESC,id DESC LIMIT ?'
+        rows=conn.execute(sql+order, (owner,MAX_FACTS)).fetchall()
+        if query.strip(): rows=cm.ranked(rows,query,limit=MAX_FACTS if review_only else 100)
+        now=time.time()
+        items=[]
+        for r in rows:
+            item={'id':r['id'],'kind':r['kind'],'text':cm.fact_text(r),'updated':r['updated'],'source':'operator-reported'}
+            if include_review or review_only:
+                item['review']=mr.describe(r,now)
+            if not review_only or item['review']['state']!='reviewed':
+                items.append(item)
+        if review_only and not query.strip():
+            items.sort(key=lambda item:(mr.PRIORITY[item['review']['state']],item['updated'],item['id']))
+        return items[:100] if review_only else items
+
+
+def personal_review(session, identifier, expected):
+    owner=owner_key(session)
+    if not owner: raise PermissionError('Sign in to review personal facts.')
+    if type(identifier) is not int or not 1<=identifier<=999999999999:
+        raise LookupError('Fact unavailable.')
+    with db() as conn:
+        return mr.acknowledge(conn,owner,identifier,expected,time.time())
 
 
 def personal_fact_history(session, identifier):

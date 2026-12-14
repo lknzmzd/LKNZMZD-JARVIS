@@ -17,11 +17,13 @@ def client(tmp_path, monkeypatch):
     import operator_auth as auth
     import identity_manager
     import personal_tasks
+    import personal_intelligence as pi
     import personal_plans
     import daily_briefing
     import job_queue
     from unittest.mock import Mock
     # Relative stores live in tmp_path. Explicitly replace shared store instances.
+    monkeypatch.setattr(pi,"DB_PATH",tmp_path/"facts.sqlite3")
     monkeypatch.setattr(personal_tasks, "store", personal_tasks.TaskStore(tmp_path / "tasks.sqlite3"))
     monkeypatch.setattr(personal_plans, "plans", personal_plans.Plans(tmp_path / "plans.sqlite3"))
     # build_briefing calls TaskStore.owner; use a factory class with the same contract.
@@ -83,3 +85,24 @@ def test_real_personal_isolation_and_briefing(client):
     assert client.get("/api/personal/briefing?mode=invalid",headers=owner).status_code == 400
     assert "Synthetic owner task" not in client.get("/api/personal/proactive",headers=owner).get_data(as_text=True)
     assert client.get("/api/personal/briefing",headers=guest).json["briefing"]["tasks"]["pending"] == 0
+
+
+def test_real_memory_review_authorization(client):
+    import personal_intelligence as pi
+    owner=login(client,"test-owner")
+    guest=login(client,"test-guest")
+    with pi.operator_scope({"name":"test-guest"}):
+        pi.personal_command("Remember profile: project | alpha")
+    row=client.get("/api/personal/facts",headers=guest).json["items"][0]
+    path="/api/personal/facts/"+str(row["id"])
+    body={"version":row["review"]["version"]}
+    assert client.post(path+"/review",json=body).status_code==401
+    assert client.post(path+"/review",headers=owner,json=body).status_code==404
+    assert client.get(path,headers=guest).status_code==200
+    assert client.post(path+"/review",headers=guest,json=body).status_code==200
+    assert client.get("/api/personal/facts?review=needed",headers=guest).json["items"]==[]
+    with pi.operator_scope({"name":"test-guest"}):
+        pi.personal_command("Remember profile: project | beta")
+    assert client.post(path+"/review",headers=guest,json=body).status_code==409
+    assert client.get("/api/personal/facts?review=needed",headers=guest).json["items"][0]["review"]["state"]=="changed"
+    assert client.delete(path,headers=guest).status_code==200

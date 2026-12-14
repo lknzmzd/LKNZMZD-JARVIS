@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS CORE V10.43 // Operator Console</title>
+  <title>JARVIS CORE V10.44 // Operator Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cockpit.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
@@ -20,7 +20,7 @@
         <div class="brand-orb"><span></span></div>
         <div>
           <div class="brand-text">J.A.R.V.I.S</div>
-          <div class="brand-sub">CORE OS V10.43 // HUD</div>
+          <div class="brand-sub">CORE OS V10.44 // HUD</div>
         </div>
       </div>
 
@@ -248,6 +248,8 @@
           <section class="panel glass neon-frame wide"><div class="panel-title"><span>Personal Cognitive Memory</span><button id="personal-facts-refresh" class="mini-btn">Refresh</button></div>
           <p class="muted-note">Signed-in operator only. Explicitly saved facts, relationships and up to 10 previous values per fact. Never automatically sent to AI providers.</p>
           <div class="split-form"><input id="personal-facts-query" placeholder="Search your facts..." maxlength="300"><button id="personal-facts-search">Search</button></div>
+          <label class="muted-note"><input type="checkbox" id="personal-facts-review-only"> Needs review (changed, stale or not reviewed)</label>
+          <p class="muted-note">Review acknowledges the displayed value; it does not verify reality. At most 100 results in review mode.</p>
           <div id="personal-facts-list" class="memory-feed tall">Sign in to view your facts.</div>
           <pre id="personal-fact-detail" class="code-box small" aria-live="polite"></pre>
           <details><summary>Save profile fields and relationships in Auto chat</summary><pre class="code-box small">remember profile: project | JARVIS

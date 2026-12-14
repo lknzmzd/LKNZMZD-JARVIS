@@ -14,7 +14,7 @@ from flask import Flask, jsonify, request, render_template, redirect, has_reques
 from state import load_state, set_mode, set_active_project
 from memory import load_memory, list_tasks
 from object_location_memory import answer_object_location
-from personal_intelligence import operator_scope, personal_command, scope_active, usage_report, validate_conversation, conversations, create_conversation, conversation_turns, manage_conversation, personal_facts, personal_fact_history, personal_forget
+from personal_intelligence import operator_scope, personal_command, scope_active, usage_report, validate_conversation, conversations, create_conversation, conversation_turns, manage_conversation, personal_facts, personal_fact_history, personal_forget, personal_review
 from autonomy import start_autonomy, stop_autonomy, autonomy_status, get_autonomy_events
 from hardware import (
     connect_hardware,
@@ -863,7 +863,10 @@ def api_manage_conversation(conversation):
 @app.route("/api/personal/facts")
 def api_personal_facts():
     try:
-        return _ok(items=personal_facts(_verified_personal_session(),request.args.get('q','')[:300]))
+        mode=request.args.get('review','all')
+        if mode not in ('all','needed'):
+            return _error('Invalid memory review filter.',status_code=400)
+        return _ok(items=personal_facts(_verified_personal_session(),request.args.get('q','')[:300],include_review=True,review_only=mode=='needed'))
     except PermissionError:
         return _error('Sign in to view personal facts.',status_code=401)
 
@@ -879,6 +882,32 @@ def api_personal_fact(identifier):
         return _ok(fact=personal_fact_history(session,identifier))
     except PermissionError:
         return _error('Fact unavailable.',status_code=403)
+
+
+@app.route("/api/personal/facts/<int:identifier>/review", methods=["POST"])
+def api_personal_fact_review(identifier):
+    import sqlite3
+    from memory_review import ReviewConflict
+    try:
+        session=_verified_personal_session()
+        if not session:
+            return _error('Sign in to review personal facts.',status_code=401)
+        if request.content_length is None or request.content_length>1024:
+            return _error('Review payload exceeds limit.',status_code=413)
+        body=_body()
+        if set(body)!={'version'}:
+            return _error('Invalid review payload.',status_code=400)
+        return _ok(review=personal_review(session,identifier,body['version']))
+    except PermissionError:
+        return _error('Sign in to review personal facts.',status_code=401)
+    except LookupError:
+        return _error('Fact unavailable.',status_code=404)
+    except ReviewConflict as exc:
+        return _error(str(exc),status_code=409)
+    except ValueError as exc:
+        return _error(str(exc),status_code=400)
+    except (sqlite3.Error,OSError):
+        return _error('Local memory unavailable.',status_code=503)
 
 
 @app.route("/api/personal/status")

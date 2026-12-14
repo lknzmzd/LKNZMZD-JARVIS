@@ -53,7 +53,7 @@ function setAuthSession(session){
     setText('chat-route','Auto selects existing command routes.');
     setHTML('terminal', '<div class="message jarvis"><b>JARVIS</b><span>Operator changed. Console cleared.</span></div>');
     setText('personal-intelligence-summary', 'Refresh for current operator.');
-    setText('personal-facts-list','Sign in to view your facts.');setText('personal-fact-detail','');if(has('personal-facts-query'))$('personal-facts-query').value='';
+    setText('personal-facts-list','Sign in to view your facts.');setText('personal-fact-detail','');if(has('personal-facts-query'))$('personal-facts-query').value='';if(has('personal-facts-review-only'))$('personal-facts-review-only').checked=false;
     if(has('command-input')) $('command-input').value = '';
   }
   if(state.auth) localStorage.setItem('jarvisOperatorSession', JSON.stringify(state.auth));
@@ -191,12 +191,31 @@ async function loadPersonalFacts(){
   const root=$('personal-facts-list');if(!root)return;
   root.replaceChildren();setText('personal-fact-detail','');
   if(!token){root.textContent='Sign in to view your facts.';return;}
-  const data=await softApi(`/api/personal/facts?q=${encodeURIComponent($('personal-facts-query').value.trim())}`);
+  const reviewMode=$('personal-facts-review-only').checked?'needed':'all';
+  const data=await softApi(`/api/personal/facts?q=${encodeURIComponent($('personal-facts-query').value.trim())}&review=${reviewMode}`);
   if(state.auth?.token!==token||generation!==personalFactsGeneration)return;
   if(data.ok===false){root.textContent=data.error;return;}
   for(const fact of data.items||[]){
     const item=element('div','memory-item');item.append(element('b','',`#${fact.id} · ${fact.kind}`),element('div','',fact.text),element('div','meta',`Operator-reported · ${new Date(fact.updated*1000).toLocaleString()}`));
     const history=element('button','mini-btn','History'),forget=element('button','mini-btn','Forget');
+    const labels={unreviewed:'Not reviewed',changed:'Changed since review',stale:'Review overdue',reviewed:'Reviewed by operator'};
+    if(fact.review&&Object.hasOwn(labels,fact.review.state)){
+      const label=labels[fact.review.state]+(Number.isFinite(fact.review.reviewed_at)?' · '+new Date(fact.review.reviewed_at*1000).toLocaleString():'');
+      item.append(element('div','meta',label));
+      const review=element('button','mini-btn','Acknowledge current value');
+      review.onclick=async()=>{
+        if(state.auth?.token!==token||generation!==personalFactsGeneration||review.disabled)return;
+        if(!window.confirm('Mark this displayed value reviewed? This does not verify its accuracy.'))return;
+        review.disabled=true;
+        try{
+          const result=await softApi(`/api/personal/facts/${fact.id}/review`,{method:'POST',body:JSON.stringify({version:fact.review.version})});
+          if(state.auth?.token!==token||generation!==personalFactsGeneration)return;
+          if(result.ok===false)toast(result.error,true);
+          await loadPersonalFacts();
+        }finally{review.disabled=false;}
+      };
+      item.append(review);
+    }
     history.onclick=async()=>{const result=await softApi(`/api/personal/facts/${fact.id}`);if(state.auth?.token!==token||generation!==personalFactsGeneration)return;
       if(result.ok===false){setText('personal-fact-detail',result.error);return;}
       const f=result.fact;setText('personal-fact-detail',[`Current: ${f.current}`,...f.revisions.map(r=>`Previous: ${r.value} · ${new Date(r.valid_from*1000).toLocaleString()} → ${new Date(r.valid_to*1000).toLocaleString()}`),...(!f.revisions.length?['No earlier values recorded.']:[])].join('\n'));};
@@ -992,6 +1011,7 @@ function bindActions(){
   $('delete-thread').addEventListener('click',()=>manageThread(true).catch(e=>toast(e.message,true)));
   for(const id of ['personal-facts-refresh','personal-facts-search'])$(id).addEventListener('click',()=>loadPersonalFacts().catch(e=>toast(e.message,true)));
   $('personal-facts-query').addEventListener('keydown',e=>{if(e.key==='Enter')loadPersonalFacts().catch(e=>toast(e.message,true));});
+  $('personal-facts-review-only').addEventListener('change',()=>loadPersonalFacts().catch(e=>toast(e.message,true)));
   $('thread-list').addEventListener('click',ev=>{const btn=ev.target.closest('[data-thread]');if(btn && state.auth?.token){$('conversation-dialog').close();openThread(btn.dataset.thread).catch(e=>toast(e.message,true));}});
   $('reload-thread').addEventListener('click',()=>openThread(state.thread).catch(e=>toast(e.message,true)));
   $('chat-mode').addEventListener('change',()=>setText('chat-route',$('chat-mode').value==='local'?'Local only — no cloud fallback.':$('chat-mode').value==='chat'?'Cloud reasoning only — no hardware actions.':'Auto selects existing command routes.'));

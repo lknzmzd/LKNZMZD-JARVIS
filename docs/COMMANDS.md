@@ -160,3 +160,7 @@ With the private relay and verified SSH tunnel running, use `python continuous_s
 ## Agent reasoning modes (V10.43 candidate)
 
 Open Agent Council, choose Single pass (one NVIDIA request) or Specialist + critic (up to two), enter a nonconfidential question and approve the selected mode. Changing the mode resets consent. Call count and elapsed time are reported; same-model review is not independent verification. See [evaluation design](../V10_43_AGENT_OPTIMIZATION.md).
+
+## Memory review (V10.44 candidate)
+
+Open Memory → Personal Cognitive Memory. Acknowledge the displayed value or filter for facts needing review. Acknowledgment is not external verification. Changed values require a fresh review; see [memory architecture](../V10_44_MEMORY_ARCHITECTURE.md).

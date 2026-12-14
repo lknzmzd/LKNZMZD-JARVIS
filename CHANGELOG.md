@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.44 — Advanced Memory Architecture (candidate)
+
+Added operator-scoped revision-aware memory acknowledgments, review freshness and a review queue, with logical cleanup and real API regression tests. [Design and limits](V10_44_MEMORY_ARCHITECTURE.md).
+
 ## V10.43 — Agent Intelligence Optimization (candidate)
 
 Added explicit single-pass and specialist/critic reasoning budgets, mode-specific consent, privacy preflight and call/elapsed metrics. Removed unnecessary full-context construction from general answers; scoped fallback suppresses shared semantic-memory hits. Added deterministic evaluations. [Design](V10_43_AGENT_OPTIMIZATION.md).
