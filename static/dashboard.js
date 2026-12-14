@@ -71,7 +71,10 @@ async function api(path, options={}){
   const headers = {...(options.body instanceof FormData ? {} : {'Content-Type':'application/json'}), ...(options.headers || {})};
   if(state.auth?.token) headers['X-Operator-Token'] = state.auth.token;
   headers['X-Conversation-ID'] = state.thread || 'main';
-  const response = await fetch(path, {...options, headers});
+  const token = state.auth?.token;
+  const response = await fetch(path, {...options, headers, cache:'no-store'});
+  if(token !== state.auth?.token) throw new Error('Operator changed.');
+  if(response.status === 401 && token){ setAuthSession(null); location.reload(); throw new Error('Session expired.'); }
   const data = await response.json().catch(() => ({ok:false, error:'Invalid JSON response'}));
   if(!response.ok || data.ok === false) throw new Error(data.error || `${response.status} ${response.statusText}`);
   return data;
@@ -837,8 +840,7 @@ async function logoutOperator(){
   if(!state.auth?.token){ setAuthSession(null); return; }
   await softApi('/api/auth/logout', {method:'POST'});
   setAuthSession(null);
-  toast('Signed out.');
-  await refreshCurrentPage();
+  location.reload();
 }
 async function loadOperators(){
   const select = $('operator-select');
@@ -951,9 +953,7 @@ async function spotifyControlAction(action){
   return data;
 }
 function openSpotifyLink(){
-  window.open('/api/spotify/login', 'jarvisSpotifyOAuth', 'width=520,height=720');
-  toast('Spotify authorization opened. Complete login, then return here.');
-  setTimeout(() => loadSpotify().catch(()=>{}), 2500);
+  toast('Spotify account linking temporarily disabled for security review.', true);
 }
 
 function bindActions(){
@@ -1049,28 +1049,14 @@ function tickClock(){
 }
 function startWebSocket(){
   const status = $('ws-status');
-  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  try{
-    const ws = new WebSocket(`${proto}://${location.host}/ws/monitor`);
-    state.ws = ws;
-    ws.onopen = () => { if(status){ status.textContent = 'WebSocket Live'; status.className = 'live-dot good'; } };
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      if(data.type !== 'snapshot') return;
-      state.overview = data.overview || state.overview;
-      state.jobs = data.jobs || state.jobs;
-      state.approvals = data.approvals || state.approvals;
-      renderTopbar(); renderAgents(); renderDashboard();
-    };
-    ws.onerror = () => { if(status){ status.textContent = 'Polling'; status.className = 'live-dot warn'; } };
-    ws.onclose = () => { if(status){ status.textContent = 'Polling'; status.className = 'live-dot warn'; } };
-  } catch {
-    if(status){ status.textContent = 'Polling'; status.className = 'live-dot warn'; }
-  }
+  state.ws = null;
+  if(status){ status.textContent = 'Authenticated polling'; status.className = 'live-dot warn'; }
 }
 async function init(){
   hydrateAuth(); makeParticles(); setupMusicBars(); renderTemps(); bindActions(); tickClock();
-  await loadAuthSession(); await window.jarvisWorkspaceProfiles?.load(); await loadThreads(); await loadOperators(); await loadCore(); await loadSpotify();
+  await loadAuthSession(); await loadOperators();
+  if(state.auth?.token){ await window.jarvisWorkspaceProfiles?.load(); await loadThreads(); await loadCore(); await loadSpotify(); }
+  else $('login-overlay')?.classList.remove('hidden');
   if(state.auth?.token)await openThread('main');
   startWebSocket();
   window.jarvisTelemetry?.poll();
@@ -1079,7 +1065,7 @@ async function init(){
   setInterval(()=>window.jarvisProactive?.poll(),10000);
   setInterval(()=>window.jarvisTelemetry?.poll(),4000);
   setInterval(tickClock, 1000);
-  setInterval(() => { if(!state.ws || state.ws.readyState !== WebSocket.OPEN) refreshCurrentPage().catch(() => {}); }, 6000);
-  setInterval(() => loadSpotify().catch(() => {}), 2200);
+  setInterval(() => { if(state.auth?.token) refreshCurrentPage().catch(() => {}); }, 6000);
+  setInterval(() => { if(state.auth?.token) loadSpotify().catch(() => {}); }, 2200);
 }
 window.addEventListener('DOMContentLoaded', () => init().catch(e => toast(e.message || String(e), true)));

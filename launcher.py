@@ -40,8 +40,9 @@ def main():
         return
 
     if args.mode in {"dashboard", "monitor"}:
-        subprocess.run([sys.executable, "dashboard.py", "--host", args.host, "--port", str(args.port)], check=False)
-        return
+        if args.host not in ("127.0.0.1", "localhost"):
+            parser.error("Dashboard is localhost-only.")
+        raise SystemExit(subprocess.call([sys.executable, "dashboard.py", "--host", "127.0.0.1", "--port", str(args.port)]))
 
     if args.mode == "jobs":
         from job_queue import job_summary

@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.38 — Automated System Recovery (candidate)** | Experimental personal AI assistant
+**Core V10.39 — Security & Architecture Audit (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -99,6 +99,10 @@ In **Tasks**, enable proactive guidance for this session. JARVIS checks local si
 ## Automated relay recovery
 
 On the trusted server, replace the foreground relay serve command with `python relay_supervisor.py --port 8765` after stopping the existing relay. Bounded crash restarts; no task replay or automatic repair. See [V10.38 recovery design and tests](V10_38_SYSTEM_RECOVERY.md).
+
+## Dashboard security boundary
+
+The dashboard now requires operator authentication for API access, with shared legacy routes restricted to owner/admin. Use http://127.0.0.1:5000 only. WebSocket monitoring and new Spotify account linking are temporarily disabled; authenticated polling and existing Spotify connections remain. See [V10.39 audit](V10_39_SECURITY_AUDIT.md).
 
 ## Documentation
 

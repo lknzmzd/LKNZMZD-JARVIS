@@ -214,7 +214,9 @@ except Exception:
 
 
 app = Flask(__name__)
-sock = Sock(app) if Sock is not None else None
+sock = None  # Disabled pending authenticated WebSocket redesign.
+from dashboard_boundary import install_boundary
+install_boundary(app, get_session)
 
 
 def _body() -> dict:
@@ -807,9 +809,7 @@ def _operator_from_request() -> dict:
     session = get_session(token) if token else None
     if session:
         return {"name": session.get("name"), "role": session.get("role"), "token": token, "authenticated": True}
-    name = str(body.get("operator") or _query("operator") or get_active_user() or "").strip() or None
-    role = get_identity_role(name) if name else current_operator().get("role", "unknown")
-    return {"name": name, "role": role, "token": None, "authenticated": False}
+    return {"name": None, "role": "unknown", "token": None, "authenticated": False}
 
 
 def _authorize_or_request(action: str, args: dict | None = None):
@@ -1916,14 +1916,12 @@ def api_executions_recent():
 
 @app.route("/")
 def home():
-    ensure_worker_running()
     return render_template("dashboard.html")
 
 
 @app.route("/api/monitor/overview")
 def api_monitor_overview():
     try:
-        ensure_worker_running()
         return _ok(overview=build_monitor_overview(), jobs=job_summary())
     except Exception as exc:
         return _error(str(exc), status_code=500)
@@ -1932,7 +1930,6 @@ def api_monitor_overview():
 @app.route("/api/jobs")
 def api_jobs():
     try:
-        ensure_worker_running()
         return _ok(items=list_jobs(limit=_parse_int(_query("limit", 100), 100)), summary=job_summary())
     except Exception as exc:
         return _error(str(exc), status_code=500)
@@ -2759,7 +2756,7 @@ def api_graph_build_and_execute():
 
 @app.route("/api/auth/operators")
 def api_auth_operators():
-    return _ok(items=list_operator_accounts())
+    return _ok(items=[{"name": item["name"], "role": item["role"]} for item in list_operator_accounts()])
 
 
 @app.route("/api/auth/login", methods=["POST"])
@@ -2769,7 +2766,7 @@ def api_auth_login():
     if not isinstance(name_value, str) or not isinstance(pin, str):
         return _error("name and pin must be text")
     name = name_value.strip()
-    if not name or not pin or len(pin) > 128:
+    if not name or len(name) > 128 or not pin or len(pin) > 128:
         return _error("name and a PIN/passphrase of at most 128 characters are required")
     session = login_operator(name, pin)
     if not session:
@@ -2917,4 +2914,6 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=5000)
     parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
-    app.run(host=args.host, port=args.port, debug=args.debug)
+    if args.host not in ("127.0.0.1", "localhost") or args.debug:
+        parser.error("Dashboard is localhost-only; debug mode is disabled.")
+    app.run(host="127.0.0.1", port=args.port, debug=False, use_reloader=False)

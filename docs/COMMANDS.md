@@ -140,3 +140,7 @@ Sign in, open Tasks and check Enable proactive guidance for this session. Review
 ## Automated relay recovery (V10.38 candidate)
 
 After V10.36 setup, stop the old relay and run `python relay_supervisor.py --port 8765` on the trusted server. Ctrl+C stops the supervisor; persistent failures require manual review. See [recovery design](../V10_38_SYSTEM_RECOVERY.md).
+
+## Dashboard security boundary (V10.39 candidate)
+
+Use the localhost dashboard and sign in. Shared legacy routes require owner/admin. WebSocket monitoring is replaced with authenticated polling; new Spotify linking is temporarily disabled pending OAuth review. See [audit](../V10_39_SECURITY_AUDIT.md).

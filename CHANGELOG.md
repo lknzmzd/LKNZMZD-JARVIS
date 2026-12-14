@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.39 — Security & Architecture Audit (candidate)
+
+Added localhost request perimeter, authenticated legacy API access, owner/admin restriction, role revalidation, response headers, polling-only monitoring and temporary Spotify linking quarantine. [Audit and acceptance](V10_39_SECURITY_AUDIT.md).
+
 ## V10.38 — Automated System Recovery (candidate)
 
 Added isolated foreground relay crash supervisor with bounded jittered restarts, intentional-stop handling and fail-closed startup/restart limits. 20 local supervisor tests passed. [Research, design and limitations](V10_38_SYSTEM_RECOVERY.md).
