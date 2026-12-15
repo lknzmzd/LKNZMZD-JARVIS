@@ -53,6 +53,7 @@ html[data-console-focus=true] #page-dashboard .hud-main{grid-template-rows:auto 
   #page-dashboard .hud-command-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
   #page-dashboard .hud-command-form textarea{grid-column:1/-1;min-height:60px;height:60px;max-height:120px;resize:vertical}
   #page-dashboard .hud-command-form button{height:auto;min-height:38px;white-space:normal;overflow-wrap:anywhere}
+  #page-dashboard .hud-command-form :is(textarea,button){scroll-margin-block:12px}
   #page-dashboard .hud-command-form #clear-terminal{grid-column:auto}
   #page-dashboard .console-toolbar-right label{width:100%;justify-content:space-between}
   #page-dashboard .console-toolbar-right select{max-width:70%}

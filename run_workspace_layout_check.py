@@ -67,11 +67,17 @@ def main():
             assert not page.locator(".hud-footer-bar").is_visible()
             for selector in ("#command-input", '#command-form button[type="submit"]', "#mic-btn"):
                 node = page.locator(selector)
-                node.scroll_into_view_if_needed()
+                # Small screens intentionally scroll. Center the control rather
+                # than relying on edge alignment and fractional scroll rounding.
+                if not wide:
+                    node.evaluate("(el) => el.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'})")
+                else:
+                    node.scroll_into_view_if_needed()
                 rect = node.bounding_box()
                 assert rect is not None and rect["width"] > 0 and rect["height"] > 0, (width, height, selector)
                 assert rect["x"] >= -1 and rect["x"] + rect["width"] <= width + 1, (width, height, selector, rect)
                 assert rect["y"] >= -1 and rect["y"] + rect["height"] <= height + 1, (width, height, selector, rect)
+                assert node.evaluate("(el) => {const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el||el.contains(hit);}") , (width, height, selector, "control obscured")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             assert page.locator(".brand-orb").evaluate("(el) => getComputedStyle(el).animationName") == "none"
             focus.click()
