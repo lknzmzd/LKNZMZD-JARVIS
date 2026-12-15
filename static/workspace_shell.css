@@ -1,0 +1,68 @@
+/* V10.46 shell overrides: preserve the existing cockpit and spatial interfaces. */
+.workspace-dock{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-height:0}
+.workspace-dock-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.workspace-dock-heading button{flex:none}
+.workspace-dock-content{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.workspace-dock-content[hidden]{display:none!important}
+.workspace-dock .top-nav,.workspace-dock .dock-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.workspace-dock .nav-tab,.workspace-dock .dock-actions button{white-space:normal;overflow-wrap:anywhere;min-width:0;min-height:32px;text-align:left;line-height:1.3}
+.workspace-dock .nav-tab[aria-current=page]{border-color:var(--cyan);color:var(--cyan)}
+.workspace-dock .dock-actions{margin-top:5px}
+.workspace-dock .dock-section-label{display:block;color:var(--muted);font-size:10px;margin:9px 0 4px;letter-spacing:.1em}
+.workspace-dock .dock-section-label:first-child{margin-top:0}
+#console-focus{white-space:normal}
+#console-focus[aria-pressed=true]{color:var(--cyan);border-color:var(--cyan)}
+#main-content:focus{outline:none}
+:where(button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #ffbd55;outline-offset:2px}
+html[data-console-focus=true] #page-dashboard .hud-hero-grid,
+html[data-console-focus=true] #page-dashboard .hud-footer-bar{display:none!important}
+html[data-console-focus=true] #page-dashboard .hud-main{grid-template-rows:auto minmax(0,1fr)}
+#page-dashboard .console-toolbar-right{min-width:0}
+#page-dashboard .console-toolbar-right select{max-width:100%;min-width:0}
+#page-dashboard .console-toolbar-right label{min-width:0;max-width:100%;flex-wrap:wrap}
+#page-dashboard .hud-command-form button{min-width:0}
+.topbar .auth-chip{overflow-wrap:anywhere;max-width:100%}
+.topbar .brand-block{min-width:0}
+.topbar .brand-orb{flex:none}
+@media(min-width:1100px) and (min-height:600px){
+  .workspace{grid-template-columns:190px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
+  .workspace[data-launcher-collapsed=true]{grid-template-columns:100px minmax(0,1fr)}
+  .workspace-dock{padding:9px 7px;overflow:hidden}
+  .workspace-dock-heading{flex-wrap:wrap}
+  .workspace-dock .top-nav,.workspace-dock .dock-actions{grid-template-columns:minmax(0,1fr)}
+  .workspace-dock .nav-tab,.workspace-dock .dock-actions button{min-height:34px;padding:8px}
+  .workspace-dock-content{flex:1}
+}
+@media(max-width:1099px),(max-height:599px){
+  .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .workspace-dock{padding:5px 8px;gap:4px}
+  .workspace-dock-content{max-height:32dvh}
+}
+@media(max-width:720px),(max-height:520px){
+  /* A single screen is a desktop goal, not permission to clip controls at zoom or on phones. */
+  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+  .app-shell{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+  .workspace{display:flex;flex-direction:column;overflow:visible;flex:1}
+  .workspace main{overflow:visible}
+  .workspace #page-dashboard.active{height:auto;overflow:visible!important}
+  #page-dashboard .command-center-layout,#page-dashboard .hud-main{height:auto;overflow:visible}
+  #page-dashboard .hud-main{grid-template-rows:auto auto}
+  #page-dashboard .hud-hero-grid,#page-dashboard .hud-footer-bar{display:none!important}
+  #page-dashboard .hud-console-frame{grid-template-rows:auto auto minmax(160px,35dvh) auto;overflow:visible}
+  #page-dashboard .chat-route-bar{display:block;overflow-wrap:anywhere}
+  #page-dashboard .hud-command-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+  #page-dashboard .hud-command-form textarea{grid-column:1/-1;min-height:60px;height:60px;max-height:120px;resize:vertical}
+  #page-dashboard .hud-command-form button{height:auto;min-height:38px;white-space:normal;overflow-wrap:anywhere}
+  #page-dashboard .hud-command-form #clear-terminal{grid-column:auto}
+  #page-dashboard .console-toolbar-right label{width:100%;justify-content:space-between}
+  #page-dashboard .console-toolbar-right select{max-width:70%}
+  .topbar{flex-wrap:wrap;justify-content:flex-start}
+  .topbar .operator-zone{justify-content:flex-start;min-width:0}
+  .cockpit-dialog{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+  .dialog-heading{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  .background-grid,.scanlines,.brand-orb,.brand-orb span,.holo-wrap,.holo-wrap *,
+  .particle-field,.particle-field *,#gesture-orb,#gesture-orb *,#music-bars,#music-bars *,
+  .hud-reactor-stage,.hud-reactor-stage *{animation:none!important;transition:none!important}
+}

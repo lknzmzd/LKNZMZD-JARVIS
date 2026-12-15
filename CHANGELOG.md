@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.46 — Unified Interface & UX (candidate)
+
+Added responsive left workspace rail, collapsible launcher, console focus mode, active-navigation accessibility, reduced-motion styles and layout regression tests. [Interface design](V10_46_INTERFACE.md).
+
 ## V10.45 — Performance & Resource Optimization (candidate)
 
 Added tab-local single-flight read coordination, visibility/busy gating, slower adaptive core/Spotify polling and explicit detailed-page refresh. Deterministic polling budget tests added. [Performance design](V10_45_PERFORMANCE.md).

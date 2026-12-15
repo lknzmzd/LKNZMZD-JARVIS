@@ -42,6 +42,7 @@ function setAuthSession(session){
   state.auth = session || null;
   if(changed){
     dashboardPolls.reset();
+    window.jarvisWorkspaceShell?.reset();
     window.jarvisCouncil?.reset();
     window.jarvisKnowledgeGraph?.reset();
     window.jarvisDiagnostics?.reset();
@@ -664,8 +665,9 @@ async function switchPage(page){
   window.jarvisDocuments?.reset();
   window.jarvisImageAnalysis?.reset();
   window.jarvisHandTracking?.stop();
+  if(!['dashboard','operations','system','network','memory','security','tools','config'].includes(page))return;
   state.page = page;
-  document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+  document.querySelectorAll('.nav-tab').forEach(btn => {const active=btn.dataset.page===page;btn.classList.toggle('active',active);if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
   document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section.id === `page-${page}`));
   await refreshCurrentPage();
 }

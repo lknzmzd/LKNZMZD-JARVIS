@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.45 — Performance & Resource Optimization (candidate)** | Experimental personal AI assistant
+**Core V10.46 — Unified Interface & UX (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -127,6 +127,10 @@ In Memory → Personal Cognitive Memory, acknowledge the displayed fact and filt
 ## Dashboard polling optimization
 
 Core status polls every 15 seconds; Spotify polls every 10 seconds during playback or 30 seconds otherwise. These automatic reads pause while hidden or processing a command. Detailed pages refresh on navigation or Global Refresh rather than being rebuilt every six seconds. See [V10.45 performance design](V10_45_PERFORMANCE.md).
+
+## Responsive workspace shell
+
+Desktop layouts use a left workspace rail; narrower or shorter viewports use a collapsible launcher. Focus console hides the decorative hero/status footer without clearing a conversation. Narrow screens allow vertical scrolling to keep controls reachable. See [V10.46 interface design](V10_46_INTERFACE.md).
 
 ## Documentation
 

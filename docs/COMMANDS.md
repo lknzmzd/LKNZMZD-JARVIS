@@ -168,3 +168,7 @@ Open Memory → Personal Cognitive Memory. Acknowledge the displayed value or fi
 ## Dashboard polling (V10.45 candidate)
 
 Core status refreshes on a 15-second cadence and Spotify on a 10/30-second cadence while the dashboard is visible and not processing commands. Use Global Refresh or navigate to refresh detailed pages. See [performance design](../V10_45_PERFORMANCE.md).
+
+## Workspace shell (V10.46 candidate)
+
+Use the left workspace rail on desktop or Workspace launcher on smaller screens. Focus console toggles the decorative hero and footer; it does not change reasoning mode or permissions. See [interface design](../V10_46_INTERFACE.md).
