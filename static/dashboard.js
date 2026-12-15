@@ -16,6 +16,11 @@ const state = {
   operatorsLoaded: false
 };
 
+const dashboardPolls = createPollGate({
+  token:()=>state.auth?.token, hidden:()=>document.hidden, busy:()=>state.busy,
+  now:()=>performance.now(), controller:()=>new AbortController(),
+  timeout:(fn,ms)=>setTimeout(fn,ms), clearTimeout:id=>clearTimeout(id)
+});
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? '').replace(/[&<>'"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const json = (value) => JSON.stringify(value ?? {}, null, 2);
@@ -36,6 +41,7 @@ function setAuthSession(session){
   const changed = (state.auth?.token || null) !== (session?.token || null);
   state.auth = session || null;
   if(changed){
+    dashboardPolls.reset();
     window.jarvisCouncil?.reset();
     window.jarvisKnowledgeGraph?.reset();
     window.jarvisDiagnostics?.reset();
@@ -448,10 +454,11 @@ function renderCommandCenter(){
 }
 
 
-async function loadCore(){
-  const [health, brain, skills, semantic, overview, jobs, approvals] = await Promise.all([
-    softApi('/api/health'), softApi('/api/brain/status'), softApi('/api/skills/registry'), softApi('/api/memory/semantic?limit=12'), softApi('/api/monitor/overview'), softApi('/api/jobs'), softApi('/api/approvals?limit=20')
-  ]);
+function loadCore(automatic=false){
+  return dashboardPolls.run('core',async(signal,valid)=>{
+  const paths=['/api/health','/api/brain/status','/api/skills/registry','/api/memory/semantic?limit=12','/api/monitor/overview','/api/jobs','/api/approvals?limit=20'];
+  const [health, brain, skills, semantic, overview, jobs, approvals] = await Promise.all(paths.map(path=>softApi(path,{signal})));
+  if(!valid())return;
   state.health = health.ok === false ? null : health;
   state.brain = brain.status || null;
   state.skills = skills.registry || null;
@@ -460,6 +467,7 @@ async function loadCore(){
   state.jobs = jobs.items || overview.jobs?.recent || [];
   state.approvals = approvals.items || [];
   renderTopbar(); renderAgents(); renderDashboard(); renderCommandCenter(); renderTemps();
+  },{automatic,interval:15000,timeout:30000});
 }
 
 async function loadSystemPage(){
@@ -636,7 +644,10 @@ async function loadConfigPage(){
 }
 
 async function refreshCurrentPage(){
+  const token=state.auth?.token;
+  if(!token)return;
   await loadCore();
+  if(state.auth?.token!==token)return;
   if(state.page === 'system') await loadSystemPage();
   if(state.page === 'network') await loadNetworkPage();
   if(state.page === 'memory') await loadMemoryPage();
@@ -948,11 +959,14 @@ function updateMusicVisuals(status){
     });
   }
 }
-async function loadSpotify(){
-  const data = await softApi('/api/spotify/status');
-  if(data.ok === false){ updateMusicVisuals(null); return data; }
-  updateMusicVisuals(data.status);
-  return data;
+function loadSpotify(automatic=false){
+  const interval=state.spotify?.visualizer?.is_playing?10000:30000;
+  return dashboardPolls.run('spotify',async(signal,valid)=>{
+    const data=await softApi('/api/spotify/status',{signal});
+    if(!valid())return;
+    if(data.ok===false){updateMusicVisuals(null);return;}
+    updateMusicVisuals(data.status);
+  },{automatic,interval,timeout:45000});
 }
 async function spotifyControlAction(action){
   if(action === 'resume' || action === 'play'){
@@ -1082,7 +1096,8 @@ async function init(){
   setInterval(()=>window.jarvisProactive?.poll(),10000);
   setInterval(()=>window.jarvisTelemetry?.poll(),4000);
   setInterval(tickClock, 1000);
-  setInterval(() => { if(state.auth?.token) refreshCurrentPage().catch(() => {}); }, 6000);
-  setInterval(() => { if(state.auth?.token) loadSpotify().catch(() => {}); }, 2200);
+  const pollVisible=()=>{void loadCore(true).catch(()=>{});void loadSpotify(true).catch(()=>{});};
+  setInterval(pollVisible,5000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollVisible();});
 }
 window.addEventListener('DOMContentLoaded', () => init().catch(e => toast(e.message || String(e), true)));

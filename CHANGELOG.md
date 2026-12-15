@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.45 — Performance & Resource Optimization (candidate)
+
+Added tab-local single-flight read coordination, visibility/busy gating, slower adaptive core/Spotify polling and explicit detailed-page refresh. Deterministic polling budget tests added. [Performance design](V10_45_PERFORMANCE.md).
+
 ## V10.44 — Advanced Memory Architecture (candidate)
 
 Added operator-scoped revision-aware memory acknowledgments, review freshness and a review queue, with logical cleanup and real API regression tests. [Design and limits](V10_44_MEMORY_ARCHITECTURE.md).

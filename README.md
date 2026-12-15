@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.44 — Advanced Memory Architecture (candidate)** | Experimental personal AI assistant
+**Core V10.45 — Performance & Resource Optimization (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -123,6 +123,10 @@ In Agent Council choose **Single pass** (one NVIDIA request) or **Specialist + c
 ## Personal memory review
 
 In Memory → Personal Cognitive Memory, acknowledge the displayed fact and filter for facts that need review. Changed values invalidate prior acknowledgments; age-based reminders do not certify truth. See [V10.44 memory architecture](V10_44_MEMORY_ARCHITECTURE.md).
+
+## Dashboard polling optimization
+
+Core status polls every 15 seconds; Spotify polls every 10 seconds during playback or 30 seconds otherwise. These automatic reads pause while hidden or processing a command. Detailed pages refresh on navigation or Global Refresh rather than being rebuilt every six seconds. See [V10.45 performance design](V10_45_PERFORMANCE.md).
 
 ## Documentation
 

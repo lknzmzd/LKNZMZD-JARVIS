@@ -164,3 +164,7 @@ Open Agent Council, choose Single pass (one NVIDIA request) or Specialist + crit
 ## Memory review (V10.44 candidate)
 
 Open Memory → Personal Cognitive Memory. Acknowledge the displayed value or filter for facts needing review. Acknowledgment is not external verification. Changed values require a fresh review; see [memory architecture](../V10_44_MEMORY_ARCHITECTURE.md).
+
+## Dashboard polling (V10.45 candidate)
+
+Core status refreshes on a 15-second cadence and Spotify on a 10/30-second cadence while the dashboard is visible and not processing commands. Use Global Refresh or navigate to refresh detailed pages. See [performance design](../V10_45_PERFORMANCE.md).
