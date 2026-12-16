@@ -41,3 +41,7 @@ Run `python -m pip check` and `python deployment.py check`. Use the [deployment 
 ## V11.0 RC1 startup
 
 The supported dashboard CLI reads literal .env defaults before importing runtime modules; process environment wins. Use literal safety flag values, simulation enabled, hardware/door unlock/servo disabled and dangerous-action confirmation enabled. The launcher uses the repository root as its working directory. Imports or other entry points are not covered by the dashboard startup guard. See [release acceptance](../V11_0_RC1.md).
+
+## RC3 upgrade
+
+Stop all JARVIS processes before updating; existing account credentials remain. Sign in again after upgrade. The old operator_sessions.json file is ignored but remains private; never commit or restore it into an older executable release. The new auth_sessions.sqlite3 is intentionally excluded from personal recovery staging.

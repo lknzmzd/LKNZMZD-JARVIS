@@ -30,10 +30,7 @@ def main():
         accounts[name] = {'name': name, 'role': 'owner'}
     accounts[name]['pin_hash'] = auth._secure_pin_hash(pin)
     auth.save_operator_auth(data)
-    sessions = auth._load_sessions()
-    actual_name = str(accounts[name].get('name') or name).casefold()
-    sessions['sessions'] = [s for s in sessions.get('sessions',[]) if str(s.get('name','')).casefold() != actual_name]
-    auth._save_sessions(sessions)
+    auth.revoke_operator_sessions(accounts[name].get('name') or name)
     print('Credentials updated and existing sessions for this account revoked. Restart JARVIS and sign in.')
 
 

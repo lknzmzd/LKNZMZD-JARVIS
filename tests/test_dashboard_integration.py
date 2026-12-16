@@ -139,3 +139,17 @@ def test_real_login_admission(client,monkeypatch):
     assert response.status_code==429 and response.headers["Retry-After"]=="60"
     now[0]=60
     assert login(client,"test-owner")
+
+
+def test_real_session_response_is_private(client):
+    owner=login(client,"test-owner")
+    guest=login(client,"test-guest")
+    response=client.get("/api/auth/session",headers=guest)
+    assert response.status_code==200
+    assert response.json["session"]["name"]=="test-guest"
+    assert "test-owner" not in response.get_data(as_text=True)
+    assert "credential_tag" not in response.get_data(as_text=True)
+    assert "token_digest" not in response.get_data(as_text=True)
+    assert client.post("/api/auth/logout",headers=owner).status_code==200
+    assert client.get("/api/auth/session",headers=owner).status_code==401
+    assert client.get("/api/auth/session",headers=guest).status_code==200

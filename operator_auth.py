@@ -6,6 +6,8 @@ import os
 import secrets
 import time
 import hmac
+import sqlite3
+from auth_session_store import SessionStore, SessionCapacity
 from typing import Any, Dict, List, Optional
 
 from identity_manager import get_identity, list_identities, get_identity_role
@@ -14,7 +16,8 @@ from events import emit_event
 
 DATA_DIR = "data"
 AUTH_FILE = os.path.join(DATA_DIR, "operators_auth.json")
-SESSIONS_FILE = os.path.join(DATA_DIR, "operator_sessions.json")
+SESSION_DB = os.path.join(DATA_DIR, "auth_sessions.sqlite3")
+# Legacy operator_sessions.json is intentionally never read in RC3.
 SESSION_TTL_S = 60 * 60 * 12
 
 
@@ -118,21 +121,36 @@ def list_operator_accounts() -> List[Dict[str, Any]]:
     return sorted(items, key=lambda x: (x.get('role', ''), x.get('name', '')))
 
 
-def _load_sessions() -> Dict[str, Any]:
-    return _load_json(SESSIONS_FILE, {'sessions': [], 'meta': {}})
+def _session_store():
+    return SessionStore(SESSION_DB)
 
 
-def _save_sessions(data: Dict[str, Any]) -> None:
-    data.setdefault('meta', {})
-    data['meta']['updated_at'] = _now_ts()
-    data['meta']['updated_at_iso'] = _now_iso()
-    _save_json(SESSIONS_FILE, data)
+def _credential_tag(account):
+    stored=account.get("pin_hash") if isinstance(account,dict) else None
+    if not isinstance(stored,str) or not stored.startswith("pbkdf2_sha256$"):
+        return None
+    return hashlib.sha256(stored.encode("utf-8")).hexdigest()
 
 
-def _prune_sessions(data: Dict[str, Any]) -> Dict[str, Any]:
-    now = _now_ts()
-    data['sessions'] = [s for s in data.get('sessions', []) if float(s.get('expires_at', 0)) > now and s.get('status') == 'active']
-    return data
+def _valid_row(row, accounts):
+    current=accounts.get(row["owner"])
+    tag=_credential_tag(current)
+    return bool(tag and hmac.compare_digest(tag,row["credential_tag"])
+                and str(current.get("name") or row["owner"]).strip().lower()==row["owner"]
+                and get_identity_role(row["name"])==row["role"]
+                and row["role"] in ("owner","admin","resident","guest","temporary_visitor"))
+
+
+def _public_session(row, token=None):
+    value={k:row[k] for k in ("name","role","created_at","created_at_iso","expires_at")}
+    value["status"]="active"
+    if token is not None:
+        value["token"]=token
+    return value
+
+
+def revoke_operator_sessions(name):
+    return _session_store().revoke_owner(str(name).strip().lower())
 
 
 def login_operator(name: str, pin: str) -> Optional[Dict[str, Any]]:
@@ -145,6 +163,10 @@ def login_operator(name: str, pin: str) -> Optional[Dict[str, Any]]:
     if not str(acct.get('pin_hash') or '').startswith('pbkdf2_sha256$') or not _verify_pin(pin, acct.get('pin_hash')):
         emit_event('operator.login_failed', {'name': name}, source='dashboard', level='warning')
         return None
+    tag = _credential_tag(acct)
+    current = load_operator_auth().get('operators',{}).get(key)
+    if tag is None or tag != _credential_tag(current) or get_identity_role(name) != role:
+        return None
     token = secrets.token_urlsafe(24)
     session = {
         'token': token,
@@ -155,43 +177,47 @@ def login_operator(name: str, pin: str) -> Optional[Dict[str, Any]]:
         'expires_at': _now_ts() + SESSION_TTL_S,
         'status': 'active',
     }
-    sessions = _prune_sessions(_load_sessions())
-    sessions.setdefault('sessions', []).append(session)
-    _save_sessions(sessions)
+    _session_store().issue(session,key,tag)
     start_user_session(session['name'], source='auth_login')
     emit_event('operator.login', {'name': session['name'], 'role': session['role']}, source='dashboard')
     return session
 
 
 def get_session(token: str) -> Optional[Dict[str, Any]]:
-    if not token:
+    try:
+        store=_session_store()
+        row=store.lookup(token,_now_ts())
+        if row is None:
+            return None
+        if not _valid_row(row,load_operator_auth().get("operators",{})):
+            store.revoke_digest(row["token_digest"])
+            return None
+        return _public_session(row,token)
+    except (sqlite3.Error,OSError,ValueError,TypeError,KeyError,AttributeError):
+        # A storage or identity failure must not grant access.
         return None
-    sessions = _prune_sessions(_load_sessions())
-    for session in sessions.get('sessions', []):
-        if session.get('token') == token:
-            role = get_identity_role(session.get('name') or '')
-            if role in ('inactive','unknown') or role != session.get('role'):
-                return None
-            return session
-    return None
 
 
 def logout_operator(token: str) -> bool:
-    sessions = _load_sessions()
-    changed = False
-    for session in sessions.get('sessions', []):
-        if session.get('token') == token and session.get('status') == 'active':
-            session['status'] = 'closed'
-            session['expires_at'] = _now_ts()
-            changed = True
-            emit_event('operator.logout', {'name': session.get('name')}, source='dashboard')
-            break
-    if changed:
-        _save_sessions(sessions)
-    return changed
+    session=get_session(token)
+    if not session:
+        return False
+    if not _session_store().revoke(token):
+        return False
+    emit_event("operator.logout",{"name":session["name"]},source="dashboard")
+    return True
 
 
 def session_summary() -> Dict[str, Any]:
-    sessions = _prune_sessions(_load_sessions())
-    active = sessions.get('sessions', [])
-    return {'count': len(active), 'items': [{k:v for k,v in item.items() if k != 'token'} for item in active[-10:]]}
+    try:
+        store=_session_store()
+        accounts=load_operator_auth().get("operators",{})
+        active=[]
+        for row in store.active(_now_ts()):
+            if _valid_row(row,accounts):
+                active.append(_public_session(row))
+            else:
+                store.revoke_digest(row["token_digest"])
+        return {"count":len(active),"items":active[:10],"available":True}
+    except (sqlite3.Error,OSError,ValueError,TypeError,KeyError,AttributeError):
+        return {"count":0,"items":[],"available":False}

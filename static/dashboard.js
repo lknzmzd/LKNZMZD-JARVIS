@@ -867,7 +867,8 @@ async function loginOperator(name, pin){
 }
 async function logoutOperator(){
   if(!state.auth?.token){ setAuthSession(null); return; }
-  await softApi('/api/auth/logout', {method:'POST'});
+  const result=await softApi('/api/auth/logout', {method:'POST'});
+  if(result.ok===false&&state.auth?.token){toast('Logout could not be confirmed. Retry or stop JARVIS.',true);return;}
   setAuthSession(null);
   location.reload();
 }

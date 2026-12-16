@@ -6,6 +6,8 @@ if __name__ == "__main__":
 import argparse
 from release_info import release_info
 from login_gate import LoginGate, LoginBusy
+from auth_session_store import SessionCapacity
+import sqlite3
 login_gate = LoginGate()
 import json
 import os
@@ -2757,6 +2759,8 @@ def api_auth_login():
         response = jsonify(ok=False,error=str(exc))
         response.headers["Retry-After"] = str(exc.retry_after)
         return response, 429
+    except (SessionCapacity,sqlite3.Error,OSError):
+        return _error("Local session storage unavailable or at capacity.",status_code=503)
     if not session:
         return _error("Invalid credentials", status_code=403)
     return _ok(session=session, capabilities=operator_capabilities(session.get("name")))
@@ -2767,8 +2771,11 @@ def api_auth_logout():
     token = str(request.headers.get("X-Operator-Token", "")).strip()
     if not token:
         return _error("Missing operator token", status_code=400)
-    if not logout_operator(token):
-        return _error("Session not found", status_code=404)
+    try:
+        if not logout_operator(token):
+            return _error("Session not found", status_code=404)
+    except (sqlite3.Error,OSError):
+        return _error("Session storage unavailable.",status_code=503)
     return _ok(logged_out=True)
 
 
@@ -2777,8 +2784,10 @@ def api_auth_session():
     token = str(request.headers.get("X-Operator-Token", "")).strip()
     session = get_session(token) if token else None
     if not session:
-        return _ok(session=None, summary=auth_session_summary())
-    return _ok(session=session, summary=auth_session_summary())
+        return _error("Sign in required.",status_code=401)
+    # This endpoint reports only the requesting session; owner/admin can inspect
+    # aggregate status through the existing restricted network endpoint.
+    return _ok(session=session)
 
 
 @app.route("/api/events/replay")

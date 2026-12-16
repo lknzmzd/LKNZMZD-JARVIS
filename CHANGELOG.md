@@ -1,5 +1,9 @@
 # Changelog
 
+## V11.0 RC3 — Session Reliability & Release Hardening
+
+Transactional local dashboard sessions, token digests, credential-change revocation, per-account capacity and private session responses. Existing credentials retained; old session tokens invalidated. [Release notes](V11_0_RC3.md).
+
 ## V11.0 RC2 — Integration & Operational Acceptance
 
 Bounded dashboard login admission and payload size, plus disposable real-process HTTP acceptance on Windows and Linux. [Acceptance](V11_0_RC2.md).

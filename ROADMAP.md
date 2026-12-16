@@ -12,3 +12,5 @@ V11.0 RC1 consolidates V10.38–V10.47. The preceding V10.47 automated workflow 
 No background surveillance, broad auto-approval or autonomous self-modification is a release commitment.
 
 RC2 extends the release candidate with bounded local login admission and actual CLI HTTP acceptance. See [RC2](V11_0_RC2.md). Stable release remains conditional on manual acceptance and independent security review.
+
+RC3 hardens dashboard session persistence and revocation. Stable release still requires its own CI and manual operational/security acceptance; camera/room features remain separate.

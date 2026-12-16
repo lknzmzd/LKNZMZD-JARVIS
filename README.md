@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V11.0 RC2 — Unified JARVIS Intelligence Platform (release candidate)** | Experimental personal AI assistant
+**Core V11.0 RC3 — Unified JARVIS Intelligence Platform (release candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -143,6 +143,10 @@ Run `python launcher.py --version` or `python launcher.py release` for the canon
 ## RC2 operational acceptance
 
 The local login endpoint limits credential checks to eight per rolling minute per dashboard process, with a single check in flight. A disposable CLI HTTP acceptance check runs in Windows/Linux CI. See [RC2 acceptance](V11_0_RC2.md). Local login limits are not a production authentication service.
+
+## RC3 session reliability
+
+Stop all old JARVIS processes before upgrading. Existing accounts and PINs remain; sign in again because old JSON session tokens are no longer accepted. Dashboard sessions now use transactional SQLite with token digests and credential-change checks. See [RC3 release notes](V11_0_RC3.md). Do not downgrade into the old JSON session implementation.
 
 ## Documentation
 
