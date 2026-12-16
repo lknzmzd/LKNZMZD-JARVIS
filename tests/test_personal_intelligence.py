@@ -185,11 +185,36 @@ def test_remote_model_rejected(monkeypatch):
         mock.post.assert_not_called()
 
 
-def test_no_token_in_session_summary():
-    with patch.object(operator_auth,'_load_sessions',return_value={'sessions':[{'token':'secret','name':'Alex','status':'active','expires_at':99999999999}]}):
-        result=operator_auth.session_summary()
-        assert 'token' not in result['items'][0]
-        assert 'secret' not in json.dumps(result)
+def test_no_token_in_session_summary(tmp_path, monkeypatch):
+    # Exercise the actual RC3 SQLite store and credential validation instead
+    # of mocking the removed legacy JSON loader.
+    from identity_manager import add_identity
+    from auth_session_store import token_digest
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(operator_auth, "emit_event", MagicMock())
+    monkeypatch.setattr(operator_auth, "start_user_session", MagicMock())
+    add_identity("Alex", "owner")
+    data = operator_auth.load_operator_auth()
+    pin = "Synthetic-summary-passphrase-42"
+    stored = operator_auth._secure_pin_hash(pin)
+    data["operators"]["alex"]["pin_hash"] = stored
+    operator_auth.save_operator_auth(data)
+    session = operator_auth.login_operator("Alex", pin)
+    assert session is not None
+    token = session["token"]
+    assert operator_auth.get_session(token) == session
+    result = operator_auth.session_summary()
+    assert result["available"] is True
+    assert result["count"] == 1
+    assert len(result["items"]) == 1
+    item = result["items"][0]
+    assert item == {k: v for k, v in session.items() if k != "token"}
+    encoded = json.dumps(result)
+    for private in (token, token_digest(token), stored,
+                    operator_auth._credential_tag(data["operators"]["alex"])):
+        assert private not in encoded
+    assert operator_auth.logout_operator(token)
+    assert operator_auth.session_summary()["count"] == 0
 
 
 def test_new_pin_and_legacy_compatibility():
