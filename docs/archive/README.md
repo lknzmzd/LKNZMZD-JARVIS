@@ -1,0 +1,14 @@
+# Historical setup and hotfix archive
+
+Superseded material, retained for traceability. Do not follow old commands as current installation instructions; see [Installation](../INSTALLATION.md).
+
+- [DASHBOARD_V10_2_NOTES.md](DASHBOARD_V10_2_NOTES.md)
+- [DASHBOARD_V10_2.md](DASHBOARD_V10_2.md)
+- [HOTFIX_V10_1.md](HOTFIX_V10_1.md)
+- [IDENTITY_HOTFIX_README.txt](IDENTITY_HOTFIX_README.txt)
+- [NVIDIA_CAMERA_HOTFIX_README.txt](NVIDIA_CAMERA_HOTFIX_README.txt)
+- [OBJECT_MEMORY_HOTFIX_README.txt](OBJECT_MEMORY_HOTFIX_README.txt)
+- [README_START.md](README_START.md)
+- [REPOSITORY_COMPARISON_V10_12.md](REPOSITORY_COMPARISON_V10_12.md)
+- [UPGRADE_NOTES.md](UPGRADE_NOTES.md)
+- [VISION_RECOVERY_README.txt](VISION_RECOVERY_README.txt)

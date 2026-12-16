@@ -9,7 +9,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - NVIDIA Nemotron 3 Ultra reasoning and optional OpenAI text fallback.
 - NVIDIA Nemotron 3.5 Super VL camera analysis (explicit opt-in; images leave the device).
 - Optional Ollama local chat with no automatic cloud fallback in local-chat mode.
-- Offline AI workspace with installed-model discovery, local document answers and inference metrics; requires local-only Ollama configuration. See [V10.25 candidate notes](V10_25_OFFLINE_INTELLIGENCE.md).
+- Offline AI workspace with installed-model discovery, local document answers and inference metrics; requires local-only Ollama configuration. See [V10.25 candidate notes](docs/releases/v10/V10_25_OFFLINE_INTELLIGENCE.md).
 - Operator-scoped SQLite facts, conversation history, memory revisions, profile fields and bounded relationship search.
 - Named conversations, approved response styles, streaming in cloud-chat mode and formatted code.
 - Flask HUD, authenticated status polling, command console and separate Operations view.
@@ -74,83 +74,87 @@ python launcher.py reminder-status
 python launcher.py reminder-stop
 ```
 
-Each command prompts for your existing local operator credentials. Run status or stop from a separate terminal while the worker is running. See [V10.32 service management](V10_32_SERVICE_MANAGEMENT.md) and [V10.31 delivery reliability](V10_31_REMINDER_RELIABILITY.md). Runtime and Windows acceptance remain pending for these candidates.
+Each command prompts for your existing local operator credentials. Run status or stop from a separate terminal while the worker is running. See [V10.32 service management](docs/releases/v10/V10_32_SERVICE_MANAGEMENT.md) and [V10.31 delivery reliability](docs/releases/v10/V10_31_REMINDER_RELIABILITY.md). Runtime and Windows acceptance remain pending for these candidates.
 
 ## Personal daily briefing
 
-Sign in, open **Tasks → Daily briefing** to review local priorities and service status. No cloud requests or automatic execution. See [V10.33 release notes](V10_33_DAILY_BRIEFING.md).
+Sign in, open **Tasks → Daily briefing** to review local priorities and service status. No cloud requests or automatic execution. See [V10.33 release notes](docs/releases/v10/V10_33_DAILY_BRIEFING.md).
 
 ## Context-aware guidance
 
-In **Tasks**, select a context mode and click **Daily briefing & guidance**. High-severity issues remain prioritized, with explicit reasons and missing-data indicators. See [V10.34 release notes](V10_34_CONTEXT_GUIDANCE.md).
+In **Tasks**, select a context mode and click **Daily briefing & guidance**. High-severity issues remain prioritized, with explicit reasons and missing-data indicators. See [V10.34 release notes](docs/releases/v10/V10_34_CONTEXT_GUIDANCE.md).
 
 ## Secure task transfer
 
-Use `python device_sync.py export tasks.jarvis-sync` on the source and `python device_sync.py preview tasks.jarvis-sync` followed by `python device_sync.py import tasks.jarvis-sync` on the destination. Each requires local authentication and a separate strong transfer passphrase. See [V10.35 release notes](V10_35_DEVICE_SYNC.md) for limitations.
+Use `python device_sync.py export tasks.jarvis-sync` on the source and `python device_sync.py preview tasks.jarvis-sync` followed by `python device_sync.py import tasks.jarvis-sync` on the destination. Each requires local authentication and a separate strong transfer passphrase. See [V10.35 release notes](docs/releases/v10/V10_35_DEVICE_SYNC.md) for limitations.
 
 ## Central server relay
 
-Use the separate `sync_relay.py` and `relay_client.py` utilities to transfer encrypted task bundles through a private SSH tunnel. Do not expose the dashboard or relay directly to the network. See [V10.36 server setup](V10_36_SERVER_RELAY.md).
+Use the separate `sync_relay.py` and `relay_client.py` utilities to transfer encrypted task bundles through a private SSH tunnel. Do not expose the dashboard or relay directly to the network. See [V10.36 server setup](docs/releases/v10/V10_36_SERVER_RELAY.md).
 
 ## Proactive intelligence
 
-In **Tasks**, enable proactive guidance for this session. JARVIS checks local signals while the dashboard is visible, with bounded notification frequency. See [V10.37 release notes](V10_37_PROACTIVE_INTELLIGENCE.md).
+In **Tasks**, enable proactive guidance for this session. JARVIS checks local signals while the dashboard is visible, with bounded notification frequency. See [V10.37 release notes](docs/releases/v10/V10_37_PROACTIVE_INTELLIGENCE.md).
 
 ## Automated relay recovery
 
-On the trusted server, replace the foreground relay serve command with `python relay_supervisor.py --port 8765` after stopping the existing relay. Bounded crash restarts; no task replay or automatic repair. See [V10.38 recovery design and tests](V10_38_SYSTEM_RECOVERY.md).
+On the trusted server, replace the foreground relay serve command with `python relay_supervisor.py --port 8765` after stopping the existing relay. Bounded crash restarts; no task replay or automatic repair. See [V10.38 recovery design and tests](docs/releases/v10/V10_38_SYSTEM_RECOVERY.md).
 
 ## Dashboard security boundary
 
-The dashboard now requires operator authentication for API access, with shared legacy routes restricted to owner/admin. Use http://127.0.0.1:5000 only. WebSocket monitoring and new Spotify account linking are temporarily disabled; authenticated polling and existing Spotify connections remain. See [V10.39 audit](V10_39_SECURITY_AUDIT.md).
+The dashboard now requires operator authentication for API access, with shared legacy routes restricted to owner/admin. Use http://127.0.0.1:5000 only. WebSocket monitoring and new Spotify account linking are temporarily disabled; authenticated polling and existing Spotify connections remain. See [V10.39 audit](docs/releases/v10/V10_39_SECURITY_AUDIT.md).
 
 ## Legacy job execution isolation
 
-Legacy queued device actions are disabled pending a per-action authorization redesign. Existing job history remains readable without replay or modification. Interrupted jobs display unknown outcomes; previously queued jobs display quarantined. The old quick-action and emergency queue buttons are disabled, not physical safety controls. Personal tasks, planning and reminder workers are separate. See [V10.40 release notes](V10_40_LEGACY_ISOLATION.md).
+Legacy queued device actions are disabled pending a per-action authorization redesign. Existing job history remains readable without replay or modification. Interrupted jobs display unknown outcomes; previously queued jobs display quarantined. The old quick-action and emergency queue buttons are disabled, not physical safety controls. Personal tasks, planning and reminder workers are separate. See [V10.40 release notes](docs/releases/v10/V10_40_LEGACY_ISOLATION.md).
 
 ## Full regression
 
-Use a disposable clean checkout (not a live JARVIS installation) with no real credentials or runtime data. Run `python -m pytest -q tests` and `python run_browser_tests.py`. CI now discovers the complete Python and JavaScript test collections on Windows and Linux. See [V10.41 verification scope](V10_41_FULL_REGRESSION.md).
+Use a disposable clean checkout (not a live JARVIS installation) with no real credentials or runtime data. Run `python -m pytest -q tests` and `python run_browser_tests.py`. CI now discovers the complete Python and JavaScript test collections on Windows and Linux. See [V10.41 verification scope](docs/releases/v10/V10_41_FULL_REGRESSION.md).
 
 ## Continuous additive task synchronization
 
-On each laptop with a verified SSH tunnel to the private relay, run `python continuous_sync.py`, authenticate and explicitly authorize sharing current task records. New IDs synchronize automatically; conflicting edits stop the worker and deletions remain local. See [V10.42 design and limitations](V10_42_CONTINUOUS_SYNC.md).
+On each laptop with a verified SSH tunnel to the private relay, run `python continuous_sync.py`, authenticate and explicitly authorize sharing current task records. New IDs synchronize automatically; conflicting edits stop the worker and deletions remain local. See [V10.42 design and limitations](docs/releases/v10/V10_42_CONTINUOUS_SYNC.md).
 
 ## Agent reasoning modes
 
-In Agent Council choose **Single pass** (one NVIDIA request) or **Specialist + critic** (up to two). Each requires explicit consent; changing mode clears consent. Results show call count and elapsed time, not an accuracy score. General successful answers no longer build a full legacy context snapshot. See [V10.43 evaluation design](V10_43_AGENT_OPTIMIZATION.md).
+In Agent Council choose **Single pass** (one NVIDIA request) or **Specialist + critic** (up to two). Each requires explicit consent; changing mode clears consent. Results show call count and elapsed time, not an accuracy score. General successful answers no longer build a full legacy context snapshot. See [V10.43 evaluation design](docs/releases/v10/V10_43_AGENT_OPTIMIZATION.md).
 
 ## Personal memory review
 
-In Memory → Personal Cognitive Memory, acknowledge the displayed fact and filter for facts that need review. Changed values invalidate prior acknowledgments; age-based reminders do not certify truth. See [V10.44 memory architecture](V10_44_MEMORY_ARCHITECTURE.md).
+In Memory → Personal Cognitive Memory, acknowledge the displayed fact and filter for facts that need review. Changed values invalidate prior acknowledgments; age-based reminders do not certify truth. See [V10.44 memory architecture](docs/releases/v10/V10_44_MEMORY_ARCHITECTURE.md).
 
 ## Dashboard polling optimization
 
-Core status polls every 15 seconds; Spotify polls every 10 seconds during playback or 30 seconds otherwise. These automatic reads pause while hidden or processing a command. Detailed pages refresh on navigation or Global Refresh rather than being rebuilt every six seconds. See [V10.45 performance design](V10_45_PERFORMANCE.md).
+Core status polls every 15 seconds; Spotify polls every 10 seconds during playback or 30 seconds otherwise. These automatic reads pause while hidden or processing a command. Detailed pages refresh on navigation or Global Refresh rather than being rebuilt every six seconds. See [V10.45 performance design](docs/releases/v10/V10_45_PERFORMANCE.md).
 
 ## Responsive workspace shell
 
-Desktop layouts use a left workspace rail; narrower or shorter viewports use a collapsible launcher. Focus console hides the decorative hero/status footer without clearing a conversation. Narrow screens allow vertical scrolling to keep controls reachable. See [V10.46 interface design](V10_46_INTERFACE.md).
+Desktop layouts use a left workspace rail; narrower or shorter viewports use a collapsible launcher. Focus console hides the decorative hero/status footer without clearing a conversation. Narrow screens allow vertical scrolling to keep controls reachable. See [V10.46 interface design](docs/releases/v10/V10_46_INTERFACE.md).
 
 ## Deployment readiness and recovery rehearsal
 
-Run `python -m pip check` and `python deployment.py check` before deployment. The local backup/verify/stage utility snapshots supported personal SQLite stores into private directories outside the repository; no live restore. See [V10.47 deployment acceptance](V10_47_DEPLOYMENT.md).
+Run `python -m pip check` and `python deployment.py check` before deployment. The local backup/verify/stage utility snapshots supported personal SQLite stores into private directories outside the repository; no live restore. See [V10.47 deployment acceptance](docs/releases/v10/V10_47_DEPLOYMENT.md).
 
 ## V11.0 release candidate
 
-Run `python launcher.py --version` or `python launcher.py release` for the canonical release identity. The supported dashboard entry point validates conservative startup flags before runtime imports and remains localhost-only. The status UI accurately reports polling, not active WebSocket service. See [V11.0 RC1 acceptance](V11_0_RC1.md); a release candidate is not a production certification.
+Run `python launcher.py --version` or `python launcher.py release` for the canonical release identity. The supported dashboard entry point validates conservative startup flags before runtime imports and remains localhost-only. The status UI accurately reports polling, not active WebSocket service. See [V11.0 RC1 acceptance](docs/releases/v11/V11_0_RC1.md); a release candidate is not a production certification.
 
 ## RC2 operational acceptance
 
-The local login endpoint limits credential checks to eight per rolling minute per dashboard process, with a single check in flight. A disposable CLI HTTP acceptance check runs in Windows/Linux CI. See [RC2 acceptance](V11_0_RC2.md). Local login limits are not a production authentication service.
+The local login endpoint limits credential checks to eight per rolling minute per dashboard process, with a single check in flight. A disposable CLI HTTP acceptance check runs in Windows/Linux CI. See [RC2 acceptance](docs/releases/v11/V11_0_RC2.md). Local login limits are not a production authentication service.
 
 ## RC3 session reliability
 
-Stop all old JARVIS processes before upgrading. Existing accounts and PINs remain; sign in again because old JSON session tokens are no longer accepted. Dashboard sessions now use transactional SQLite with token digests and credential-change checks. See [RC3 release notes](V11_0_RC3.md). Do not downgrade into the old JSON session implementation.
+Stop all old JARVIS processes before upgrading. Existing accounts and PINs remain; sign in again because old JSON session tokens are no longer accepted. Dashboard sessions now use transactional SQLite with token digests and credential-change checks. See [RC3 release notes](docs/releases/v11/V11_0_RC3.md). Do not downgrade into the old JSON session implementation.
 
 ## Electronics Intelligence Workbench
 
-Open Electronics lab to identify parts from an approved NVIDIA image, confirm ESP32 hardware, select a conditional project, copy a starter Arduino sketch and prepare a local debugging draft from serial output. The first recipes support confirmed ESP32-C3 SuperMini/ESP32-CAM serial diagnostics and an explicitly gated C3 unloaded servo center test. No automatic firmware execution. See [workbench design and limitations](V11_1_ELECTRONICS.md).
+Open Electronics lab to identify parts from an approved NVIDIA image, confirm ESP32 hardware, select a conditional project, copy a starter Arduino sketch and prepare a local debugging draft from serial output. The first recipes support confirmed ESP32-C3 SuperMini/ESP32-CAM serial diagnostics and an explicitly gated C3 unloaded servo center test. No automatic firmware execution. See [workbench design and limitations](docs/releases/v11/V11_1_ELECTRONICS.md).
+
+## Repository layout
+
+Historical release notes live under `docs/releases/`; superseded setup notes and hotfix documents live under `docs/archive/`. Start with the [documentation index](docs/README.md) or [repository structure guide](docs/REPOSITORY_STRUCTURE.md). Runtime Python modules and existing CLI entry points remain at the root until a separately validated package migration.
 
 ## Documentation
 
@@ -172,7 +176,7 @@ python -m pip install pytest
 python -m pytest -q tests
 ```
 
-The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.24 release notes](V10_24_AGENT_COUNCIL.md) , [V10.25 release notes](V10_25_OFFLINE_INTELLIGENCE.md) , [V10.26 release notes](V10_26_SYSTEM_DIAGNOSTICS.md) , [V10.27 release notes](V10_27_KNOWLEDGE_GRAPH.md) , [V10.28 release notes](V10_28_SEMANTIC_RETRIEVAL.md) , [V10.29 release notes](V10_29_INTELLIGENT_PLANNING.md), [V10.30 release notes](V10_30_BACKGROUND_REMINDERS.md), [V10.31 release notes](V10_31_REMINDER_RELIABILITY.md), [V10.32 release notes](V10_32_SERVICE_MANAGEMENT.md), [V10.33 release notes](V10_33_DAILY_BRIEFING.md), [V10.34 release notes](V10_34_CONTEXT_GUIDANCE.md), [V10.35 release notes](V10_35_DEVICE_SYNC.md), [V10.36 release notes](V10_36_SERVER_RELAY.md), [V10.37 release notes](V10_37_PROACTIVE_INTELLIGENCE.md) and [V10.38 release notes](V10_38_SYSTEM_RECOVERY.md). Optional NVIDIA GPU telemetry: `python -m pip install nvidia-ml-py`. Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs`, `node tests/test_gesture_interface.cjs`, `node tests/test_spatial_interface.cjs` `node tests/test_multimodal_ui.cjs` `node tests/test_telemetry_ui.cjs` and `node tests/test_workspace_profiles_ui.cjs`.
+The automated unit tests use synthetic data and mocked providers. Actual Windows hardware and live API availability require separate verification. See [V10.24 release notes](docs/releases/v10/V10_24_AGENT_COUNCIL.md) , [V10.25 release notes](docs/releases/v10/V10_25_OFFLINE_INTELLIGENCE.md) , [V10.26 release notes](docs/releases/v10/V10_26_SYSTEM_DIAGNOSTICS.md) , [V10.27 release notes](docs/releases/v10/V10_27_KNOWLEDGE_GRAPH.md) , [V10.28 release notes](docs/releases/v10/V10_28_SEMANTIC_RETRIEVAL.md) , [V10.29 release notes](docs/releases/v10/V10_29_INTELLIGENT_PLANNING.md), [V10.30 release notes](docs/releases/v10/V10_30_BACKGROUND_REMINDERS.md), [V10.31 release notes](docs/releases/v10/V10_31_REMINDER_RELIABILITY.md), [V10.32 release notes](docs/releases/v10/V10_32_SERVICE_MANAGEMENT.md), [V10.33 release notes](docs/releases/v10/V10_33_DAILY_BRIEFING.md), [V10.34 release notes](docs/releases/v10/V10_34_CONTEXT_GUIDANCE.md), [V10.35 release notes](docs/releases/v10/V10_35_DEVICE_SYNC.md), [V10.36 release notes](docs/releases/v10/V10_36_SERVER_RELAY.md), [V10.37 release notes](docs/releases/v10/V10_37_PROACTIVE_INTELLIGENCE.md) and [V10.38 release notes](docs/releases/v10/V10_38_SYSTEM_RECOVERY.md). Optional NVIDIA GPU telemetry: `python -m pip install nvidia-ml-py`. Optional hand tracking: `python setup_hand_tracking.py` (requires Node.js/npm). Run the optional browser simulations with `node tests/test_voice_ui.cjs`, `node tests/test_hand_tracking.cjs`, `node tests/test_gesture_interface.cjs`, `node tests/test_spatial_interface.cjs` `node tests/test_multimodal_ui.cjs` `node tests/test_telemetry_ui.cjs` and `node tests/test_workspace_profiles_ui.cjs`.
 
 ## Licensing
 

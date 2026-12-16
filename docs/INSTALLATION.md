@@ -36,11 +36,11 @@ Stop JARVIS, back up `.env` and `data/` outside the repository, and upgrade sour
 
 ## V10.47 readiness and personal database backup
 
-Run `python -m pip check` and `python deployment.py check`. Use the [deployment acceptance guide](../V10_47_DEPLOYMENT.md) for private SQLite snapshot and recovery staging. This is supplementary to your full private configuration/runtime backup, not a replacement.
+Run `python -m pip check` and `python deployment.py check`. Use the [deployment acceptance guide](releases/v10/V10_47_DEPLOYMENT.md) for private SQLite snapshot and recovery staging. This is supplementary to your full private configuration/runtime backup, not a replacement.
 
 ## V11.0 RC1 startup
 
-The supported dashboard CLI reads literal .env defaults before importing runtime modules; process environment wins. Use literal safety flag values, simulation enabled, hardware/door unlock/servo disabled and dangerous-action confirmation enabled. The launcher uses the repository root as its working directory. Imports or other entry points are not covered by the dashboard startup guard. See [release acceptance](../V11_0_RC1.md).
+The supported dashboard CLI reads literal .env defaults before importing runtime modules; process environment wins. Use literal safety flag values, simulation enabled, hardware/door unlock/servo disabled and dangerous-action confirmation enabled. The launcher uses the repository root as its working directory. Imports or other entry points are not covered by the dashboard startup guard. See [release acceptance](releases/v11/V11_0_RC1.md).
 
 ## RC3 upgrade
 

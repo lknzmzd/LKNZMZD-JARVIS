@@ -1,6 +1,6 @@
 # Current public installation guide
 
-See [README.md](README.md) and [Installation](docs/INSTALLATION.md) for the V10.13 public edition. The following earlier notes are historical.
+See [README.md](../../README.md) and [Installation](../INSTALLATION.md) for the V10.13 public edition. The following earlier notes are historical.
 
 # JARVIS Core V10.12 — Cognitive Memory
 
