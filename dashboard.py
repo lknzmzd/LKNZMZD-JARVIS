@@ -5,6 +5,8 @@ if __name__ == "__main__":
 
 import argparse
 from release_info import release_info
+from login_gate import LoginGate, LoginBusy
+login_gate = LoginGate()
 import json
 import os
 import platform
@@ -2739,6 +2741,8 @@ def api_auth_operators():
 
 @app.route("/api/auth/login", methods=["POST"])
 def api_auth_login():
+    if request.content_length is None or request.content_length > 4096:
+        return _error("Login payload exceeds limit.", status_code=413)
     name_value = _body_value("name", "")
     pin = _body_value("pin", "")
     if not isinstance(name_value, str) or not isinstance(pin, str):
@@ -2746,7 +2750,13 @@ def api_auth_login():
     name = name_value.strip()
     if not name or len(name) > 128 or not pin or len(pin) > 128:
         return _error("name and a PIN/passphrase of at most 128 characters are required")
-    session = login_operator(name, pin)
+    try:
+        with login_gate.admit():
+            session = login_operator(name, pin)
+    except LoginBusy as exc:
+        response = jsonify(ok=False,error=str(exc))
+        response.headers["Retry-After"] = str(exc.retry_after)
+        return response, 429
     if not session:
         return _error("Invalid credentials", status_code=403)
     return _ok(session=session, capabilities=operator_capabilities(session.get("name")))

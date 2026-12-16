@@ -14,6 +14,8 @@ def client(tmp_path, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("NVIDIA_API_KEY", raising=False)
     import dashboard
+    from login_gate import LoginGate
+    monkeypatch.setattr(dashboard,"login_gate",LoginGate())
     import operator_auth as auth
     import identity_manager
     import personal_tasks
@@ -122,3 +124,18 @@ def test_real_release_identity(client):
     network = client.get("/api/network/status",headers=owner).json
     assert network["websocket"]["mode"] == "polling"
     assert network["websocket"]["available"] is False
+
+
+def test_real_login_admission(client,monkeypatch):
+    import dashboard
+    from login_gate import LoginGate
+    now=[0]
+    monkeypatch.setattr(dashboard,"login_gate",LoginGate(clock=lambda:now[0],limit=2))
+    body={"name":"test-owner","pin":"wrong"}
+    assert client.post("/api/auth/login",json={"name":"x"*5000,"pin":"bad"}).status_code==413
+    assert client.post("/api/auth/login",json=body).status_code==403
+    assert client.post("/api/auth/login",json={"name":"nonexistent","pin":"wrong"}).status_code==403
+    response=client.post("/api/auth/login",json={"name":"test-owner","pin":"Synthetic-test-passphrase-42"})
+    assert response.status_code==429 and response.headers["Retry-After"]=="60"
+    now[0]=60
+    assert login(client,"test-owner")

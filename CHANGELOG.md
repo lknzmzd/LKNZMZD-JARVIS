@@ -1,5 +1,9 @@
 # Changelog
 
+## V11.0 RC2 — Integration & Operational Acceptance
+
+Bounded dashboard login admission and payload size, plus disposable real-process HTTP acceptance on Windows and Linux. [Acceptance](V11_0_RC2.md).
+
 ## V11.0 RC1 — Unified JARVIS Intelligence Platform
 
 Consolidated the validated V10 milestones into a release-candidate baseline. Canonical release identity, consistent launcher working directory, pre-import dashboard startup guard and truthful polling status. Added startup and real API regression coverage. [Acceptance and known limitations](V11_0_RC1.md).

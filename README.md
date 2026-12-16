@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V11.0 RC1 — Unified JARVIS Intelligence Platform (release candidate)** | Experimental personal AI assistant
+**Core V11.0 RC2 — Unified JARVIS Intelligence Platform (release candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -139,6 +139,10 @@ Run `python -m pip check` and `python deployment.py check` before deployment. Th
 ## V11.0 release candidate
 
 Run `python launcher.py --version` or `python launcher.py release` for the canonical release identity. The supported dashboard entry point validates conservative startup flags before runtime imports and remains localhost-only. The status UI accurately reports polling, not active WebSocket service. See [V11.0 RC1 acceptance](V11_0_RC1.md); a release candidate is not a production certification.
+
+## RC2 operational acceptance
+
+The local login endpoint limits credential checks to eight per rolling minute per dashboard process, with a single check in flight. A disposable CLI HTTP acceptance check runs in Windows/Linux CI. See [RC2 acceptance](V11_0_RC2.md). Local login limits are not a production authentication service.
 
 ## Documentation
 

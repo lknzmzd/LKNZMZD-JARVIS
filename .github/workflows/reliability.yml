@@ -35,6 +35,9 @@ jobs:
         run: python -m pip install -r requirements.txt pytest
       - name: Full Python test collection and execution
         run: python -m pytest -q tests --junitxml=python-results.xml
+      - name: Disposable real-process HTTP acceptance
+        if: ${{ !cancelled() }}
+        run: python run_operational_acceptance.py
       - name: All browser controller regressions
         if: ${{ !cancelled() }}
         run: python run_browser_tests.py

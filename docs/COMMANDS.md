@@ -180,3 +180,7 @@ Use the left workspace rail on desktop or Workspace launcher on smaller screens.
 ## V11.0 RC1 release and startup
 
 `python launcher.py --version` prints the canonical version; `python launcher.py release` prints static release metadata. `python launcher.py dashboard` starts the local dashboard only with conservative safety configuration. See [acceptance](../V11_0_RC1.md).
+
+## V11.0 RC2 acceptance
+
+`python launcher.py --version` reports 11.0.0-rc.2. Login may return HTTP 429 with Retry-After after the local process budget is exhausted. In a disposable clean clone run `python run_operational_acceptance.py`. See [RC2 acceptance](../V11_0_RC2.md).

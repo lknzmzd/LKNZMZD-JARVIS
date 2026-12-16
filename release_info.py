@@ -1,6 +1,6 @@
 """Canonical release identity; static metadata only, not a health certification."""
-VERSION = "11.0.0-rc.1"
-DISPLAY_VERSION = "V11.0 RC1"
+VERSION = "11.0.0-rc.2"
+DISPLAY_VERSION = "V11.0 RC2"
 TITLE = "Unified JARVIS Intelligence Platform"
 
 
