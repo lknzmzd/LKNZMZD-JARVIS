@@ -74,7 +74,8 @@ def summarize_runtime_health(health: dict | None = None) -> dict:
         "missing_imports": missing_imports,
         "assistant_ready": _assistant_ready(),
         "dashboard_ready": health["imports"].get("flask", {}).get("available", False) and health.get("dashboard_assets", {}).get("templates", False) and health.get("dashboard_assets", {}).get("static", False),
-        "websocket_ready": health["imports"].get("flask_sock", {}).get("available", False),
+        "websocket_ready": False,  # Transport disabled; package presence is not readiness.
+        "websocket_package_available": health["imports"].get("flask_sock", {}).get("available", False),
         "voice_ready": health["imports"].get("speech_recognition", {}).get("available", False),
         "tts_ready": health["imports"].get("pyttsx3", {}).get("available", False),
         "vision_ready": health["imports"].get("cv2", {}).get("available", False),

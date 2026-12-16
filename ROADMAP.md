@@ -1,6 +1,6 @@
 # Development roadmap
 
-Planned, subject to testing and scope changes. Release numbers beyond the current baseline are intentionally not promised.
+V11.0 RC1 consolidates V10.38–V10.47. The preceding V10.47 automated workflow passed; RC1 must pass its own workflow and manual acceptance before stable release. See [release acceptance](V11_0_RC1.md). Further work is subject to testing and scope changes. Release numbers beyond the current baseline are not promised.
 
 1. Stabilize the HUD, actual measured telemetry and provider-health indicators.
 2. Audit authentication, permissions, tool contracts and approval boundaries before expanding execution capabilities.

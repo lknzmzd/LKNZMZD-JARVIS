@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.47 — Deployment Readiness & Acceptance (candidate)** | Experimental personal AI assistant
+**Core V11.0 RC1 — Unified JARVIS Intelligence Platform (release candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -25,7 +25,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - Persistent operator-specific personal tasks, due reminders, priorities, fixed-interval recurrence and completion history.
 - Optional independently launched desktop reminder worker with durable occurrence reservations, bounded retries for explicit delivery failures, operator authorization and heartbeat status.
 - Authenticated local reminder service start, status and graceful stop commands; no unattended startup or stored PIN.
-- Bounded NVIDIA specialist/critic council with explicit two-request consent, role-specific analysis and partial-result handling.
+- Bounded NVIDIA single-pass or specialist/critic council with mode-specific consent, role-specific analysis and partial-result handling.
 - Read-only measured host diagnostics with sustained resource warnings, recovery tracking and local provider/service checks.
 - Local personal knowledge graph linking current memory, document names and tasks with source-backed and operator-approved relationships.
 - Explicit local Ollama embedding retrieval over private document fragments or personal memory, with hybrid ranking and cited excerpts.
@@ -135,6 +135,10 @@ Desktop layouts use a left workspace rail; narrower or shorter viewports use a c
 ## Deployment readiness and recovery rehearsal
 
 Run `python -m pip check` and `python deployment.py check` before deployment. The local backup/verify/stage utility snapshots supported personal SQLite stores into private directories outside the repository; no live restore. See [V10.47 deployment acceptance](V10_47_DEPLOYMENT.md).
+
+## V11.0 release candidate
+
+Run `python launcher.py --version` or `python launcher.py release` for the canonical release identity. The supported dashboard entry point validates conservative startup flags before runtime imports and remains localhost-only. The status UI accurately reports polling, not active WebSocket service. See [V11.0 RC1 acceptance](V11_0_RC1.md); a release candidate is not a production certification.
 
 ## Documentation
 

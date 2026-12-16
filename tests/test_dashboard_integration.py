@@ -106,3 +106,19 @@ def test_real_memory_review_authorization(client):
     assert client.post(path+"/review",headers=guest,json=body).status_code==409
     assert client.get("/api/personal/facts?review=needed",headers=guest).json["items"][0]["review"]["state"]=="changed"
     assert client.delete(path,headers=guest).status_code==200
+
+
+def test_real_release_identity(client):
+    from release_info import release_info
+    info = release_info()
+    assert info["display_version"].encode() in client.get("/").data
+    assert client.get("/api/release").status_code == 401
+    guest = login(client,"test-guest")
+    assert client.get("/api/release",headers=guest).json["release"] == info
+    owner = login(client,"test-owner")
+    health = client.get("/api/health",headers=owner).json
+    assert health["release"] == info
+    assert health["summary"]["websocket_ready"] is False
+    network = client.get("/api/network/status",headers=owner).json
+    assert network["websocket"]["mode"] == "polling"
+    assert network["websocket"]["available"] is False

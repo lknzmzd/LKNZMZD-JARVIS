@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 import mimetypes
 
 from flask import Flask, render_template
+from release_info import release_info
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent
@@ -15,7 +16,7 @@ def main():
     app = Flask(__name__, template_folder=str(ROOT / "templates"),
                 static_folder=str(ROOT / "static"))
     with app.test_request_context("/"):
-        html = render_template("dashboard.html")
+        html = render_template("dashboard.html", release=release_info())
 
     def serve(route):
         url = urlsplit(route.request.url)
@@ -45,6 +46,7 @@ def main():
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.route("**/*", serve)
             page.goto(ORIGIN + "/", wait_until="load")
+            assert release_info()["display_version"] in page.title()
             toggle = page.locator("#workspace-toggle")
             content = page.locator("#workspace-dock-content")
             focus = page.locator("#console-focus")

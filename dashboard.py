@@ -1,4 +1,10 @@
+# Validate CLI startup before importing modules that capture configuration.
+if __name__ == "__main__":
+    from dashboard_startup import bootstrap_dashboard
+    bootstrap_dashboard()
+
 import argparse
+from release_info import release_info
 import json
 import os
 import platform
@@ -826,7 +832,7 @@ def _run_action(action_name: str, fn, *args, **kwargs):
 def api_health():
     health = collect_runtime_health()
     summary = summarize_runtime_health(health)
-    return _ok(summary=summary, details=health)
+    return _ok(summary=summary, details=health, release=release_info())
 
 
 @app.route("/api/personal/conversations", methods=["GET", "POST"])
@@ -1043,7 +1049,7 @@ def api_system_diagnostics():
 def api_network_status():
     try:
         return _ok(
-            websocket={"available": sock_is_available(), "mode": "websocket" if sock_is_available() else "polling"},
+            websocket={"available": False, "mode": "polling", "package_available": sock_is_available()},
             auth_sessions=auth_session_summary(),
             operator_sessions=session_summary(),
             active_user=get_active_user(),
@@ -1920,7 +1926,12 @@ def api_executions_recent():
 
 @app.route("/")
 def home():
-    return render_template("dashboard.html")
+    return render_template("dashboard.html", release=release_info())
+
+
+@app.route("/api/release")
+def api_release_info():
+    return _ok(release=release_info())
 
 
 @app.route("/api/monitor/overview")
@@ -2865,4 +2876,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.host not in ("127.0.0.1", "localhost") or args.debug:
         parser.error("Dashboard is localhost-only; debug mode is disabled.")
+    if not 1024 <= args.port <= 65535:
+        parser.error("Choose a local dashboard port from 1024 to 65535.")
     app.run(host="127.0.0.1", port=args.port, debug=False, use_reloader=False)

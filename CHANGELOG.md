@@ -1,5 +1,9 @@
 # Changelog
 
+## V11.0 RC1 — Unified JARVIS Intelligence Platform
+
+Consolidated the validated V10 milestones into a release-candidate baseline. Canonical release identity, consistent launcher working directory, pre-import dashboard startup guard and truthful polling status. Added startup and real API regression coverage. [Acceptance and known limitations](V11_0_RC1.md).
+
 ## V10.47 — Deployment Readiness & Acceptance (candidate)
 
 Added read-only configuration readiness checks, bounded personal SQLite snapshots, digest/integrity verification and non-overwriting recovery staging, with regression tests and an acceptance checklist. [Design and limits](V10_47_DEPLOYMENT.md).

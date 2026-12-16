@@ -6,7 +6,7 @@ from flask import request, jsonify
 HOSTS = re.compile(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?\Z", re.I)
 PUBLIC = {("GET", "home"), ("GET", "static"), ("GET", "api_auth_operators"),
           ("POST", "api_auth_login")}
-PERSONAL = {"api_personal_conversations", "api_conversation_turns",
+PERSONAL = {"api_release_info", "api_personal_conversations", "api_conversation_turns",
             "api_personal_facts", "api_personal_fact", "api_personal_fact_review", "api_personal_plans", "api_personal_tasks",
             "api_personal_briefing", "api_personal_proactive"}
 
