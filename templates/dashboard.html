@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='gesture_interface.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='spatial_interface.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='multimodal.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='electronics_workbench.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='workspace_shell.css') }}">
 </head>
 <body>
@@ -51,7 +52,7 @@
         <button class="nav-tab" data-page="config">Config</button>
       </nav>
         <span class="dock-section-label">WORKSPACE TOOLS</span>
-        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button><button type="button" id="open-offline">Offline AI</button><button type="button" id="open-diagnostics">Diagnostics<span id="diagnostics-badge"></span></button><button type="button" id="open-documents">Documents</button><button type="button" id="open-knowledge-graph">Knowledge graph</button><button type="button" id="open-personal-tasks">Tasks<span id="personal-tasks-badge"></span><span id="proactive-badge"></span></button><button type="button" id="open-agent-council">Agent council</button></div>
+        <div class="dock-actions"><button type="button" id="open-conversations">Chats</button><button type="button" id="open-details">Status panels</button><button type="button" id="open-handtrack">Spatial workspace</button><button type="button" id="open-image-analysis">Image analysis</button><button type="button" id="open-electronics">Electronics lab</button><button type="button" id="open-offline">Offline AI</button><button type="button" id="open-diagnostics">Diagnostics<span id="diagnostics-badge"></span></button><button type="button" id="open-documents">Documents</button><button type="button" id="open-knowledge-graph">Knowledge graph</button><button type="button" id="open-personal-tasks">Tasks<span id="personal-tasks-badge"></span><span id="proactive-badge"></span></button><button type="button" id="open-agent-council">Agent council</button></div>
         </div>
       </aside>
       <main id="main-content" tabindex="-1">
@@ -637,6 +638,43 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
       </section>
     </div>
   </dialog>
+  <dialog id="electronics-dialog" class="cockpit-dialog electronics-dialog glass neon-frame" aria-labelledby="electronics-title">
+    <div class="dialog-heading"><h2 id="electronics-title">JARVIS / Electronics intelligence workbench</h2><button type="button" data-close-dialog="electronics-dialog">Close</button></div>
+    <div class="dialog-body">
+      <p class="muted-note">Identify components using an explicitly approved NVIDIA photo upload, then return here and confirm the exact hardware. Local selections are temporary and cleared on close. No automatic wiring, flashing, serial connection, or execution.</p>
+      <div class="electronics-grid">
+        <section>
+          <h3>1 / Identify and confirm parts</h3>
+          <button type="button" id="electronics-identify">Identify components from a photo</button>
+          <label for="electronics-board">Confirmed board family</label>
+          <select id="electronics-board"><option value="unknown">Unknown / other board</option><option value="c3">ESP32-C3 SuperMini</option><option value="cam">ESP32-CAM</option></select>
+          <label class="check"><input type="checkbox" id="electronics-board-confirmed"> I verified the exact board markings and manufacturer's pinout / upload method.</label>
+          <label for="electronics-servo">Servo model from label / datasheet (optional)</label>
+          <input id="electronics-servo" maxlength="100" placeholder="Exact model, not just color">
+          <label class="check"><input type="checkbox" id="electronics-serial-passed"> Serial test already passed on this board with Arduino-ESP32 core 3.x.</label>
+          <label class="check"><input type="checkbox" id="electronics-servo-confirmed"> Datasheet confirms a positional servo, correct connector, 50 Hz / 1500 µs center and 3.3 V-compatible signal.</label>
+          <label class="check"><input type="checkbox" id="electronics-pin-confirmed"> Exact C3 board schematic confirms GPIO4 is exposed, free and safe for this PWM output.</label>
+          <label class="check"><input type="checkbox" id="electronics-power-confirmed"> Verified separate regulated servo supply voltage/current rating, common ground, no power backfeed; all wiring checked with power off.</label>
+          <label class="check"><input type="checkbox" id="electronics-unloaded"> Servo secured, horn/load removed, clear of fingers and objects; low-voltage bench test only.</label>
+          <h3>2 / Feasible projects</h3>
+          <div id="electronics-projects"></div>
+          <p id="electronics-status" class="muted-note" role="status"></p>
+        </section>
+        <section>
+          <h3>3 / Test sketch</h3>
+          <div class="vision-actions"><button type="button" id="electronics-serial" disabled>Generate serial test</button><button type="button" id="electronics-servo-test" disabled>Generate servo center test</button></div>
+          <p id="electronics-instructions"></p>
+          <pre id="electronics-code" aria-label="Draft Arduino sketch"></pre>
+          <button type="button" id="electronics-copy" disabled>Copy sketch</button>
+          <h3>4 / Test and improve</h3>
+          <label for="electronics-log">Paste Serial Monitor output, compiler error or observed behavior (no credentials)</label>
+          <textarea id="electronics-log" maxlength="4000" rows="5"></textarea>
+          <button type="button" id="electronics-debug" disabled>Prepare local troubleshooting draft</button>
+          <p class="muted-note">Draft goes to Local Ollama mode; nothing is sent automatically. Review, then submit if you choose. Suggested changes must be compiled and tested manually. No automatic code revision or device access.</p>
+        </section>
+      </div>
+    </div>
+  </dialog>
   <dialog id="image-analysis-dialog" class="cockpit-dialog image-analysis-dialog glass neon-frame" aria-labelledby="image-analysis-title">
     <div class="dialog-heading"><h2 id="image-analysis-title">Multimodal intelligence / image analysis</h2><button type="button" data-close-dialog="image-analysis-dialog">Close</button></div>
     <div class="dialog-body image-analysis-body">
@@ -682,6 +720,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='gesture_interface.js') }}"></script>
   <script src="{{ url_for('static', filename='spatial_interface.js') }}"></script>
   <script src="{{ url_for('static', filename='multimodal.js') }}"></script>
+  <script src="{{ url_for('static', filename='electronics_workbench.js') }}"></script>
   <script src="{{ url_for('static', filename='telemetry.js') }}"></script>
   <script src="{{ url_for('static', filename='workspace_profiles.js') }}"></script>
   <script src="{{ url_for('static', filename='document_library.js') }}"></script>

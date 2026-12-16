@@ -62,10 +62,12 @@ function mountImageAnalysis(d){
     }catch(error){if(valid()&&ticket===generation){n.status.textContent=String(error.message||'Analysis failed.');config=null;n.model.textContent='Refresh configuration before retrying';}}
     finally{pending=false;controls();}
   }
-  async function open(){
+  async function open(preset=""){
     if(pending||d.busy()||!d.context()){d.notify('Sign in and finish the active command first.');return;}
     if(d.localMode()){d.notify('Switch out of Local Ollama mode explicitly before opening cloud image analysis.');return;}
-    reset();context=d.context();n.dialog.showModal();controls();await refresh();
+    reset();context=d.context();n.dialog.showModal();
+    if(typeof preset==="string"&&preset.length<=2000)n.question.value=preset;
+    controls();await refresh();
   }
   n.open.addEventListener('click',()=>void open());
   n.dialog.addEventListener('close',reset);
@@ -107,5 +109,5 @@ function mountImageAnalysis(d){
     },
     focusDraft:()=>{by('command-input').focus();toast('Local draft ready. Review before sending.');}
   });
-  window.jarvisImageAnalysis={reset:()=>{if(nodes.dialog.open)nodes.dialog.close();controller.reset();}};
+  window.jarvisImageAnalysis={openElectronics:()=>controller.open(ELECTRONICS_PROMPT),reset:()=>{if(nodes.dialog.open)nodes.dialog.close();controller.reset();}};
 })();

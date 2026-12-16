@@ -1,6 +1,6 @@
 """Canonical release identity; static metadata only, not a health certification."""
-VERSION = "11.0.0-rc.3"
-DISPLAY_VERSION = "V11.0 RC3"
+VERSION = "11.1.0-alpha.1"
+DISPLAY_VERSION = "V11.1 Alpha 1"
 TITLE = "Unified JARVIS Intelligence Platform"
 
 
@@ -9,7 +9,7 @@ def release_info():
         "version": VERSION,
         "display_version": DISPLAY_VERSION,
         "title": TITLE,
-        "channel": "release-candidate",
+        "channel": "development-preview",
         "production_ready": False,
         "dashboard_transport": "authenticated-polling",
         "dashboard_scope": "localhost-only",

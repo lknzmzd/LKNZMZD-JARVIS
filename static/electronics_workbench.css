@@ -1,0 +1,12 @@
+/* Local electronics workbench. */
+.electronics-dialog{width:min(1100px,96vw)}
+.electronics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.electronics-grid section{display:grid;gap:8px;min-width:0}
+.electronics-grid label{font-size:12px;line-height:1.45}
+.electronics-grid .check{display:flex;align-items:flex-start;gap:8px}
+.electronics-grid .check input{flex:none;width:16px;height:16px;margin-top:2px}
+.electronics-grid pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:34dvh;overflow:auto;background:#030b13;border:1px solid rgba(72,245,255,.2);padding:10px;border-radius:6px;min-height:44px;font-size:12px}
+.electronics-grid textarea{width:100%;min-height:72px;resize:vertical}
+.electronics-grid #electronics-projects,.electronics-grid #electronics-instructions{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55}
+.electronics-grid button{white-space:normal}
+@media(max-width:760px){.electronics-grid{grid-template-columns:minmax(0,1fr)}}

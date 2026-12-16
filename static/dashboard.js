@@ -54,6 +54,7 @@ function setAuthSession(session){
     window.jarvisWorkspaceProfiles?.reset();
     window.jarvisTelemetry?.reset();
     window.jarvisImageAnalysis?.reset();
+    window.jarvisElectronics?.reset();
     window.jarvisHandTracking?.stop();
     cancelBrowserSpeech();
     state.thread = 'main'; state.threads = []; renderThreads();

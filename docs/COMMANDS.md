@@ -188,3 +188,7 @@ Use the left workspace rail on desktop or Workspace launcher on smaller screens.
 ## V11.0 RC3 sessions
 
 Stop all JARVIS processes, upgrade, and sign in again. The local credential utility continues to revoke sessions for the updated account. See [RC3](../V11_0_RC3.md). Do not restore or downgrade to old bearer-token session files.
+
+## Electronics lab (V11.1 Alpha 1)
+
+Open Electronics lab, identify from a photo with explicit upload consent, return to confirm components, generate and copy a test sketch. Compile/upload manually; paste results to prepare a local debugging draft. See [electronics workbench](../V11_1_ELECTRONICS.md).

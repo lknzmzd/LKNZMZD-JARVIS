@@ -1,5 +1,9 @@
 # Changelog
 
+## V11.1 Alpha 1 — Electronics Intelligence Workbench
+
+Added electronics-specific image prompt, temporary confirmed-component checklist, conditional project suggestions, local Arduino test templates and serial-output troubleshooting drafts. No automatic flashing or device execution. [Design and limits](V11_1_ELECTRONICS.md).
+
 ## V11.0 RC3 — Session Reliability & Release Hardening
 
 Transactional local dashboard sessions, token digests, credential-change revocation, per-account capacity and private session responses. Existing credentials retained; old session tokens invalidated. [Release notes](V11_0_RC3.md).

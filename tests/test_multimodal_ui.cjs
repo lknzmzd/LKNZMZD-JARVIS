@@ -17,7 +17,8 @@ async function runImageChecks(source){
   return {n,calls,notes,drafts,copies,ctl,change:()=>{context='operator-two';},busy:v=>busy=v,local:v=>local=v};
  }
  async function prepare(h){await h.ctl.open();await h.ctl.choose(file);h.n.question.value='What is shown?';h.n.question.fire('input');}
- let h=harness();await h.ctl.open();ck(h.calls.length===1&&h.n.dialog.open,'only configuration requested on open');
+ let h=harness();await h.ctl.open('Identify electronics; do not infer pinouts.');ck(h.n.question.value.includes('Identify electronics')&&!h.n.consent.checked&&h.calls.length===1,'preset does not upload');
+ h=harness();await h.ctl.open();ck(h.calls.length===1&&h.n.dialog.open,'only configuration requested on open');
  ck(h.n.diagnostics.textContent.includes('Not tested'),'diagnostics shown');
  await h.ctl.choose(file);ck(h.calls.length===1&&!h.n.preview.hidden&&h.n.preview.src===image,'local preview only');
  h.n.question.value='What is shown?';h.n.question.fire('input');await h.ctl.submit();ck(h.calls.length===1&&h.n.submit.disabled,'consent required');
