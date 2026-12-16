@@ -1,5 +1,9 @@
 # Changelog
 
+## V10.47 — Deployment Readiness & Acceptance (candidate)
+
+Added read-only configuration readiness checks, bounded personal SQLite snapshots, digest/integrity verification and non-overwriting recovery staging, with regression tests and an acceptance checklist. [Design and limits](V10_47_DEPLOYMENT.md).
+
 ## V10.46 — Unified Interface & UX (candidate)
 
 Added responsive left workspace rail, collapsible launcher, console focus mode, active-navigation accessibility, reduced-motion styles and layout regression tests. [Interface design](V10_46_INTERFACE.md).

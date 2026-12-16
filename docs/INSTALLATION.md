@@ -33,3 +33,7 @@ Stop JARVIS, back up `.env` and `data/` outside the repository, and upgrade sour
 - No owner login: run the local credential utility; no demo PIN is supported in the public package.
 - Missing optional module: install only the relevant optional dependency from `requirements-optional.txt`.
 - Dashboard: restart the process and hard-refresh your browser. Bind to localhost only.
+
+## V10.47 readiness and personal database backup
+
+Run `python -m pip check` and `python deployment.py check`. Use the [deployment acceptance guide](../V10_47_DEPLOYMENT.md) for private SQLite snapshot and recovery staging. This is supplementary to your full private configuration/runtime backup, not a replacement.

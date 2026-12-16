@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V10.46 — Unified Interface & UX (candidate)** | Experimental personal AI assistant
+**Core V10.47 — Deployment Readiness & Acceptance (candidate)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -12,7 +12,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - Offline AI workspace with installed-model discovery, local document answers and inference metrics; requires local-only Ollama configuration. See [V10.25 candidate notes](V10_25_OFFLINE_INTELLIGENCE.md).
 - Operator-scoped SQLite facts, conversation history, memory revisions, profile fields and bounded relationship search.
 - Named conversations, approved response styles, streaming in cloud-chat mode and formatted code.
-- Flask HUD, WebSocket status updates, command console and separate Operations view.
+- Flask HUD, authenticated status polling, command console and separate Operations view.
 - Authenticated local read-only workflows: preview, bounded arithmetic chaining, system/time/disk/battery inspection and stop-on-failure.
 - Consent-gated multilingual voice dictation, editable transcripts and explicit local speech playback.
 - Viewport-fit cockpit, on-demand status panels, clearer local operator login and optional browser hand tracking.
@@ -33,7 +33,7 @@ A modular Python personal assistant combining cloud reasoning, on-demand visual 
 - On-demand private daily briefing in Tasks with due and upcoming tasks, plan checkpoints, reminder worker status and project disk space.
 - Explainable local context guidance with Balanced, Focus, Planning and Maintenance modes; suggestions only.
 - Optional session-local proactive guidance badge and deduplicated maintenance alerts while the dashboard is visible.
-- Authenticated encrypted task bundle export, preview and conflict-safe import between devices; no live synchronization.
+- Authenticated encrypted task bundle export, preview and conflict-safe import between devices; optional foreground additive task synchronization.
 - Optional separate loopback-only server mailbox over SSH tunnels, with token authentication and conditional bundle replacement.
 - Existing skill registry, approval workflows, simulation-mode hardware and optional voice/Spotify integrations.
 
@@ -131,6 +131,10 @@ Core status polls every 15 seconds; Spotify polls every 10 seconds during playba
 ## Responsive workspace shell
 
 Desktop layouts use a left workspace rail; narrower or shorter viewports use a collapsible launcher. Focus console hides the decorative hero/status footer without clearing a conversation. Narrow screens allow vertical scrolling to keep controls reachable. See [V10.46 interface design](V10_46_INTERFACE.md).
+
+## Deployment readiness and recovery rehearsal
+
+Run `python -m pip check` and `python deployment.py check` before deployment. The local backup/verify/stage utility snapshots supported personal SQLite stores into private directories outside the repository; no live restore. See [V10.47 deployment acceptance](V10_47_DEPLOYMENT.md).
 
 ## Documentation
 

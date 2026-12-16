@@ -172,3 +172,7 @@ Core status refreshes on a 15-second cadence and Spotify on a 10/30-second caden
 ## Workspace shell (V10.46 candidate)
 
 Use the left workspace rail on desktop or Workspace launcher on smaller screens. Focus console toggles the decorative hero and footer; it does not change reasoning mode or permissions. See [interface design](../V10_46_INTERFACE.md).
+
+## Deployment readiness (V10.47 candidate)
+
+`python deployment.py check` reports conservative local readiness. `python deployment.py backup DESTINATION`, `verify SOURCE`, and `stage SOURCE DESTINATION` operate on private directories outside Git, with no live restore. Stop services before backup and use encrypted storage. See [deployment acceptance](../V10_47_DEPLOYMENT.md).
