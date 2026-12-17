@@ -4,10 +4,10 @@ from typing import Callable, Dict, List, Optional, Union, Any
 
 from planner import make_plan
 from events import emit_event
-from agent_brain import brain_status, think
-from semantic_memory import remember_fact, search_memory, semantic_memory_summary, format_memory_results
+from jarvis.intelligence.agent_brain import brain_status, think
+from jarvis.memory.semantic_memory import remember_fact, search_memory, semantic_memory_summary, format_memory_results
 from skill_registry import format_registry, registry_summary
-from tool_intelligence import (
+from jarvis.intelligence.tool_intelligence import (
     run_tool_intelligence,
     tool_intelligence_status,
     recommend_tools,
@@ -17,7 +17,7 @@ from tool_intelligence import (
 )
 from jarvis.intelligence.model_router import model_router_status
 from workflow_engine import build_workflow, format_workflow, workflow_status
-from intelligence_engine import (
+from jarvis.intelligence.intelligence_engine import (
     analyze_command,
     build_task_plan,
     direct_answer,
@@ -27,7 +27,7 @@ from intelligence_engine import (
     smart_offline_answer,
     suggest_next_actions,
 )
-from knowledge_engine import answer_question, search_knowledge, knowledge_status, format_knowledge_hits
+from jarvis.memory.knowledge_engine import answer_question, search_knowledge, knowledge_status, format_knowledge_hits
 
 from state import get_mode, set_mode, get_active_project, set_active_project
 from memory import (
@@ -38,7 +38,7 @@ from memory import (
     get_last_response,
     get_last_screenshot,
 )
-from knowledge import list_knowledge, clear_knowledge, save_qa_pair
+from jarvis.memory.knowledge import list_knowledge, clear_knowledge, save_qa_pair
 from hardware import connect_hardware, disconnect_hardware, hardware_status, ping_hardware
 from autonomy import start_autonomy, stop_autonomy, autonomy_status
 from devices import (

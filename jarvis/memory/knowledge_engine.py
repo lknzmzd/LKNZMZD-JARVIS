@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / 'data'
 KNOWLEDGE_PACK_FILE = DATA_DIR / 'local_knowledge_pack.json'
 USER_KNOWLEDGE_FILE = DATA_DIR / 'knowledge.json'

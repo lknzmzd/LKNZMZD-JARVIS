@@ -11,7 +11,7 @@ from agent_runtime import (
     summarize_agent_result,
 )
 from bootstrap import bootstrap_status, ensure_runtime_files
-from execution_memory import execution_summary, last_execution, recent_executions
+from jarvis.memory.execution_memory import execution_summary, last_execution, recent_executions
 from memory_index import build_memory_context, search_memory as search_memory_index
 from plugin_registry import list_plugins, plugin_catalog_text, register_plugin, run_plugin
 from safe_executor import execute_action, ExecutionContext

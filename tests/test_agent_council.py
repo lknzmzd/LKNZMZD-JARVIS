@@ -1,7 +1,7 @@
 import json
 from unittest.mock import Mock
 import pytest
-from agent_council import run_council, Busy, _LOCK, MAX_RESPONSE
+from jarvis.intelligence.agent_council import run_council, Busy, _LOCK, MAX_RESPONSE
 
 BODY = dict(role='engineering', question='Review a synthetic design.', model='test-model', consent=True)
 

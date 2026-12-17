@@ -1,5 +1,9 @@
 # Changelog
 
+### Python package migration — phase 2 (V11.1 Alpha 1)
+
+Moved 15 intelligence and memory implementation modules, updated direct and dynamic imports, preserved the knowledge-pack project root, and extended structural regression tests. Existing launchers and data paths remain unchanged. The memory-index plugin remains at its existing path pending review of persisted plugin registrations. Full CI is the validation gate.
+
 ### Python package migration — phase 1 (V11.1 Alpha 1)
 
 Relocated twelve implementation modules into seven responsibility-based packages. Updated imports, smoke checks and disposable process acceptance source copying. Added package-location and stale-import regression tests. No feature or release-version change; existing CLI and runtime data paths are unchanged. Further migration is gated on full CI.

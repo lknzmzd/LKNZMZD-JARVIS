@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Tuple
 from audit_log import add_audit_entry
 from bootstrap import ensure_runtime_files
 from events import emit_event
-from execution_memory import record_execution
+from jarvis.memory.execution_memory import record_execution
 from json_store import load_json
 from planner import make_plan
 from router import route_step

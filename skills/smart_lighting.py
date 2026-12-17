@@ -1,6 +1,6 @@
 from events import emit_event
 from devices import lights_on, lights_off
-from memory_store import remember_device_state, get_device_info
+from jarvis.memory.memory_store import remember_device_state, get_device_info
 
 
 def lighting_turn_on():

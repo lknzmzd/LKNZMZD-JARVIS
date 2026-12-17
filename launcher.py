@@ -45,7 +45,7 @@ def main():
         return
 
     if args.mode == "brain":
-        from agent_brain import brain_status
+        from jarvis.intelligence.agent_brain import brain_status
         print(json.dumps(brain_status(), indent=2))
         return
 

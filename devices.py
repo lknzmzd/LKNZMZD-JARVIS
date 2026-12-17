@@ -16,7 +16,7 @@ from hardware import (
     send_command,
 )
 from state import set_camera_open
-from memory_store import remember_device_state
+from jarvis.memory.memory_store import remember_device_state
 from events import emit_event
 from device_policy import evaluate_policy
 from audit_log import add_audit_entry

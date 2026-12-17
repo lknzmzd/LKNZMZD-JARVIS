@@ -3,17 +3,17 @@ from __future__ import annotations
 from typing import Any
 import os
 
-from object_location_memory import answer_object_location
+from jarvis.memory.object_location_memory import answer_object_location
 from personal_intelligence import contextual_text, scope_active
 from assistant import assistant_is_available, ask_text, assistant_status, last_text_provider
 from runtime_health import collect_runtime_health, summarize_runtime_health
-from semantic_memory import search_memory, remember_fact, semantic_memory_summary
+from jarvis.memory.semantic_memory import search_memory, remember_fact, semantic_memory_summary
 from skill_registry import registry_summary
 from state import load_state
-from tool_intelligence import tool_intelligence_status, recommend_tools
+from jarvis.intelligence.tool_intelligence import tool_intelligence_status, recommend_tools
 from jarvis.intelligence.model_router import choose_model, classify_privacy
-from intelligence_engine import analyze_command, direct_answer, intelligence_status, smart_offline_answer
-from knowledge_engine import answer_question, knowledge_status, search_knowledge
+from jarvis.intelligence.intelligence_engine import analyze_command, direct_answer, intelligence_status, smart_offline_answer
+from jarvis.memory.knowledge_engine import answer_question, knowledge_status, search_knowledge
 
 
 def build_brain_context(query: str = '') -> dict[str, Any]:
@@ -111,7 +111,7 @@ def think(query: str) -> str:
     elif os.getenv('JARVIS_OLLAMA_MODEL','').strip() and os.getenv('JARVIS_AUTO_LOCAL','1').lower() not in {'0','false','no','off'}:
         # Only the general-answer brain reaches here, after deterministic answers.
         # No tool, runtime, memory or camera payload is sent to Ollama.
-        from local_inference import local_chat
+        from jarvis.intelligence.local_inference import local_chat
         candidate = local_chat(query)
         answer = candidate if candidate.startswith('[Local Ollama:') else fallback()
     else:

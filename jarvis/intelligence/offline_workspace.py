@@ -118,7 +118,7 @@ def generate(body, *, session, authorized, library=None, make_client=client,
                 {"ref": s["ref"], "text": s["excerpt"]} for s in sources]}, ensure_ascii=False)
         hybrid = mode in ("hybrid_documents", "hybrid_memory")
         if hybrid:
-            from hybrid_retrieval import configured_model, candidates, retrieve
+            from jarvis.memory.hybrid_retrieval import configured_model, candidates, retrieve
             embedding_model = configured_model()
             if not model_name(embedding_model):
                 raise ValueError("Configure an installed local JARVIS_EMBEDDING_MODEL.")

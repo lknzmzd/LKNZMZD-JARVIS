@@ -1,5 +1,5 @@
 import re
-from ai_planner import generate_ai_plan
+from jarvis.intelligence.ai_planner import generate_ai_plan
 
 
 def split_into_steps(command: str) -> list[str]:
@@ -1174,7 +1174,7 @@ def normalize_ai_plan(ai_plan) -> list[dict]:
 def make_plan(command: str) -> list[dict]:
     original_command = command
     try:
-        from intelligence_engine import rewrite_command
+        from jarvis.intelligence.intelligence_engine import rewrite_command
         rewritten = rewrite_command(command).get("rewritten") or command
         # Use repaired commands for common typos only; do not rewrite complex commands away from user intent.
         if rewritten and rewritten != command and any(x in command.lower() for x in ("pay music", "spoitfy", "camara", "remeber", "calcuate")):

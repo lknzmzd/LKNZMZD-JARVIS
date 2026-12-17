@@ -1,5 +1,5 @@
 from perception import analyze_room_camera_structured, analyze_screen_structured
-from memory_store import (
+from jarvis.memory.memory_store import (
     remember_person_seen,
     remember_object_seen,
     remember_place,

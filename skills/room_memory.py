@@ -1,5 +1,5 @@
 from events import emit_event
-from memory_store import (
+from jarvis.memory.memory_store import (
     remember_object_seen,
     get_object_info,
     list_objects,

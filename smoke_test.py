@@ -19,16 +19,16 @@ MODULES = [
     "operator_auth",
     "camera_capture",
     "storage",
-    "semantic_memory",
+    "jarvis.memory.semantic_memory",
     "skill_registry",
-    "agent_brain",
-    "tool_intelligence",
+    "jarvis.intelligence.agent_brain",
+    "jarvis.intelligence.tool_intelligence",
     "jarvis.intelligence.model_router",
     "workflow_engine",
     "security_guardrails",
-    "intelligence_engine",
+    "jarvis.intelligence.intelligence_engine",
     "skills.intelligence_tools",
-    "knowledge_engine",
+    "jarvis.memory.knowledge_engine",
     "skills.knowledge_tools",
     "skills.utility_tools",
     "skills.calculation_tools",
@@ -38,7 +38,7 @@ MODULES = [
     "bootstrap",
     "memory_index",
     "plugin_registry",
-    "execution_memory",
+    "jarvis.memory.execution_memory",
     "agent_runtime",
     "jarvis_config",
     "safe_executor",
@@ -70,22 +70,22 @@ def run() -> int:
         from approval_manager import approval_summary
         from operator_auth import list_operator_accounts
         from events import replay_timeline
-        from semantic_memory import semantic_memory_summary, remember_fact, search_memory
+        from jarvis.memory.semantic_memory import semantic_memory_summary, remember_fact, search_memory
         from skill_registry import registry_summary
-        from agent_brain import brain_status
+        from jarvis.intelligence.agent_brain import brain_status
         from planner import make_plan
         from router import route_command_to_text
-        from tool_intelligence import tool_intelligence_status, execute_best_tool, recommend_tools
+        from jarvis.intelligence.tool_intelligence import tool_intelligence_status, execute_best_tool, recommend_tools
         from jarvis.intelligence.model_router import choose_model
         from workflow_engine import build_workflow
-        from intelligence_engine import analyze_command, rewrite_command, suggest_next_actions, intelligence_status
-        from knowledge_engine import answer_question, search_knowledge, knowledge_status
+        from jarvis.intelligence.intelligence_engine import analyze_command, rewrite_command, suggest_next_actions, intelligence_status
+        from jarvis.memory.knowledge_engine import answer_question, search_knowledge, knowledge_status
         from skills.knowledge_tools import knowledge_answer
         from bootstrap import bootstrap_status, ensure_runtime_files
         from memory_index import search_memory as search_memory_index, build_memory_context
         from plugin_registry import list_plugins, run_plugin
         from agent_runtime import execute_agent_command, summarize_agent_result
-        from execution_memory import execution_summary
+        from jarvis.memory.execution_memory import execution_summary
         from safe_executor import execute_action, ExecutionContext
         from jarvis_config import startup_summary
         from jarvis.intelligence.model_router import classify_privacy, model_policy

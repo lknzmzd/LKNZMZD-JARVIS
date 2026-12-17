@@ -1,7 +1,7 @@
 import time
 from typing import Dict, Any, List, Optional
 
-from memory_store import list_people, get_person_info
+from jarvis.memory.memory_store import list_people, get_person_info
 from events import read_events
 
 

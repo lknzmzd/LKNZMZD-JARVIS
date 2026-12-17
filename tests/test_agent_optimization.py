@@ -1,7 +1,7 @@
 """Deterministic call-budget and context-isolation evaluations (no real providers)."""
 from unittest.mock import Mock
 import pytest
-import agent_brain as brain
+from jarvis.intelligence import agent_brain as brain
 
 
 @pytest.fixture

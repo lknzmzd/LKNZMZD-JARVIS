@@ -23,7 +23,7 @@ from flask import Flask, jsonify, request, render_template, redirect, has_reques
 
 from state import load_state, set_mode, set_active_project
 from memory import load_memory, list_tasks
-from object_location_memory import answer_object_location
+from jarvis.memory.object_location_memory import answer_object_location
 from personal_intelligence import operator_scope, personal_command, scope_active, usage_report, validate_conversation, conversations, create_conversation, conversation_turns, manage_conversation, personal_facts, personal_fact_history, personal_forget, personal_review
 from autonomy import start_autonomy, stop_autonomy, autonomy_status, get_autonomy_events
 from hardware import (
@@ -170,11 +170,11 @@ from approval_manager import list_approvals, request_approval, approve_request, 
 from websocket_support import Sock, sock_is_available
 from camera_capture import capture_snapshot
 from operator_auth import login_operator, logout_operator, get_session, list_operator_accounts, session_summary as auth_session_summary
-from agent_brain import brain_status, think
-from semantic_memory import remember_fact, search_memory, semantic_memory_summary, recent_memory
+from jarvis.intelligence.agent_brain import brain_status, think
+from jarvis.memory.semantic_memory import remember_fact, search_memory, semantic_memory_summary, recent_memory
 from skill_registry import registry_summary
 from router import route_command_to_text
-from tool_intelligence import (
+from jarvis.intelligence.tool_intelligence import (
     tool_intelligence_status,
     recommend_tools,
     search_tools,
@@ -185,7 +185,7 @@ from tool_intelligence import (
 from jarvis.intelligence.model_router import model_router_status, choose_model
 from workflow_engine import build_workflow, workflow_status, format_workflow
 from security_guardrails import guardrail_summary, evaluate_command
-from intelligence_engine import (
+from jarvis.intelligence.intelligence_engine import (
     analyze_command,
     build_task_plan as build_intelligence_task_plan,
     direct_answer as intelligence_direct_answer,
@@ -194,7 +194,7 @@ from intelligence_engine import (
     rewrite_command,
     suggest_next_actions,
 )
-from knowledge_engine import answer_question, search_knowledge, knowledge_status, format_knowledge_hits, add_local_knowledge
+from jarvis.memory.knowledge_engine import answer_question, search_knowledge, knowledge_status, format_knowledge_hits, add_local_knowledge
 from skills.system_control import (
     system_open_camera,
     system_close_camera,
@@ -1409,7 +1409,7 @@ def api_command():
 
 @app.route("/api/council", methods=["GET", "POST"])
 def api_agent_council():
-    from agent_council import configuration, run_council, Busy, ROLES, MODES
+    from jarvis.intelligence.agent_council import configuration, run_council, Busy, ROLES, MODES
 
     def authorized():
         try:
@@ -1546,8 +1546,8 @@ def api_personal_tasks():
 
 @app.route("/api/offline", methods=["GET", "POST"])
 def api_offline_workspace():
-    from offline_workspace import discover, generate, Busy
-    from hybrid_retrieval import HybridLimit
+    from jarvis.intelligence.offline_workspace import discover, generate, Busy
+    from jarvis.memory.hybrid_retrieval import HybridLimit
 
     def session_or_none():
         try:
@@ -1696,7 +1696,7 @@ def api_system_telemetry():
 
 @app.route("/api/knowledge-graph", methods=["GET", "POST", "DELETE"])
 def api_knowledge_graph():
-    from knowledge_graph import graph
+    from jarvis.memory.knowledge_graph import graph
     import sqlite3
     try:
         session = _verified_personal_session()
@@ -1921,7 +1921,7 @@ def api_agent_runtime_execute():
 @app.route("/api/executions/recent")
 def api_executions_recent():
     try:
-        from execution_memory import execution_summary, recent_executions
+        from jarvis.memory.execution_memory import execution_summary, recent_executions
         limit = _parse_int(_query("limit", 25), 25)
         return _ok(items=recent_executions(limit=limit), summary=execution_summary(limit=max(limit, 100)))
     except Exception as exc:

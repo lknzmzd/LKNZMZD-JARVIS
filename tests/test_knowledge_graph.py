@@ -1,6 +1,6 @@
 from copy import deepcopy
 import pytest
-from knowledge_graph import Graph, entity_id
+from jarvis.memory.knowledge_graph import Graph, entity_id
 
 A = {"name": "Alice"}
 B = {"name": "Bob"}

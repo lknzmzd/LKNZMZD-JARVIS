@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from knowledge_engine import (
+from jarvis.memory.knowledge_engine import (
     add_local_knowledge,
     answer_question,
     format_knowledge_hits,

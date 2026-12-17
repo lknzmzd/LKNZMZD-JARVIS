@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from intelligence_engine import (
+from jarvis.intelligence.intelligence_engine import (
     analyze_command,
     build_task_plan,
     direct_answer,

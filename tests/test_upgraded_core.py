@@ -1,7 +1,7 @@
 import pytest
-import semantic_memory
-from agent_brain import brain_status, think
-from semantic_memory import remember_fact, search_memory, semantic_memory_summary
+from jarvis.memory import semantic_memory
+from jarvis.intelligence.agent_brain import brain_status, think
+from jarvis.memory.semantic_memory import remember_fact, search_memory, semantic_memory_summary
 from skill_registry import registry_summary
 
 

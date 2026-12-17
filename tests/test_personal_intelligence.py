@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import personal_intelligence as pi
 import assistant
-import local_inference
+from jarvis.intelligence import local_inference
 import operator_auth
 
 

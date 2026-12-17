@@ -47,7 +47,8 @@ def _import_status(module_name: str) -> dict:
 
 def collect_runtime_health() -> dict:
     data_files = {name: (DATA_DIR / name).exists() for name in REQUIRED_DATA_FILES}
-    imports = {name: _import_status(name) for name in OPTIONAL_IMPORTS}
+    package_imports = {"agent_brain": "jarvis.intelligence.agent_brain", "semantic_memory": "jarvis.memory.semantic_memory"}
+    imports = {name: _import_status(package_imports.get(name, name)) for name in OPTIONAL_IMPORTS}
     templates_ok = (PROJECT_ROOT / "templates" / "dashboard.html").exists()
     static_ok = (PROJECT_ROOT / "static" / "dashboard.js").exists() and (PROJECT_ROOT / "static" / "dashboard.css").exists()
     return {

@@ -2,7 +2,7 @@ import time
 from typing import Dict, Any, List, Optional
 
 from events import emit_event, read_events
-from memory_store import remember_person_seen
+from jarvis.memory.memory_store import remember_person_seen
 from camera_registry import get_camera_zone
 
 

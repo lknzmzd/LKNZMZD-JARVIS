@@ -81,7 +81,7 @@ class ProviderTests(unittest.TestCase):
         client.chat.completions.create.assert_not_called()
 
     def test_brain_uses_only_query_and_blocks_private(self):
-        import agent_brain
+        from jarvis.intelligence import agent_brain
         ctx={'memory_hits':[{'text':'LOCAL SECRET'}], 'runtime':{}, 'skills':{}, 'knowledge':{}}
         with patch.multiple(agent_brain, direct_answer=MagicMock(return_value=None), answer_question=MagicMock(return_value={'answered':False}), build_brain_context=MagicMock(return_value=ctx), remember_fact=MagicMock(), smart_offline_answer=MagicMock(return_value='offline')):
             with patch.object(assistant, '_request_text', return_value='cloud answer') as req:

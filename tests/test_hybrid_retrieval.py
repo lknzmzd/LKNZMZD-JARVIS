@@ -1,6 +1,6 @@
 from unittest.mock import Mock
 import pytest
-import hybrid_retrieval as h
+from jarvis.memory import hybrid_retrieval as h
 
 
 def record(text):
@@ -92,7 +92,7 @@ def test_live_source_adapters(tmp_path, monkeypatch):
 def test_hybrid_generation_exact_local_requests(monkeypatch,mode):
     import json
     import httpx
-    import offline_workspace as offline
+    from jarvis.intelligence import offline_workspace as offline
     monkeypatch.setenv("JARVIS_EMBEDDING_MODEL","embed:latest")
     monkeypatch.setattr(h,"candidates",lambda session,scope:[record("Automobile maintenance")])
     calls=[]

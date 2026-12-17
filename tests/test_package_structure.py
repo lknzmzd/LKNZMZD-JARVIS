@@ -17,7 +17,22 @@ MOVED = {
     "model_router": "intelligence",
     "dashboard_boundary": "web",
     "decision_fusion": "intelligence",
-    "temporal_intelligence": "perception"
+    "temporal_intelligence": "perception",
+    "agent_brain": "intelligence",
+    "agent_council": "intelligence",
+    "ai_planner": "intelligence",
+    "intelligence_engine": "intelligence",
+    "local_inference": "intelligence",
+    "knowledge": "memory",
+    "knowledge_engine": "memory",
+    "knowledge_graph": "memory",
+    "memory_store": "memory",
+    "semantic_memory": "memory",
+    "execution_memory": "memory",
+    "object_location_memory": "memory",
+    "hybrid_retrieval": "memory",
+    "offline_workspace": "intelligence",
+    "tool_intelligence": "intelligence"
 }
 
 
@@ -48,3 +63,24 @@ def test_no_legacy_imports():
             if stale:
                 errors.append(f"{path.relative_to(ROOT)}:{node.lineno}: {', '.join(stale)}")
     assert not errors, "Legacy imports:\n" + "\n".join(errors)
+
+
+def test_knowledge_pack_root_preserved():
+    from jarvis.memory import knowledge_engine
+    assert knowledge_engine.PROJECT_ROOT == ROOT
+    assert knowledge_engine.DATA_DIR == ROOT / "data"
+
+
+def test_runtime_health_uses_canonical_modules(monkeypatch):
+    import runtime_health
+    seen = []
+    def inspect(name):
+        seen.append(name)
+        return {"available": True, "error": None}
+    monkeypatch.setattr(runtime_health, "_import_status", inspect)
+    report = runtime_health.collect_runtime_health()
+    assert "jarvis.intelligence.agent_brain" in seen
+    assert "jarvis.memory.semantic_memory" in seen
+    assert "agent_brain" not in seen and "semantic_memory" not in seen
+    assert report["imports"]["agent_brain"]["available"]
+    assert report["imports"]["semantic_memory"]["available"]

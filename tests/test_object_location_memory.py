@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 import pytest
 import memory
-from object_location_memory import answer_object_location as answer
+from jarvis.memory.object_location_memory import answer_object_location as answer
 
 @pytest.fixture(autouse=True)
 def local_store(tmp_path, monkeypatch):
@@ -104,7 +104,7 @@ def test_dashboard_route_precedes_every_other_handler():
 
 
 def test_brain_route_precedes_cloud():
-    think = _isolated_function('agent_brain.py','think')
+    think = _isolated_function('jarvis/intelligence/agent_brain.py','think')
     assert 'Saved locally' in think('Remember that I left my screwdriver on the table')
     assert 'on the table' in think('Where is my screwdriver?')
 
@@ -114,6 +114,6 @@ def test_fresh_process_recall(local_store):
     import subprocess
     import sys
     answer('Remember that I left my screwdriver on the table')
-    program = "import os, memory; memory.MEMORY_FILE = os.environ['TEST_MEMORY_FILE']; from object_location_memory import answer_object_location; print(answer_object_location('Where is my screwdriver?'))"
+    program = "import os, memory; memory.MEMORY_FILE = os.environ['TEST_MEMORY_FILE']; from jarvis.memory.object_location_memory import answer_object_location; print(answer_object_location('Where is my screwdriver?'))"
     result = subprocess.run([sys.executable, '-c', program], env={**os.environ,'TEST_MEMORY_FILE':str(local_store)}, capture_output=True, text=True, check=True, timeout=10)
     assert 'on the table' in result.stdout

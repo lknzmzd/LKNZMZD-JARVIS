@@ -81,7 +81,7 @@ def test_natural_local_fact_recall():
 
 
 def test_automatic_local_for_general_private_query(monkeypatch):
-    import agent_brain, local_inference
+    from jarvis.intelligence import agent_brain, local_inference
     monkeypatch.setenv('JARVIS_OLLAMA_MODEL','example:3b')
     ctx={'memory_hits':[], 'runtime':{}}
     with patch.multiple(agent_brain,answer_object_location=MagicMock(return_value=None),direct_answer=MagicMock(return_value=None),answer_question=MagicMock(return_value={'answered':False}),build_brain_context=MagicMock(return_value=ctx),assistant_is_available=MagicMock(return_value=True),remember_fact=MagicMock()),patch.object(local_inference,'local_chat',return_value='[Local Ollama: example:3b] Local answer') as local,patch.object(agent_brain,'ask_text') as cloud:

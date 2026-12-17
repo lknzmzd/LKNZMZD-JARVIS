@@ -7,12 +7,12 @@ from datetime import datetime
 from typing import Any
 
 from runtime_health import collect_runtime_health, summarize_runtime_health
-from semantic_memory import search_memory, semantic_memory_summary
+from jarvis.memory.semantic_memory import search_memory, semantic_memory_summary
 from skill_registry import registry_summary, search_skills
-from tool_intelligence import recommend_tools, search_tools, tool_intelligence_status
+from jarvis.intelligence.tool_intelligence import recommend_tools, search_tools, tool_intelligence_status
 from jarvis.intelligence.model_router import choose_model
 from security_guardrails import evaluate_command, guardrail_summary
-from knowledge_engine import answer_question, knowledge_status, search_knowledge
+from jarvis.memory.knowledge_engine import answer_question, knowledge_status, search_knowledge
 
 
 @dataclass

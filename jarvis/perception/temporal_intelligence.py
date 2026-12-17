@@ -2,7 +2,7 @@ import time
 from typing import List, Dict, Any, Optional
 
 from tracked_objects import tracked_object_status
-from memory_store import list_objects, list_people
+from jarvis.memory.memory_store import list_objects, list_people
 
 
 def _now_ts() -> float:

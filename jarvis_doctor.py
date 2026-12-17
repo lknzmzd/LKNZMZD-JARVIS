@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 import sys
 
-from agent_brain import brain_status
+from jarvis.intelligence.agent_brain import brain_status
 from runtime_health import collect_runtime_health, summarize_runtime_health
-from semantic_memory import semantic_memory_summary
+from jarvis.memory.semantic_memory import semantic_memory_summary
 from skill_registry import registry_summary
 
 

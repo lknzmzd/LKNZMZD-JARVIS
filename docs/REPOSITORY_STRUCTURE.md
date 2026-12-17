@@ -1,6 +1,6 @@
 # Repository structure
 
-## Current layout after package migration phase 1
+## Current layout after package migration phase 2
 
 ```text
 LKNZMZD-JARVIS/
@@ -17,8 +17,8 @@ LKNZMZD-JARVIS/
   jarvis/
     auth/             Login gate and session storage
     automation/       Context and proactive guidance
-    intelligence/     Privacy, model routing, decision fusion
-    memory/           Cognitive memory and review
+    intelligence/     Agent brain, council, routing, local inference and tools
+    memory/           Knowledge, semantic memory, retrieval and review
     perception/       Temporal observations
     runtime/          Release metadata
     web/              Dashboard request boundary
@@ -39,7 +39,7 @@ LKNZMZD-JARVIS/
   requirements.txt
 ```
 
-Twelve implementation modules now live under the package tree. Their internal import paths were updated, including tests and the disposable process acceptance source copier. The old flat imports are intentionally not supported for these internal modules, avoiding duplicate module state. Existing runtime entry points, configuration paths and personal-data locations remain unchanged. Run commands from the repository root as before. Full CI is the validation gate.
+Twenty-seven implementation modules now live under the package tree. Their internal import paths were updated, including tests and the disposable process acceptance source copier. The old flat imports are intentionally not supported for these internal modules, avoiding duplicate module state. Existing runtime entry points, configuration paths and personal-data locations remain unchanged. Run commands from the repository root as before. Full CI is the validation gate.
 
 ## Remaining Python package migration (proposed)
 
@@ -60,3 +60,5 @@ scripts/           Explicit maintenance and diagnostic utilities
 ```
 
 The seven packages in the current layout already exist; the target above describes additional planned contents, not completed migrations. New electronics and synchronization packages are proposed. Move one dependency cluster at a time after mapping imports, dynamic imports, monkeypatch targets, subprocess paths, template/static discovery, project-root calculations, CI source copying and existing CLI commands. Preserve module identity and state directories; avoid sys.path hacks and duplicate global state. Require Windows/Linux full regression, real-process acceptance and Chromium checks after each migration. Do not move or commit private data, credentials, device captures or local models.
+
+Phase 2 moves 15 intelligence and memory modules. The existing knowledge-pack path is preserved explicitly; runtime health keeps the same public status keys while resolving package-qualified imports. `memory_index.py` is intentionally retained at root until persisted plugin registrations can be migrated safely. Other providers, personal storage, devices and CLI modules remain staged for later migration.

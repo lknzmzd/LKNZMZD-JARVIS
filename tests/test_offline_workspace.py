@@ -2,7 +2,7 @@ from unittest.mock import Mock
 import json
 import httpx
 import pytest
-from offline_workspace import discover, generate, Busy, _LOCK
+from jarvis.intelligence.offline_workspace import discover, generate, Busy, _LOCK
 
 SESSION = {"name":"Alice"}
 BODY = {"model":"small:latest","question":"Test question","mode":"chat"}
@@ -100,7 +100,7 @@ def test_session_revocation_prevents_generation():
 
 
 def test_no_redirect_following():
-    from offline_workspace import client
+    from jarvis.intelligence.offline_workspace import client
     with client() as conn:
         assert conn.base_url.host=="127.0.0.1"
         assert not conn.follow_redirects and not conn.trust_env
