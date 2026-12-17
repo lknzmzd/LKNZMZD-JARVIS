@@ -6,7 +6,7 @@ from typing import Any, Callable
 
 from security_guardrails import evaluate_command, guardrail_summary
 from skill_registry import registry_summary, search_skills
-from model_router import choose_model
+from jarvis.intelligence.model_router import choose_model
 from workflow_engine import build_workflow, format_workflow, workflow_status
 from skills.calculation_tools import calculation_parse_and_run, safe_calculate
 from skills.utility_tools import (

@@ -14,7 +14,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("NVIDIA_API_KEY", raising=False)
     import dashboard
-    from login_gate import LoginGate
+    from jarvis.auth.login_gate import LoginGate
     monkeypatch.setattr(dashboard,"login_gate",LoginGate())
     import operator_auth as auth
     import identity_manager
@@ -111,7 +111,7 @@ def test_real_memory_review_authorization(client):
 
 
 def test_real_release_identity(client):
-    from release_info import release_info
+    from jarvis.runtime.release_info import release_info
     info = release_info()
     assert info["display_version"].encode() in client.get("/").data
     assert client.get("/api/release").status_code == 401
@@ -128,7 +128,7 @@ def test_real_release_identity(client):
 
 def test_real_login_admission(client,monkeypatch):
     import dashboard
-    from login_gate import LoginGate
+    from jarvis.auth.login_gate import LoginGate
     now=[0]
     monkeypatch.setattr(dashboard,"login_gate",LoginGate(clock=lambda:now[0],limit=2))
     body={"name":"test-owner","pin":"wrong"}

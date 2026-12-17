@@ -189,7 +189,7 @@ def test_no_token_in_session_summary(tmp_path, monkeypatch):
     # Exercise the actual RC3 SQLite store and credential validation instead
     # of mocking the removed legacy JSON loader.
     from identity_manager import add_identity
-    from auth_session_store import token_digest
+    from jarvis.auth.auth_session_store import token_digest
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(operator_auth, "emit_event", MagicMock())
     monkeypatch.setattr(operator_auth, "start_user_session", MagicMock())

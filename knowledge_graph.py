@@ -27,7 +27,7 @@ def signature(node):
 
 def sources(session):
     from personal_intelligence import db
-    from cognitive_memory import relation_parts, fact_text
+    from jarvis.memory.cognitive_memory import relation_parts, fact_text
     from document_library import library
     from personal_tasks import store
     key = owner(session)

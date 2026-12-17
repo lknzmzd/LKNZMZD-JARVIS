@@ -1,5 +1,9 @@
 # Changelog
 
+### Python package migration — phase 1 (V11.1 Alpha 1)
+
+Relocated twelve implementation modules into seven responsibility-based packages. Updated imports, smoke checks and disposable process acceptance source copying. Added package-location and stale-import regression tests. No feature or release-version change; existing CLI and runtime data paths are unchanged. Further migration is gated on full CI.
+
 ### Repository organization (V11.1 Alpha 1; documentation only)
 
 Moved historical release notes and superseded guides into `docs/releases/` and `docs/archive/`, with a documentation index and updated internal links. No application version, runtime module or user-data path changed.

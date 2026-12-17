@@ -22,6 +22,13 @@ def main():
         for path in ROOT.glob("*.py"):
             if path.is_file() and not path.is_symlink():
                 shutil.copy2(path,root/path.name)
+        # Package modules are source, not runtime data; copy only Python files.
+        for path in (ROOT/"jarvis").rglob("*.py"):
+            if not path.is_file() or path.is_symlink() or "__pycache__" in path.parts:
+                continue
+            out=root/path.relative_to(ROOT)
+            out.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(path,out)
         for folder in ("skills","static","templates"):
             src=ROOT/folder
             for path in src.rglob("*"):
@@ -68,7 +75,7 @@ a.save_operator_auth(data)
                         except httpx.TransportError:
                             pass
                         time.sleep(.25)
-                    from release_info import DISPLAY_VERSION, VERSION
+                    from jarvis.runtime.release_info import DISPLAY_VERSION, VERSION
                     assert DISPLAY_VERSION in shell.text
                     assert client.get("/api/release").status_code==401
                     assert client.get("/static/dashboard.js").status_code==200

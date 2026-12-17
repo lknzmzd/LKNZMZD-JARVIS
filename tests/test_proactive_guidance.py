@@ -1,4 +1,4 @@
-from proactive_guidance import proactive_snapshot
+from jarvis.automation.proactive_guidance import proactive_snapshot
 
 
 def test_redacted_signals_and_existing_due_channel():

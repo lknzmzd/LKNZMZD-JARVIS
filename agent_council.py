@@ -1,7 +1,7 @@
 """Bounded, opt-in specialist/critic review; no tools or action dispatch."""
 import json
 from threading import Lock
-from ai_privacy import classify_privacy
+from jarvis.intelligence.ai_privacy import classify_privacy
 from time import monotonic
 
 MAX_QUESTION = 2000

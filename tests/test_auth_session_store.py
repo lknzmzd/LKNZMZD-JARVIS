@@ -5,7 +5,7 @@ from unittest.mock import Mock
 import pytest
 import operator_auth as auth
 from identity_manager import add_identity,set_identity_role
-from auth_session_store import SessionStore,MAX_PER_OWNER
+from jarvis.auth.auth_session_store import SessionStore,MAX_PER_OWNER
 
 PIN="Synthetic-session-test-42"
 

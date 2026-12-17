@@ -1,5 +1,5 @@
 """Redacted proactive signals derived from an authenticated local briefing."""
-from context_guidance import recommend
+from jarvis.automation.context_guidance import recommend
 
 SOURCES = {"upcoming": "tasks", "checkpoint": "plans", "ready": "plans",
            "delivery": "worker", "heartbeat": "worker", "stopping": "worker",

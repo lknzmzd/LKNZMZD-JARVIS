@@ -15,7 +15,7 @@ from tool_intelligence import (
     execute_best_tool,
     format_tool_result,
 )
-from model_router import model_router_status
+from jarvis.intelligence.model_router import model_router_status
 from workflow_engine import build_workflow, format_workflow, workflow_status
 from intelligence_engine import (
     analyze_command,

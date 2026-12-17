@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch, MagicMock
 import assistant
-from ai_privacy import classify_privacy
+from jarvis.intelligence.ai_privacy import classify_privacy
 
 
 class ProviderTests(unittest.TestCase):

@@ -4,7 +4,7 @@ import time
 import uuid
 from typing import Any, Dict, List
 
-from decision_fusion import build_fused_decision
+from jarvis.intelligence.decision_fusion import build_fused_decision
 from devices import (
     lights_on,
     lights_off,

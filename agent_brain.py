@@ -11,7 +11,7 @@ from semantic_memory import search_memory, remember_fact, semantic_memory_summar
 from skill_registry import registry_summary
 from state import load_state
 from tool_intelligence import tool_intelligence_status, recommend_tools
-from model_router import choose_model, classify_privacy
+from jarvis.intelligence.model_router import choose_model, classify_privacy
 from intelligence_engine import analyze_command, direct_answer, intelligence_status, smart_offline_answer
 from knowledge_engine import answer_question, knowledge_status, search_knowledge
 

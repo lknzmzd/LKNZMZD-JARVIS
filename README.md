@@ -154,7 +154,7 @@ Open Electronics lab to identify parts from an approved NVIDIA image, confirm ES
 
 ## Repository layout
 
-Historical release notes live under `docs/releases/`; superseded setup notes and hotfix documents live under `docs/archive/`. Start with the [documentation index](docs/README.md) or [repository structure guide](docs/REPOSITORY_STRUCTURE.md). Runtime Python modules and existing CLI entry points remain at the root until a separately validated package migration.
+Historical release notes live under `docs/releases/`; superseded setup notes and hotfix documents live under `docs/archive/`. Start with the [documentation index](docs/README.md) or [repository structure guide](docs/REPOSITORY_STRUCTURE.md). The first Python package migration groups authentication helpers, memory primitives, reasoning, guidance, release metadata, temporal perception and the dashboard boundary under `jarvis/`. Remaining runtime modules and existing CLI entry points stay at the root during the staged migration.
 
 ## Documentation
 

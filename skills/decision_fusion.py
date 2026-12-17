@@ -1,4 +1,4 @@
-from decision_fusion import build_fused_decision, fused_decision_summary
+from jarvis.intelligence.decision_fusion import build_fused_decision, fused_decision_summary
 
 
 def fusion_status():

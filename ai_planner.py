@@ -1,6 +1,6 @@
 import json
 from assistant import ask_jarvis
-from ai_privacy import classify_privacy
+from jarvis.intelligence.ai_privacy import classify_privacy
 
 
 VALID_TYPES = {

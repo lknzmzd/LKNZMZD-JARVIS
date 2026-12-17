@@ -8,7 +8,7 @@ from contextvars import ContextVar
 from contextlib import contextmanager
 from threading import Lock
 from dotenv import load_dotenv
-from ai_privacy import classify_privacy
+from jarvis.intelligence.ai_privacy import classify_privacy
 from personal_intelligence import record_usage
 
 load_dotenv(Path(__file__).resolve().with_name('.env'))

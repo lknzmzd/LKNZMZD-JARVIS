@@ -1184,7 +1184,7 @@ def make_plan(command: str) -> list[dict]:
 
     rule_plan = build_rule_plan(command)
 
-    from ai_privacy import classify_privacy
+    from jarvis.intelligence.ai_privacy import classify_privacy
     if classify_privacy(command)["private"] or not should_use_ai_planner(command, rule_plan):
         return rule_plan
 

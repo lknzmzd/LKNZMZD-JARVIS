@@ -13,9 +13,9 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 
-from ai_privacy import classify_privacy
-import cognitive_memory as cm
-import memory_review as mr
+from jarvis.intelligence.ai_privacy import classify_privacy
+from jarvis.memory import cognitive_memory as cm
+from jarvis.memory import memory_review as mr
 from object_location_memory import _fact, _normalize_command, _SAVE, _RECALL, _RESERVED
 
 DB_PATH = Path(__file__).resolve().parent / 'data' / 'personal_intelligence.sqlite3'

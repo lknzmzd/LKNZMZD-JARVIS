@@ -1,6 +1,6 @@
 import pytest
 from flask import Flask
-from dashboard_boundary import install_boundary
+from jarvis.web.dashboard_boundary import install_boundary
 
 
 @pytest.fixture

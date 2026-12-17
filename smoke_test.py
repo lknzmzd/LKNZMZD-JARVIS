@@ -23,7 +23,7 @@ MODULES = [
     "skill_registry",
     "agent_brain",
     "tool_intelligence",
-    "model_router",
+    "jarvis.intelligence.model_router",
     "workflow_engine",
     "security_guardrails",
     "intelligence_engine",
@@ -76,7 +76,7 @@ def run() -> int:
         from planner import make_plan
         from router import route_command_to_text
         from tool_intelligence import tool_intelligence_status, execute_best_tool, recommend_tools
-        from model_router import choose_model
+        from jarvis.intelligence.model_router import choose_model
         from workflow_engine import build_workflow
         from intelligence_engine import analyze_command, rewrite_command, suggest_next_actions, intelligence_status
         from knowledge_engine import answer_question, search_knowledge, knowledge_status
@@ -88,7 +88,7 @@ def run() -> int:
         from execution_memory import execution_summary
         from safe_executor import execute_action, ExecutionContext
         from jarvis_config import startup_summary
-        from model_router import classify_privacy, model_policy
+        from jarvis.intelligence.model_router import classify_privacy, model_policy
         overview = build_monitor_overview()
         summary = job_summary()
         caps = operator_capabilities()

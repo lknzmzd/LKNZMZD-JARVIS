@@ -9,7 +9,7 @@ from events import emit_event
 from audit_log import add_audit_entry
 from habit_learning import get_active_user_learned_preferences
 from context_adaptation import get_active_user_contextual_preferences
-from decision_fusion import build_fused_decision
+from jarvis.intelligence.decision_fusion import build_fused_decision
 from action_graph import (
     build_execution_graph_from_fusion,
     execute_execution_graph,

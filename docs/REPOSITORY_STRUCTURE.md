@@ -1,6 +1,6 @@
 # Repository structure
 
-## Current layout after documentation cleanup
+## Current layout after package migration phase 1
 
 ```text
 LKNZMZD-JARVIS/
@@ -14,6 +14,14 @@ LKNZMZD-JARVIS/
       v10/            Version 10 notes
       v11/            Version 11 notes
     archive/          Superseded setup/hotfix documents
+  jarvis/
+    auth/             Login gate and session storage
+    automation/       Context and proactive guidance
+    intelligence/     Privacy, model routing, decision fusion
+    memory/           Cognitive memory and review
+    perception/       Temporal observations
+    runtime/          Release metadata
+    web/              Dashboard request boundary
   skills/             Existing skill implementations
   static/             Browser JavaScript and CSS
   templates/          Flask HTML templates
@@ -31,9 +39,9 @@ LKNZMZD-JARVIS/
   requirements.txt
 ```
 
-The documentation reorganization is intentionally separate from code relocation. No runtime entry point, module import, configuration path or personal-data location has changed. Run commands from the repository root as before.
+Twelve implementation modules now live under the package tree. Their internal import paths were updated, including tests and the disposable process acceptance source copier. The old flat imports are intentionally not supported for these internal modules, avoiding duplicate module state. Existing runtime entry points, configuration paths and personal-data locations remain unchanged. Run commands from the repository root as before. Full CI is the validation gate.
 
-## Proposed Python package migration (not implemented)
+## Remaining Python package migration (proposed)
 
 Group by responsibility, not file count. A future target may include:
 
@@ -51,4 +59,4 @@ jarvis/
 scripts/           Explicit maintenance and diagnostic utilities
 ```
 
-These names are proposed; the directories above are not yet runtime packages. Move one dependency cluster at a time after mapping imports, dynamic imports, monkeypatch targets, subprocess paths, template/static discovery, project-root calculations, CI source copying and existing CLI commands. Preserve module identity and state directories; avoid sys.path hacks and duplicate global state. Require Windows/Linux full regression, real-process acceptance and Chromium checks after each migration. Do not move or commit private data, credentials, device captures or local models.
+The seven packages in the current layout already exist; the target above describes additional planned contents, not completed migrations. New electronics and synchronization packages are proposed. Move one dependency cluster at a time after mapping imports, dynamic imports, monkeypatch targets, subprocess paths, template/static discovery, project-root calculations, CI source copying and existing CLI commands. Preserve module identity and state directories; avoid sys.path hacks and duplicate global state. Require Windows/Linux full regression, real-process acceptance and Chromium checks after each migration. Do not move or commit private data, credentials, device captures or local models.

@@ -4,9 +4,9 @@ if __name__ == "__main__":
     bootstrap_dashboard()
 
 import argparse
-from release_info import release_info
-from login_gate import LoginGate, LoginBusy
-from auth_session_store import SessionCapacity
+from jarvis.runtime.release_info import release_info
+from jarvis.auth.login_gate import LoginGate, LoginBusy
+from jarvis.auth.auth_session_store import SessionCapacity
 import sqlite3
 login_gate = LoginGate()
 import json
@@ -159,7 +159,7 @@ from session_manager import session_summary, get_present_users, get_active_user
 from preferences import list_preferences, get_active_user_preferences
 from habit_learning import list_habits, get_active_user_learned_preferences
 from context_adaptation import list_context_adaptation
-from decision_fusion import build_fused_decision
+from jarvis.intelligence.decision_fusion import build_fused_decision
 from action_graph import build_execution_graph_from_fusion
 from runtime_health import collect_runtime_health, summarize_runtime_health
 from monitor_overview import build_monitor_overview
@@ -182,7 +182,7 @@ from tool_intelligence import (
     format_tool_result,
     catalog as tool_intelligence_catalog,
 )
-from model_router import model_router_status, choose_model
+from jarvis.intelligence.model_router import model_router_status, choose_model
 from workflow_engine import build_workflow, workflow_status, format_workflow
 from security_guardrails import guardrail_summary, evaluate_command
 from intelligence_engine import (
@@ -225,7 +225,7 @@ except Exception:
 
 app = Flask(__name__)
 sock = None  # Disabled pending authenticated WebSocket redesign.
-from dashboard_boundary import install_boundary
+from jarvis.web.dashboard_boundary import install_boundary
 install_boundary(app, get_session)
 
 
@@ -897,7 +897,7 @@ def api_personal_fact(identifier):
 @app.route("/api/personal/facts/<int:identifier>/review", methods=["POST"])
 def api_personal_fact_review(identifier):
     import sqlite3
-    from memory_review import ReviewConflict
+    from jarvis.memory.memory_review import ReviewConflict
     try:
         session=_verified_personal_session()
         if not session:
@@ -1480,7 +1480,7 @@ def api_personal_briefing():
         session = None
     if not session:
         return _error("Sign in to view your briefing.", status_code=401)
-    from context_guidance import MODES, recommend
+    from jarvis.automation.context_guidance import MODES, recommend
     mode = request.args.get("mode", "balanced")
     if mode not in MODES:
         return _error("Invalid context mode.", status_code=400)
@@ -1494,7 +1494,7 @@ def api_personal_briefing():
 @app.route("/api/personal/proactive", methods=["GET"])
 def api_personal_proactive():
     from daily_briefing import build_briefing
-    from proactive_guidance import proactive_snapshot
+    from jarvis.automation.proactive_guidance import proactive_snapshot
     try:
         session = _verified_personal_session()
     except PermissionError:

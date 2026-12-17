@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from release_info import VERSION, release_info
+from jarvis.runtime.release_info import VERSION, release_info
 
 from runtime_health import collect_runtime_health, summarize_runtime_health
 

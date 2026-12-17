@@ -2,7 +2,7 @@ from __future__ import annotations
 import os
 from typing import Any
 from assistant import assistant_is_available, assistant_status, vision_is_available, camera_vision_provider
-from ai_privacy import PRIVATE_TOPICS, classify_privacy
+from jarvis.intelligence.ai_privacy import PRIVATE_TOPICS, classify_privacy
 from runtime_health import collect_runtime_health, summarize_runtime_health
 
 

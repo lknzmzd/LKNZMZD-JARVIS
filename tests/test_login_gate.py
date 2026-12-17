@@ -1,5 +1,5 @@
 import pytest
-from login_gate import LoginGate, LoginBusy
+from jarvis.auth.login_gate import LoginGate, LoginBusy
 
 
 def test_window_counts_all_attempts_and_recovers():

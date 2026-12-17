@@ -6,7 +6,7 @@ import sys
 
 import pytest
 from dashboard_startup import prepare_dashboard, StartupBlocked
-from release_info import VERSION, DISPLAY_VERSION, release_info
+from jarvis.runtime.release_info import VERSION, DISPLAY_VERSION, release_info
 
 ROOT = Path(__file__).resolve().parents[1]
 

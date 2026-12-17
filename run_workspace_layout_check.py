@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 import mimetypes
 
 from flask import Flask, render_template
-from release_info import release_info
+from jarvis.runtime.release_info import release_info
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent

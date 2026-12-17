@@ -7,7 +7,7 @@ import secrets
 import time
 import hmac
 import sqlite3
-from auth_session_store import SessionStore, SessionCapacity
+from jarvis.auth.auth_session_store import SessionStore, SessionCapacity
 from typing import Any, Dict, List, Optional
 
 from identity_manager import get_identity, list_identities, get_identity_role

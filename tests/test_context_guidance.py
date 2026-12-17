@@ -1,5 +1,5 @@
 import pytest
-from context_guidance import recommend
+from jarvis.automation.context_guidance import recommend
 
 
 def sample():

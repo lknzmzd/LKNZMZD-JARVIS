@@ -1,4 +1,4 @@
-from temporal_intelligence import (
+from jarvis.perception.temporal_intelligence import (
     object_history_in_period,
     object_moved_recently,
     room_changes_recently,

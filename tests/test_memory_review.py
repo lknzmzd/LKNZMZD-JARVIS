@@ -1,7 +1,7 @@
 import sqlite3
 import pytest
 import personal_intelligence as pi
-from memory_review import ReviewConflict, DAY
+from jarvis.memory.memory_review import ReviewConflict, DAY
 
 A={"name":"Alice"}
 B={"name":"Bob"}
