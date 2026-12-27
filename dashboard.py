@@ -1494,6 +1494,30 @@ def api_personal_bench():
         return _error("Local notebook unavailable.", status_code=503)
 
 
+@app.route("/api/personal/workshop", methods=["GET", "POST"])
+def api_workshop():
+    from jarvis.memory import project_parts
+    try:
+        session = _verified_personal_session()
+        if request.method == "POST":
+            if request.content_length is None or request.content_length > 16384:
+                return _error("Workshop entry exceeds limit.", status_code=413)
+            data = project_parts.update(session, _body())
+        else:
+            data = project_parts.snapshot(session)
+        return _ok(**data)
+    except PermissionError:
+        return _error("Workshop access required.", status_code=403)
+    except project_parts.Conflict as exc:
+        return _error(str(exc), status_code=409)
+    except LookupError:
+        return _error("Record not found.", status_code=404)
+    except ValueError as exc:
+        return _error(str(exc), status_code=400)
+    except (sqlite3.Error, OSError):
+        return _error("Local workshop unavailable.", status_code=503)
+
+
 @app.route("/api/personal/search", methods=["POST"])
 def api_personal_search():
     from jarvis.memory.workspace_search import search_workspace

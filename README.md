@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V11.1 Alpha 2 — Personal Command Center (development preview)** | Experimental personal AI assistant
+**Core V11.1 Alpha 3 — Project Briefings and Parts Planner (development preview)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -15,9 +15,26 @@ Sign in, then try these in **Auto**. You can also use the buttons under the conv
 | `Xatırlat sabah saat 09:00 sənədləri yoxla` | Review a reminder for tomorrow morning in your browser's local time. |
 | `/find circuit` or Ctrl/Cmd + K | Search your tasks, plans, memory and permitted document excerpts together. |
 | `/plan Prepare demo` | Add one step per line with Shift + Enter. Review dependencies before saving a draft. |
+| `/brief Circuit` or `Brief me on Circuit` | Read a project update and choose a follow-up based on matching local records. |
+| `/parts` or `/parts ESP32` | Manage local inventory or filter by part, storage location or reference. |
+| `/build Rover` | Check an existing build or start a parts list with that name. |
+| `/missing` or `What parts am I missing?` | Show combined shortages across saved builds. |
 | `/help` | Show local shortcuts. |
 
 These shortcuts need no AI key. Other Auto requests can use configured providers. See the [command guide](docs/releases/v11/V11_1_COMMAND_CENTER.md) for supported phrases, limitations and verification.
+
+## Project briefings and parts planning
+
+Use a distinctive project name in your reminders, plan, notes and filenames. Try `/brief Rover` or, in Auto, `Jarvis, brief me on Rover`. The console summarizes matching records and suggests one useful follow-up. With the briefing as your last reply, type `show sources` or `remind me about this tomorrow at 9 am` in Auto. The shortcuts `/sources` and `/follow in 30 minutes` work in any mode. Confirm the follow-up in the editor. Clearing the console or changing conversations drops this context. Commands starting with a slash stay local in all chat modes. Natural phrases are shortcuts in Auto only. General chat may use a cloud provider.
+
+Briefings use the same local keyword search as Ctrl/Cmd + K. They show up to five results per source and flag unavailable or limited sources. This is a snapshot based on matching words, so similar names can overlap. Search now includes bench observations and planned builds for owner and admin accounts. Source text and references are unverified. Only a signed-in operator's own records are included.
+
+1. Open **Parts planner** or enter `/parts`. Add each component, its on-hand quantity (zero is allowed), storage location and an optional reference. References stay as text.
+2. Open **Builds** and give each project a name. Choose a batch size and the units of each part needed for one copy. Each preview compares that build alone against the current stock.
+3. Open **Missing** to combine demand from every saved build. For example, with three boards on hand and two builds needing two each, each build fits alone but the combined list is short one board. Export a CSV or review a reminder. No purchases, hardware actions, reservations or stock deductions occur.
+4. Update counts manually. Remove completed build lists from the forecast when finished. To delete a part, remove its build references first. Refresh after changing data on another tab. A stale revision cannot overwrite newer records.
+
+The planner is for owners and admins. Limits per operator are 150 parts, 20 builds and 30 distinct parts per build. Bench data remains local and unencrypted in `data/bench_log.sqlite3`, already included in the personal backup utility. The new table is created on demand. Before upgrading, stop the dashboard and privately back up configuration and data. Reverting to Alpha 2 ignores the extra table. Retain the database to keep the planner records. CSV downloads contain private text and are outside the backup.
 
 ## Features
 

@@ -42,7 +42,12 @@
       remove.onclick=()=>{
         if (!request && ticket===generation && confirm('Delete this saved bench note?')) void update('DELETE',{id:note.id});
       };
-      body.append(use,remove);
+      const addPart=element('button','','Use as part draft');
+      addPart.onclick=()=>{
+        if (!request && ticket===generation && owner() && dialog.open)
+          window.jarvisWorkshop.open({part:{name:note.label,reference:note.reference}});
+      };
+      body.append(use,addPart,remove);
       row.append(body);
       list.append(row);
     }

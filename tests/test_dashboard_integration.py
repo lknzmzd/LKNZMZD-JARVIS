@@ -220,3 +220,42 @@ def test_private_electronics_notes(client,monkeypatch,tmp_path):
     monkeypatch.setattr(bench_log,"MAX_NOTES",1)
     assert client.post(path,headers=owner,json=body).status_code==400
     assert client.delete(path,headers=owner,json={"id":note["id"]}).json["notes"]==[]
+
+
+def test_workshop_and_project_search(client, monkeypatch, tmp_path):
+    from jarvis.memory import bench_log
+    monkeypatch.setattr(bench_log, "DB", tmp_path / "bench_log.sqlite3")
+    owner, guest = login(client, "test-owner"), login(client, "test-guest")
+    path = "/api/personal/workshop"
+    assert client.get(path).status_code == 401
+    assert client.get(path, headers=guest).status_code == 403
+    data = client.get(path, headers=owner)
+    assert data.json["revision"] == 0 and data.headers["Cache-Control"] == "no-store"
+    part = dict(name="Rover servo", stock=2, location="Bin 1", reference="Drawing 4")
+    body = dict(action="save_part", revision=0, id="", entry=part)
+    assert client.post(path, headers=guest, json=body).status_code == 403
+    assert client.post(path, headers=owner, json=dict(body, owner="other")).status_code == 400
+    assert client.post(path, headers=owner, json={"data": "x"*17000}).status_code == 413
+    res = client.post(path, headers=owner, json=body)
+    assert res.status_code == 200 and res.json["parts"][0]["stock"] == 2
+    assert client.post(path, headers=owner, json=body).status_code == 409
+    line = dict(part=res.json["saved"], units=2)
+    build = dict(name="Rover kit", copies=3, lines=[line])
+    res = client.post(path, headers=owner, json=dict(action="save_build", revision=1, id="", entry=build))
+    assert res.json["builds"][0]["missing"] == 4
+    note = dict(label="Motor", board="c3", servo="", reference="Drawing 4",
+                observation="Log " * 480 + "Rover calibration")
+    assert client.post("/api/personal/bench", headers=owner, json=note).status_code == 200
+    query = dict(query="Rover")
+    results = client.post("/api/personal/search", headers=owner, json=query).json["groups"]
+    assert {r["kind"] for r in results["workshop"]} == {"part", "build"}
+    forecast = next(r for r in results["workshop"] if r["kind"] == "build")
+    assert forecast["shortages"] == [dict(name="Rover servo", missing=4)]
+    assert "Rover calibration" in results["notebook"][0]["excerpt"]
+    assert len(results["notebook"][0]["excerpt"]) <= 402
+    private = client.post("/api/personal/search", headers=guest, json=query).json["groups"]
+    assert "notebook" not in private and "workshop" not in private
+    assert client.post(path, headers=owner, json=dict(action="delete_build", revision=2,
+                       id="no-such-build", entry=None)).status_code == 404
+    assert client.post("/api/auth/logout", headers=owner).status_code == 200
+    assert client.get(path, headers=owner).status_code == 401
