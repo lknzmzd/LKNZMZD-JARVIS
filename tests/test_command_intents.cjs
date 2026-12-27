@@ -30,3 +30,21 @@ assert.equal(parse('/find deep space').query,'deep space');
 assert.equal(parse('/plan Meeting\n- Find dates\n2. ! Confirm').steps,'- | Find dates\n1 | ! Confirm');
 for (const cmd of ['What is the time?', 'remember that I like tea','local chat: remind me to leave','explain how to remind me tomorrow','tool workflow help']) assert.equal(parse(cmd),null);
 console.log('Local command and calendar scenarios passed.');
+for(const text of ['Hey Jarvis, brief me on Rover','/brief Rover','Layihə xülasəsi Rover','сводка по проекту Rover','Projektüberblick Rover','proje özeti Rover'])
+  assert.deepEqual(parse(text),{kind:'brief',query:'Rover'});
+assert.equal(parse('/brief').query,'');
+assert.equal(parse('show inventory SG90').query,'SG90');
+assert.equal(parse('/build Servo arm').build,'Servo arm');
+assert.equal(parse('What parts do I need for Rover?').build,'Rover');
+assert.equal(parse('/parts').view,'parts');
+for(const text of ['/missing','What parts am I missing?', 'Hansı hissələr çatmır?', 'Welche Teile fehlen?', 'Каких деталей не хватает?', 'Hangi parçalar eksik?'])
+  assert.equal(parse(text).view,'missing');
+assert.equal(parse('Can you build me a website?'),null);
+assert.deepEqual(parse('Show sources',now,'Rover'),{kind:'find',query:'Rover'});
+assert.equal(parse('/sources',now).kind,'help');
+assert.equal(parse('show sources',now),null);
+for(const cmd of ['/follow in 30 minutes','Remind me about this in 30 minutes']) {
+  assert.deepEqual(parse(cmd,now,'Rover'),{kind:'remind',title:'Follow up on Rover',due:'2026-12-28T00:15'});
+}
+assert.equal(parse('/follow in 30 minutes',now).kind,'help');
+assert.equal(parse('/follow next Tuesday',now,'Rover').due,'');
