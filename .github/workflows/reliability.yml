@@ -3,6 +3,8 @@ name: JARVIS full regression
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -53,8 +55,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install browser test dependencies
-        run: python -m pip install "Flask>=3,<4" "playwright>=1.55,<2"
+        run: python -m pip install -r requirements.txt "playwright>=1.55,<2"
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       - name: Check responsive workspace in real Chromium
         run: python run_workspace_layout_check.py
+      - name: Check signed-in command center workflows in Chromium
+        run: python run_operational_acceptance.py --browser
