@@ -113,3 +113,23 @@ def test_history_bound(store):
     with sqlite3.connect(s.path) as conn:
         assert conn.execute("SELECT COUNT(*) FROM reminder_events").fetchone()[0] == 50
     assert len(s.snapshot(A)["history"]) == 50
+
+
+def test_edit_pending_and_conflicting_revisions(store):
+    s, clock = store
+    task_id = new(s)
+    update = dict(title="New title", due=1350, priority="high", recurrence="weekly")
+    body = dict(id=task_id, revision=1, action="edit", task=update)
+    with pytest.raises(LookupError):
+        s.change(B, body)
+    for invalid in (dict(due=1000), dict(title=""), dict(priority="urgent"), dict(owner="Bob")):
+        with pytest.raises(ValueError):
+            s.change(A, {**body,"task": {**update,**invalid}})
+    s.change(A, body)
+    assert s.snapshot(A)["tasks"] == [dict(**update,id=task_id,revision=2,status="pending")]
+    assert s.snapshot(A)["history"][0]["event"] == "edit"
+    with pytest.raises(Conflict):
+        s.change(A, body)
+    change(s,task_id,"cancel",2)
+    with pytest.raises(ValueError):
+        s.change(A,{**body,"revision":3})

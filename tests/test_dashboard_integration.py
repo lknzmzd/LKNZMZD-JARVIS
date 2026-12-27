@@ -153,3 +153,70 @@ def test_real_session_response_is_private(client):
     assert client.post("/api/auth/logout",headers=owner).status_code==200
     assert client.get("/api/auth/session",headers=owner).status_code==401
     assert client.get("/api/auth/session",headers=guest).status_code==200
+
+
+def test_workspace_search_access_and_sources(client, monkeypatch, tmp_path):
+    import document_library
+    import personal_intelligence as pi
+    import personal_tasks
+
+    monkeypatch.setattr(document_library, "library", document_library.Library(tmp_path / "docs.sqlite3"))
+    owner, guest = login(client, "test-owner"), login(client, "test-guest")
+    path = "/api/personal/search"
+    query = {"query": "circuit"}
+    assert client.post(path, json=query).status_code == 401
+    assert client.post(path, headers=owner, json={**query, "owner":"test-guest"}).status_code == 400
+    for invalid in ("", " " * 4, "x" * 161, [], True, None, "control\nline"):
+        assert client.post(path, headers=owner, json={"query":invalid}).status_code == 400
+    assert client.post(path, headers=owner, json={"query":"x"*4096}).status_code == 413
+    with pi.operator_scope({"name":"test-owner"}):
+        pi.personal_command("Remember profile: project | circuit")
+    body = dict(title="Circuit draft",due=int(time.time())+600,priority="normal",recurrence="once")
+    client.post("/api/personal/tasks", headers=owner,json=body)
+    plan = dict(goal="First launch",steps=[dict(title="Check circuit",depends_on=[],checkpoint=True)])
+    client.post("/api/personal/plans",headers=owner,json=plan)
+    document_library.library.add({"name":"test-owner"}, "report.md", b"Private circuit diagram")
+    document_library.library.add({"name":"test-guest"}, "hidden.md", b"Guest circuit diagram")
+    res = client.post(path, headers=owner, json=query)
+    assert res.status_code == 200 and res.headers["Cache-Control"] == "no-store"
+    groups = res.json["groups"]
+    assert groups["tasks"][0]["title"] == "Circuit draft"
+    assert groups["plans"][0]["step"]["title"] == "Check circuit"
+    assert groups["memory"][0]["review"] == "unreviewed"
+    assert groups["documents"][0]["excerpt"] == "Private circuit diagram"
+    assert groups["documents"][0]["location"] == "Text"
+    assert client.post(path, headers=guest, json=query).json["groups"] == dict(memory=[],plans=[],tasks=[])
+    def broken(session):
+        raise OSError("sensitive details")
+    monkeypatch.setattr(personal_tasks.store,"snapshot",broken)
+    result = client.post(path, headers=owner, json=query)
+    assert result.json["unavailable"] == ["tasks"] and result.json["groups"]["memory"]
+    assert "sensitive details" not in result.text
+    client.post("/api/auth/logout",headers=owner)
+    assert client.post(path, headers=owner, json=query).status_code == 401
+
+
+def test_private_electronics_notes(client,monkeypatch,tmp_path):
+    from jarvis.memory import bench_log
+    from deployment import DATABASES
+    monkeypatch.setattr(bench_log,"DB",tmp_path/"bench_log.sqlite3")
+    assert bench_log.DB.name in DATABASES
+    owner,guest=login(client,"test-owner"),login(client,"test-guest")
+    path="/api/personal/bench"
+    body=dict(label="Prototype 1",board="cam",servo="",reference="Schematic 2",observation="Test\n1")
+    assert client.get(path).status_code==401
+    assert client.post(path,headers=guest,json=body).status_code==403
+    for extra in (dict(owner="bob"),dict(boardConfirmed=True),dict(board="invalid"),
+                  dict(label=""),dict(observation="x"*4001),dict(reference="",observation="")):
+        assert client.post(path,headers=owner,json={**body,**extra}).status_code==400
+    result=client.post(path,headers=owner,json=body)
+    assert result.status_code==200
+    note=result.json["notes"][0]
+    assert note["observation"]==body["observation"]
+    assert client.get(path,headers=owner).json["notes"]==[note]
+    assert bench_log.notes({"name":"other-owner"})==[]
+    with pytest.raises(LookupError):
+        bench_log.remove({"name":"other-owner"},{"id":note["id"]})
+    monkeypatch.setattr(bench_log,"MAX_NOTES",1)
+    assert client.post(path,headers=owner,json=body).status_code==400
+    assert client.delete(path,headers=owner,json={"id":note["id"]}).json["notes"]==[]
