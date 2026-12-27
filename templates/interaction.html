@@ -1,0 +1,89 @@
+<dialog id="voice-room" class="cockpit-dialog glass local-panel interaction" aria-labelledby="voice-title">
+  <div class="dialog-heading">
+    <div><span class="j-kicker">Conversation · Alt + V</span><h2 id="voice-title">Voice session</h2></div>
+    <button data-close-dialog="voice-room">Close</button>
+  </div>
+    <div class="session-bar">
+      <span class="voice-pulse" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <div><strong id="voice-phase">Ready</strong><p id="voice-note" role="status"></p></div>
+      <button id="voice-stop" disabled>Stop</button>
+    </div>
+  <div class="dialog-body">
+    <div class="interaction-pair">
+      <label>Language<select id="voice-locale"></select></label>
+      <label>Speech recognition<select id="voice-engine">
+        <option value="device">On this device</option><option value="provider">Browser service</option>
+      </select></label>
+    </div>
+    <p id="voice-privacy"></p>
+    <div class="j-actions">
+      <button class="j-primary" id="voice-start">Listen once</button>
+      <button id="voice-session">Start 5 turns · 90s max</button>
+      <button id="voice-interrupt" hidden>Interrupt &amp; listen</button>
+    </div>
+    <section class="voice-exchange" aria-label="Current exchange">
+      <label for="voice-text">Your words</label>
+      <textarea id="voice-text" rows="2" maxlength="800" placeholder="Say or type “Brief me” or “What time is it?”"></textarea>
+      <div class="j-actions">
+        <button id="voice-ask">Ask here</button>
+        <button id="voice-draft">Move to chat draft</button>
+        <button id="voice-review" hidden></button>
+      </div>
+      <h3>JARVIS</h3><div id="voice-answer" aria-live="polite"></div>
+    </section>
+    <div class="interaction-pair">
+      <label>Local playback<select id="voice-speaker"></select></label>
+      <label>Speed<select id="voice-speed"><option value="0.8">0.8×</option><option selected value="1">1×</option><option value="1.2">1.2×</option></select></label>
+    </div>
+    <div class="j-actions"><button id="voice-play">Read reply</button><button id="voice-mute">Mute</button></div>
+    <details>
+      <summary>Local AI &amp; follow-ups</summary>
+      <p>Optional. Choose an installed Ollama model for other questions. One previous AI exchange is included for context. It has no tools. Closing clears this session.</p>
+      <div class="j-actions"><button id="voice-discover">Check local models</button><select id="voice-model" aria-label="Local model"></select></div>
+    </details>
+    <p>Try “Brief me on Rover”, “Show sources”, “What parts am I missing?”, “Remind me in 10 minutes to call home”, “Board status”, “Light amber” or “Stop listening”. Actions always need review. Avoid reading private content aloud around others.</p>
+  </div>
+</dialog>
+<dialog id="usb-bench" class="cockpit-dialog glass local-panel interaction" aria-labelledby="usb-title">
+  <div class="dialog-heading">
+    <div><span class="j-kicker">Device lab · J1</span><h2 id="usb-title">RGB bench</h2></div>
+    <button data-close-dialog="usb-bench">Close</button>
+  </div>
+    <div class="session-bar">
+      <span id="usb-lamp" aria-hidden="true"></span>
+      <div><strong id="usb-mode">Disconnected</strong><p id="usb-status" role="status"></p></div>
+      <button id="usb-disconnect" disabled>Disconnect</button>
+    </div>
+  <div class="dialog-body">
+    <div class="usb-metrics">
+      <div>Uptime<strong id="usb-time">—</strong></div><div>Free heap<strong id="usb-heap">—</strong></div>
+      <div>Reported LED<strong id="usb-led">—</strong></div><div>Round trip<strong id="usb-rtt">—</strong></div>
+    </div>
+    <div class="j-actions"><button id="usb-sim">Run simulator</button><button id="usb-voice">Voice session</button><button id="usb-firmware">Download beacon .ino</button></div>
+    <details id="usb-setup">
+      <summary>Connect an ESP32-C3-DevKitM-1</summary>
+      <p id="usb-access"></p>
+      <p>Use only the <a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/arduino-esp32/en/latest/boards/ESP32-C3-DevKitM-1.html">Espressif DevKitM-1 with onboard RGB</a>. Exclude SuperMini, CAM and clones. Review and flash the beacon manually in Arduino IDE with ESP32C3 Dev Module, core 3.3.7 and USB CDC on boot disabled. Close Serial Monitor.</p>
+      <label class="usb-check"><input id="usb-check" type="checkbox">I verified the exact board and firmware. Only USB is attached. I will select its serial port.</label>
+      <button id="usb-connect" disabled>Choose USB port</button>
+    </details>
+    <section class="usb-controls">
+      <h3>Test the link</h3>
+      <p>Wait for telemetry, then ping. Only a matching reply enables the light. The protocol cannot prove board identity.</p>
+      <div class="j-actions">
+        <button id="usb-ping" disabled>Ping</button>
+        <select id="usb-color" aria-label="Pulse color"><option value="CYAN">Cyan</option><option value="GREEN">Green</option><option value="AMBER">Amber</option></select>
+        <button id="usb-send" class="j-primary" disabled>Pulse · 3s</button>
+        <button id="usb-off" disabled>Light off</button>
+      </div>
+      <div id="usb-confirmation" class="j-actions" hidden>
+        <button id="usb-confirm" disabled>Confirm pulse</button><button id="usb-cancel">Cancel</button>
+      </div>
+    </section>
+    <h3>Test record</h3>
+    <ol id="usb-events" aria-label="Recent events"></ol>
+    <label class="usb-check"><input type="checkbox" id="usb-observed" disabled>I saw the last physical pulse and the light returned to dark.</label>
+    <button id="usb-export" disabled>Save test record · JSON</button>
+    <p>Five-minute limit. Hiding this tab or closing the panel disconnects. The beacon ends its own pulse even if the browser disconnects.</p>
+  </div>
+</dialog>
