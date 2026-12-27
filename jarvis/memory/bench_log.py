@@ -12,7 +12,7 @@ MAX_NOTES = 50
 FIELDS = {"board", "servo", "label", "reference", "observation"}
 
 
-def _connect():
+def connect():
     DB.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB, timeout=3)
     conn.row_factory = sqlite3.Row
@@ -36,7 +36,7 @@ def _text(value, limit, multiline=False):
 
 def notes(session):
     owner = TaskStore.owner(session)
-    with closing(_connect()) as conn:
+    with closing(connect()) as conn:
         return [dict(row) for row in conn.execute(
             "SELECT id,created,board,servo,label,reference,observation FROM notes "
             "WHERE owner=? ORDER BY created DESC,rowid DESC LIMIT ?", (owner, MAX_NOTES))]
@@ -53,7 +53,7 @@ def save(session, body):
     observation = _text(body["observation"], 4000, multiline=True)
     if board not in ("unknown", "c3", "cam") or not label or not (reference or observation):
         raise ValueError("Enter a part or project name and a reference or observation.")
-    with closing(_connect()) as conn, conn:
+    with closing(connect()) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
         count = conn.execute("SELECT COUNT(*) FROM notes WHERE owner=?", (owner,)).fetchone()[0]
         if count >= MAX_NOTES:
@@ -66,6 +66,6 @@ def remove(session, body):
     owner = TaskStore.owner(session)
     if not isinstance(body, dict) or set(body) != {"id"} or len(_text(body["id"], 32)) != 32:
         raise ValueError("Invalid note identifier.")
-    with closing(_connect()) as conn, conn:
+    with closing(connect()) as conn, conn:
         if not conn.execute("DELETE FROM notes WHERE owner=? AND id=?", (owner,body["id"])).rowcount:
             raise LookupError("Note not found.")
