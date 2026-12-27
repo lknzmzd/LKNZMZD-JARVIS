@@ -67,10 +67,15 @@ function mountPlans(d){
     }catch(error){if(valid())n.status.textContent=error.message||'Plan request failed.';return false;}
     finally{d.clearTimeout(timer);if(pending===controller){pending=null;if(valid())render();}}
   }
-  async function open(){
+  async function open(draft=null){
     if(!d.token()){d.notify('Sign in before opening plans.');return;}
     if(n.dialog.open)return;
-    d.closeTasks();n.dialog.showModal();await request();
+    d.closeTasks();n.dialog.showModal();
+    if(draft){
+      n.goal.value=draft.goal;
+      n.steps.value=draft.steps;
+    }
+    await request();
   }
   function draft(){
     try{return parsePlan(n.goal.value,n.steps.value);}

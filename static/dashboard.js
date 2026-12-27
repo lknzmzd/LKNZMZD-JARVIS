@@ -42,6 +42,7 @@ function setAuthSession(session){
   state.auth = session || null;
   if(changed){
     dashboardPolls.reset();
+    window.jarvisCenter?.reset();
     window.jarvisWorkspaceShell?.reset();
     window.jarvisCouncil?.reset();
     window.jarvisKnowledgeGraph?.reset();
@@ -58,7 +59,7 @@ function setAuthSession(session){
     window.jarvisHandTracking?.stop();
     cancelBrowserSpeech();
     state.thread = 'main'; state.threads = []; renderThreads();
-    setText('chat-route','Auto selects existing command routes.');
+    setText('chat-route','Auto may use cloud AI. Type /help for local shortcuts.');
     setHTML('terminal', '<div class="message jarvis"><b>JARVIS</b><span>Operator changed. Console cleared.</span></div>');
     setText('personal-intelligence-summary', 'Refresh for current operator.');
     setText('personal-facts-list','Sign in to view your facts.');setText('personal-fact-detail','');if(has('personal-facts-query'))$('personal-facts-query').value='';if(has('personal-facts-review-only'))$('personal-facts-review-only').checked=false;
@@ -69,6 +70,8 @@ function setAuthSession(session){
   renderAuth();
 }
 function renderAuth(){
+  window.jarvisCenter?.identity();
+  startWebSocket();
   const chip = $('auth-chip');
   if(!chip) return;
   if(state.auth){ chip.textContent = `${state.auth.name} // ${state.auth.role}`; chip.classList.add('signed'); }
@@ -159,6 +162,7 @@ async function loadThreads(){
 }
 async function openThread(id){
   if(state.busy||!state.auth?.token)return;
+  window.jarvisCenter?.clearPrivate();
   window.jarvisImageAnalysis?.reset();
   cancelBrowserSpeech();const token=state.auth.token;state.thread=id;setBusy(true);$('terminal').replaceChildren();
   const data=await softApi(`/api/personal/conversations/${encodeURIComponent(id)}/turns`);
@@ -167,7 +171,7 @@ async function openThread(id){
   if(data.ok===false){toast(data.error,true);return;}
   $('terminal').replaceChildren();
   for(const turn of data.items||[]){logMessage('user',turn.question);logMessage('jarvis',`[${turn.provider}] ${turn.answer}`);}
-  if(!data.items?.length)logMessage('jarvis','No saved cloud chat in this conversation. Ask me something.');
+  if(!data.items?.length)logMessage('jarvis','How can I help? Try “Remind me in 20 minutes to check the oven” or ask for your daily briefing.');
   $('terminal').scrollTop=$('terminal').scrollHeight;
   if(state.page!=='dashboard')await switchPage('dashboard');
 }
@@ -232,7 +236,7 @@ async function loadPersonalFacts(){
   }
   if(!data.items?.length)root.textContent='No matching personal facts.';
 }
-function setBusy(busy){state.busy=busy;setText('chat-status',busy?'PROCESSING…':'READY');$('command-form').querySelectorAll('button,textarea').forEach(el=>el.disabled=busy);$('chat-mode').disabled=busy;if(has('voice-language'))$('voice-language').disabled=busy;if(has('read-reply'))$('read-reply').disabled=busy;renderThreads();}
+function setBusy(busy){state.busy=busy;window.jarvisCenter?.activity();setText('chat-status',busy?'PROCESSING…':'READY');$('command-form').querySelectorAll('button,textarea').forEach(el=>el.disabled=busy);$('chat-mode').disabled=busy;if(has('voice-language'))$('voice-language').disabled=busy;if(has('read-reply'))$('read-reply').disabled=busy;renderThreads();}
 
 function populateParticleField(id){
   const field = $(id);
@@ -457,6 +461,7 @@ function renderCommandCenter(){
 
 
 function loadCore(automatic=false){
+  if(!['owner','admin'].includes(state.auth?.role))return Promise.resolve(false);
   return dashboardPolls.run('core',async(signal,valid)=>{
   const paths=['/api/health','/api/brain/status','/api/skills/registry','/api/memory/semantic?limit=12','/api/monitor/overview','/api/jobs','/api/approvals?limit=20'];
   const [health, brain, skills, semantic, overview, jobs, approvals] = await Promise.all(paths.map(path=>softApi(path,{signal})));
@@ -648,6 +653,7 @@ async function loadConfigPage(){
 async function refreshCurrentPage(){
   const token=state.auth?.token;
   if(!token)return;
+  if(state.page==='dashboard')void window.jarvisPersonalTasks?.poll();
   await loadCore();
   if(state.auth?.token!==token)return;
   if(state.page === 'system') await loadSystemPage();
@@ -706,6 +712,13 @@ async function runCommand(command){
   if(state.busy)return;
   const tokenAtStart=state.auth?.token||null, threadAtStart=state.thread, start=performance.now();
   const mode=$('chat-mode').value;
+  if(!tokenAtStart){$('open-login').click();return;}
+  if(window.jarvisCenter?.route(command,mode))return;
+  if(!['owner','admin'].includes(state.auth.role)){
+    $('command-input').value=command;
+    logMessage('jarvis','This account can use /today, /remind, /find and /plan. General chat needs an owner or admin account.');
+    return;
+  }
   const routed=mode==='local'?`local chat: ${command}`:mode==='chat'?`chat: ${command}`:command;
   logMessage('user',command);setBusy(true);
   try{
@@ -728,6 +741,7 @@ function browserSpeechSupported(){
 }
 
 function cancelBrowserSpeech(){
+  window.jarvisCenter?.speaking(false);
   try{window.speechSynthesis?.cancel();}catch(_error){}
 }
 
@@ -745,7 +759,9 @@ function readLastReply(){
   try{
     const utterance=new SpeechSynthesisUtterance(text.slice(0,2000));
     utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=1;
-    utterance.onerror=()=>toast('Local speech playback failed.',true);
+    utterance.onstart=()=>window.jarvisCenter?.speaking(true);
+    utterance.onend=()=>window.jarvisCenter?.speaking(false);
+    utterance.onerror=()=>{window.jarvisCenter?.speaking(false);toast('Local speech playback failed.',true);};
     synthesis.speak(utterance);
   }catch(_error){toast('Local speech playback failed.',true);}
 }
@@ -833,7 +849,7 @@ async function runVoiceCommand(){
   const btn=$('mic-btn');
   const language=$('voice-language').value;
   cancelBrowserSpeech();setBusy(true);
-  btn.classList.add('listening');btn.textContent='LISTEN';
+  btn.classList.add('listening');btn.textContent='Listening';window.jarvisCenter?.activity();
   try{
     const auth=await api('/api/auth/session');
     if(!current())return;
@@ -847,7 +863,7 @@ async function runVoiceCommand(){
     input.value=draft.trim()?draft+'\n'+transcript:transcript;
     toast('Transcript ready. Review or edit, then press Send.');
   }catch(error){if(current())toast(`Microphone error: ${error.message}`,true);}
-  finally{setBusy(false);btn.classList.remove('listening');btn.textContent='DICTATE';if(current())input.focus();}
+  finally{setBusy(false);btn.classList.remove('listening');btn.textContent='Dictate';window.jarvisCenter?.activity();if(current())input.focus();}
 }
 async function postEndpoint(path, body={}){
   const data = await softApi(path, {method:'POST', body:JSON.stringify(body)});
@@ -858,11 +874,13 @@ async function postEndpoint(path, body={}){
 }
 async function loginOperator(name, pin){
   const data = await api('/api/auth/login', {method:'POST', body:JSON.stringify({name, pin})});
+  const switching = Boolean(state.auth?.token);
   setAuthSession(data.session);
+  if(switching){location.reload();return;}
   $('login-overlay').classList.add('hidden');
   toast(`Signed in as ${data.session.name}`);
   void window.jarvisPersonalTasks?.poll();
-  await window.jarvisWorkspaceProfiles?.load();
+  if(['owner','admin'].includes(state.auth.role))await window.jarvisWorkspaceProfiles?.load();
   await loadThreads(); await openThread('main');
   await refreshCurrentPage();
 }
@@ -964,6 +982,7 @@ function updateMusicVisuals(status){
   }
 }
 function loadSpotify(automatic=false){
+  if(!['owner','admin'].includes(state.auth?.role))return Promise.resolve(false);
   const interval=state.spotify?.visualizer?.is_playing?10000:30000;
   return dashboardPolls.run('spotify',async(signal,valid)=>{
     const data=await softApi('/api/spotify/status',{signal});
@@ -1022,7 +1041,7 @@ function bindActions(){
     catch(e){setText('login-error',e.message||'Sign-in failed.');}
     finally{button.disabled=false;}
   });
-  $('command-form').addEventListener('submit', ev => { ev.preventDefault(); const input=$('command-input'); const command=input.value.trim(); if(!command||state.busy) return; input.value=''; runCommand(command).catch(e => { logMessage('jarvis', e.message, true); toast(e.message, true); }); });
+  $('command-form').addEventListener('submit', ev => { ev.preventDefault(); const input=$('command-input'); const command=input.value.trim(); if(!command||state.busy) return; if(!state.auth?.token){$('open-login').click();return;} input.value=''; runCommand(command).catch(e => { logMessage('jarvis', e.message, true); toast(e.message, true); }); });
   $('command-input').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();$('command-form').requestSubmit();}});
   $('new-thread').addEventListener('click',()=>newThread().catch(e=>toast(e.message,true)));
   $('rename-thread').addEventListener('click',()=>manageThread().catch(e=>toast(e.message,true)));
@@ -1032,7 +1051,7 @@ function bindActions(){
   $('personal-facts-review-only').addEventListener('change',()=>loadPersonalFacts().catch(e=>toast(e.message,true)));
   $('thread-list').addEventListener('click',ev=>{const btn=ev.target.closest('[data-thread]');if(btn && state.auth?.token){$('conversation-dialog').close();openThread(btn.dataset.thread).catch(e=>toast(e.message,true));}});
   $('reload-thread').addEventListener('click',()=>openThread(state.thread).catch(e=>toast(e.message,true)));
-  $('chat-mode').addEventListener('change',()=>setText('chat-route',$('chat-mode').value==='local'?'Local only — no cloud fallback.':$('chat-mode').value==='chat'?'Cloud reasoning only — no hardware actions.':'Auto selects existing command routes.'));
+  $('chat-mode').addEventListener('change',()=>setText('chat-route',$('chat-mode').value==='local'?'Local only — no cloud fallback.':$('chat-mode').value==='chat'?'Cloud reasoning only — no hardware actions.':'Auto may use cloud AI. Type /help for local shortcuts.'));
   $('clear-terminal').addEventListener('click', () => setHTML('terminal', '<div class="message jarvis"><b>JARVIS</b><span>Console cleared. Awaiting command.</span></div>'));
   $('mic-btn').addEventListener('click', () => runVoiceCommand().catch(e => { logMessage('jarvis', e.message, true); toast(e.message, true); }));
   $('read-reply').addEventListener('click', readLastReply);
@@ -1085,12 +1104,16 @@ function tickClock(){
 function startWebSocket(){
   const status = $('ws-status');
   state.ws = null;
-  if(status){ status.textContent = 'Authenticated polling'; status.className = 'live-dot warn'; }
+  if(status){ status.textContent = state.auth?.token?'Signed in · polling':'Signed out'; status.className = 'live-dot warn'; }
 }
 async function init(){
   hydrateAuth(); makeParticles(); setupMusicBars(); renderTemps(); bindActions(); tickClock();
   await loadAuthSession(); await loadOperators();
-  if(state.auth?.token){ await window.jarvisWorkspaceProfiles?.load(); await loadThreads(); await loadCore(); await loadSpotify(); }
+  if(state.auth?.token){
+    if(['owner','admin'].includes(state.auth.role))await window.jarvisWorkspaceProfiles?.load();
+    await loadThreads();
+    void Promise.allSettled([loadCore(),loadSpotify()]);
+  }
   else $('login-overlay')?.classList.remove('hidden');
   if(state.auth?.token)await openThread('main');
   startWebSocket();

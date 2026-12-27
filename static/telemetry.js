@@ -76,7 +76,7 @@ function telemetryPaths(rows,key){
     generation++;if(pending)pending.abort();pending=null;sample=null;lastAt=0;failed=false;history.clear();render();
   }
   async function poll(){
-    if(!state.auth?.token){reset();return;}
+    if(!state.auth?.token||!['owner','admin'].includes(state.auth.role)){reset();return;}
     if(document.hidden)return;
     if(pending){render();return;}
     const ticket=generation,token=state.auth.token,controller=new AbortController();pending=controller;
