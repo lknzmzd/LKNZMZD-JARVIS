@@ -135,12 +135,12 @@ function renderMessageBody(body,text,markdown){
   for(const m of text.matchAll(fence)){renderInline(body,text.slice(end,m.index));body.append(codeBlock(m[1],m[2].replace(/\r?\n$/,'')));end=m.index+m[0].length;}
   renderInline(body,text.slice(end));
 }
-function logMessage(role,text,error=false){
+function logMessage(role,text,error=false,literal=false){
   const term=$('terminal');if(!term)return;
   const near=term.scrollHeight-term.scrollTop-term.clientHeight<60;
   const div=element('div',`message ${error?'error':role}`), body=element('div','message-body');
   div.append(element('b','',role==='user'?'YOU':'JARVIS'),body);
-  renderMessageBody(body,text,role!=='user');
+  renderMessageBody(body,text,role!=='user' && !literal);
   if(role!=='user')div.append(copyButton(String(text??'')));
   term.append(div);if(near||role==='user')term.scrollTop=term.scrollHeight;
   return body;
@@ -716,7 +716,7 @@ async function runCommand(command){
   if(window.jarvisCenter?.route(command,mode))return;
   if(!['owner','admin'].includes(state.auth.role)){
     $('command-input').value=command;
-    logMessage('jarvis','This account can use /today, /remind, /find and /plan. General chat needs an owner or admin account.');
+    logMessage('jarvis','This account can use /today, /brief, /remind, /find and /plan. General chat needs an owner or admin account.');
     return;
   }
   const routed=mode==='local'?`local chat: ${command}`:mode==='chat'?`chat: ${command}`:command;

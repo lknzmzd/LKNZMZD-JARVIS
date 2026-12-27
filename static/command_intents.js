@@ -56,9 +56,25 @@ const JarvisIntents = (() => {
     result.due = localValue(due);
     return result;
   }
-  function parse(input, now=new Date()) {
+  function parse(input, now=new Date(), project=null) {
     const text = input.trim().replace(/^(?:hey\s+)?jarvis[\s,:]+/iu,'');
     if (/^(?:\/today|brief me|daily briefing|what(?:'s| is) on my agenda(?: today)?|what(?:'s| is) due(?: today)?|günlük xülasə|günlük özet|tagesübersicht|планы на сегодня)[?.!]?$/iu.test(text)) return {kind:'today'};
+    if (/^\/sources$/iu.test(text) || (project && /^(?:show (?:me )?(?:the )?sources|mənbələri göstər|quellen anzeigen|покажи источники|kaynakları göster)[?.!]?$/iu.test(text)))
+      return project?{kind:'find',query:project}:{kind:'help'};
+    const follow=/^(\/follow|remind me about this|follow up on this)(?:\s+|$)/iu.exec(text);
+    if (follow && (project || follow[1].startsWith('/'))) {
+      if (!project) return {kind:'help'};
+      const parsed=reminder('/remind '+text.slice(follow[0].length),now);
+      return {kind:'remind',title:'Follow up on '+project,due:parsed.title?'':parsed.due};
+    }
+    const topic = /^(?:\/brief|brief me on|project briefing(?: for)?|layihə xülasəsi|projektüberblick|сводка по проекту|proje özeti)(?:[\s:]+|$)/iu.exec(text);
+    if (topic) return {kind:'brief',query:text.slice(topic[0].length).trim()};
+    const stock = /^(?:\/parts|show (?:my )?inventory|hissələr|teileliste|мои детали|parçalar)(?:[\s:]+|$)/iu.exec(text);
+    if (stock) return {kind:'workshop',view:'parts',query:text.slice(stock[0].length).trim()};
+    const build = /^(?:\/build|show build|check parts for|what parts do i need for)(?:[\s:]+|$)/iu.exec(text);
+    if (build) return {kind:'workshop',view:'builds',build:text.slice(build[0].length).trim().replace(/\?$/,'')};
+    if (/^(?:\/missing|what parts am i missing|show missing parts|hansı hissələr çatmır|welche teile fehlen|каких деталей не хватает|hangi parçalar eksik)[?.!]?$/iu.test(text))
+      return {kind:'workshop',view:'missing'};
     const find = /^(?:\/find|search my workspace(?: for)?|find in my workspace|axtar|suche nach|найди)(?:[\s:]+|$)/iu.exec(text);
     if (find) return {kind:'find',query:text.slice(find[0].length).trim()};
     if (prefix.test(text) || suffix.test(text)) return reminder(text,now);
