@@ -17,7 +17,7 @@ REQUIRED_DATA_FILES = [
     "approvals.json",
     "cameras.json",
     "operators_auth.json",
-    "operator_sessions.json",
+    "auth_sessions.sqlite3",
     "semantic_memory.json",
 ]
 OPTIONAL_IMPORTS = {
@@ -50,7 +50,11 @@ def collect_runtime_health() -> dict:
     package_imports = {"agent_brain": "jarvis.intelligence.agent_brain", "semantic_memory": "jarvis.memory.semantic_memory"}
     imports = {name: _import_status(package_imports.get(name, name)) for name in OPTIONAL_IMPORTS}
     templates_ok = (PROJECT_ROOT / "templates" / "dashboard.html").exists()
-    static_ok = (PROJECT_ROOT / "static" / "dashboard.js").exists() and (PROJECT_ROOT / "static" / "dashboard.css").exists()
+    templates_ok = templates_ok and all((PROJECT_ROOT / "templates" / name).is_file()
+                                        for name in ("command_dialogs.html", "console_icons.html"))
+    static_ok = all((PROJECT_ROOT / "static" / name).is_file() for name in (
+        "dashboard.js", "dashboard.css", "command_intents.js", "command_center.js",
+        "command_center.css", "orb.js"))
     return {
         "project_root": str(PROJECT_ROOT),
         "data_dir": str(DATA_DIR),

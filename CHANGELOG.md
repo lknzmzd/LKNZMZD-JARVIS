@@ -1,5 +1,9 @@
 # Changelog
 
+### V11.1 Alpha 2 — Personal Command Center
+
+Added a local daily briefing, multilingual reminders with editable preview, task editing with revision checks, plan drafts and private workspace search. Updated the console, sign-in screen and measured status displays. See [release notes](docs/releases/v11/V11_1_COMMAND_CENTER.md).
+
 ### Python package migration — phase 2 (V11.1 Alpha 1)
 
 Moved 15 intelligence and memory implementation modules, updated direct and dynamic imports, preserved the knowledge-pack project root, and extended structural regression tests. Existing launchers and data paths remain unchanged. The memory-index plugin remains at its existing path pending review of persisted plugin registrations. Full CI is the validation gate.

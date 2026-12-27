@@ -25,13 +25,14 @@ async function runTelemetryChecks(source){
  new Function('document','window','state','performance','api','AbortController','setTimeout','clearTimeout',source)(doc,win,state,{now:()=>now},api,Controller,()=>1,()=>{});
  const ui=win.jarvisTelemetry,read=id=>doc.getElementById(id).textContent;
  await ui.poll();ck(calls===0&&read('cpu-stat')==='N/A','guest no request');
- state.auth={token:'a'};await ui.poll();ck(calls===1&&read('cpu-stat')==='0.0%'&&read('hud-memory-load')==='42.0%','measured data rendered');
+ state.auth={token:'guest',role:'guest'};await ui.poll();ck(calls===0&&read('cpu-stat')==='N/A','signed-in guest no host request');
+ state.auth={token:'a',role:'owner'};await ui.poll();ck(calls===1&&read('cpu-stat')==='0.0%'&&read('hud-memory-load')==='42.0%','measured data rendered');
  ck(read('gpu-stat')==='N/A'&&read('data-stream')==='1.0 KiB/s','missing GPU and aggregate throughput');
  now=13000;ui.render();ck(read('cpu-stat')==='N/A'&&read('telemetry-note').includes('stale'),'stale values hidden');
  doc.hidden=true;await ui.poll();ck(calls===1,'hidden tab no polling');doc.hidden=false;
  fail=true;await ui.poll();ck(read('telemetry-note').includes('unavailable')&&read('gpu-stat')==='N/A','request failure');fail=false;
  let resolve;reply=new Promise(r=>resolve=r);const p=ui.poll();await ui.poll();ck(calls===3,'no overlapping requests');
- state.auth={token:'b'};ui.reset();resolve({telemetry:{...sample,cpu_percent:90}});await p;ck(read('cpu-stat')==='N/A','late response discarded on session reset');
+ state.auth={token:'b',role:'admin'};ui.reset();resolve({telemetry:{...sample,cpu_percent:90}});await p;ck(read('cpu-stat')==='N/A','late response discarded on session reset');
  reply=null;await ui.poll();ck(read('cpu-stat')==='0.0%','new session recovers');
  state.auth=null;ui.reset();ck(read('cpu-stat')==='N/A'&&read('telemetry-note').includes('Sign in'),'logout clears');
  return count;

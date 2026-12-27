@@ -64,9 +64,11 @@ a.save_operator_auth(data)
                                   cwd=tmp,env=env,stdout=log,stderr=subprocess.STDOUT)
             try:
                 with httpx.Client(base_url=f"http://127.0.0.1:{port}",timeout=10,trust_env=False,follow_redirects=False) as client:
-                    end=time.monotonic()+30
+                    end=time.monotonic()+120
                     while True:
                         if proc.poll() is not None or time.monotonic()>end:
+                            log.seek(0)
+                            print(log.read()[-2000:])
                             raise RuntimeError("Disposable dashboard failed to start.")
                         try:
                             shell=client.get("/")
@@ -97,6 +99,9 @@ a.save_operator_auth(data)
                     assert client.get("/api/personal/tasks",headers=owner).status_code==401
                     assert (root/"data"/"personal_tasks.sqlite3").is_file()
                     assert not (Path(tmp)/"data").exists()
+                    if "--browser" in sys.argv:
+                        from verification.command_center import check_browser
+                        check_browser(f"http://127.0.0.1:{port}", PASSWORD, os.getenv("ACCEPTANCE_SCREENSHOTS"))
                     print("Disposable CLI dashboard HTTP acceptance passed.",flush=True)
             finally:
                 proc.terminate()

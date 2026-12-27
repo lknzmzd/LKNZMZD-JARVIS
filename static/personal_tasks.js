@@ -97,6 +97,11 @@ function mountPersonalTasks(d){
         text('p',task.priority.toUpperCase()+' · '+task.recurrence+' · '+(overdue?'DUE':task.status.toUpperCase())+' · '+d.format(task.due)));
       const buttons=d.element('div');buttons.className='personal-task-actions';
       if(task.status==='pending'){
+        if(d.edit){
+          const edit=text('button','Edit');edit.type='button';
+          edit.addEventListener('click',()=>{if(!pending)d.edit(task);});
+          buttons.append(edit);
+        }
         buttons.append(actionButton(task,'complete','Complete'),actionButton(task,'snooze','Delay 10 min'),actionButton(task,'cancel','Cancel'));
       }else buttons.append(actionButton(task,'delete','Delete'));
       section.append(buttons);n.tasks.append(section);
@@ -110,6 +115,7 @@ function mountPersonalTasks(d){
   function accept(data){
     if(!Array.isArray(data.tasks)||!Array.isArray(data.history)||!Number.isFinite(data.now))throw Error('Invalid task response.');
     snapshot=data;
+    d.updated?.(data);
     if(n.worker){
       const w=data.desktop_worker;
       n.worker.textContent=w&&['running','stale','stopped'].includes(w.state)?'Desktop worker: '+w.state+' · due attempts: '+w.shown+' shown, '+w.failed+' failed, '+w.reserved+' unconfirmed.':'Desktop worker: unavailable.';
@@ -133,7 +139,7 @@ function mountPersonalTasks(d){
     }catch(error){
       if(valid()){
         if(n.worker)n.worker.textContent='Desktop worker: unavailable.';
-        snapshot=null;renderKey=null;n.badge.textContent='';n.tasks.replaceChildren();n.history.replaceChildren();
+        snapshot=null;d.updated?.(null);renderKey=null;n.badge.textContent='';n.tasks.replaceChildren();n.history.replaceChildren();
         n.summary.textContent='Task data unavailable.';
         n.status.textContent=error.message||'Task request failed.';
       }
@@ -170,7 +176,13 @@ function mountPersonalTasks(d){
   if(n.contextMode)n.contextMode.addEventListener('change',()=>{clearBrief();controls();});
   if(n.brief){n.brief.addEventListener('click',()=>void briefing());n.dialog.addEventListener('close',()=>{clearBrief();controls();});}
   controls();
-  return {reset,poll,open,create,change,briefing};
+  return {reset,poll,open,create,change,briefing,
+    save:async (task,record)=>{
+      if(pending)throw Error('Tasks are refreshing. Try again in a moment.');
+      const ok=await request(record?'PATCH':'POST',record?{id:record.id,revision:record.revision,action:'edit',task}:task);
+      if(!ok)throw Error(n.status.textContent||'Check Tasks before retrying.');
+    }
+  };
 }
 (function(){
   const by=id=>document.getElementById(id);
@@ -178,6 +190,8 @@ function mountPersonalTasks(d){
   const nodes=Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,by(id)]));
   if(Object.values(nodes).some(x=>!x))return;
   window.jarvisPersonalTasks=mountPersonalTasks({
+    updated:data=>window.jarvisCenter?.agenda(data),
+    edit:task=>window.jarvisCenter?.edit(task),
     nodes,token:()=>state.auth?.token,hidden:()=>document.hidden,
     api:(path,opts)=>api(path,opts),controller:()=>new AbortController(),timeout:(fn,ms)=>setTimeout(fn,ms),clearTimeout:id=>clearTimeout(id),
     element:tag=>document.createElement(tag),notify:m=>toast(m),confirm:m=>window.confirm(m),

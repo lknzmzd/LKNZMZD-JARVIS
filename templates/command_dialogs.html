@@ -1,0 +1,25 @@
+<dialog id="reminder-editor" class="cockpit-dialog glass neon-frame local-panel" aria-labelledby="reminder-heading">
+  <div class="dialog-heading"><h2 id="reminder-heading">New reminder</h2><button data-close-dialog="reminder-editor">Cancel</button></div>
+  <form class="dialog-body" id="reminder-form">
+    <label>What should I remind you about?
+      <input id="reminder-title" required maxlength="200" autocomplete="off" placeholder="Review project notes">
+    </label>
+    <label>When <span id="reminder-zone"></span>
+      <input id="reminder-date" required type="datetime-local">
+    </label>
+    <div class="j-actions"><button type="button" data-delay="15">In 15 min</button><button type="button" data-delay="60">In 1 hour</button><button type="button" data-delay="tomorrow">Tomorrow at 09:00</button></div>
+    <div class="j-pair">
+      <label>Priority<select id="reminder-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
+      <label>Repeat<select id="reminder-repeat"><option value="once">Once</option><option value="daily">Every 24 hours</option><option value="weekly">Every 7 days</option></select></label>
+    </div>
+    <p id="reminder-notice" role="status"></p>
+    <p class="j-note">Keep the dashboard open and visible for alerts, or start the desktop reminder worker separately.</p>
+    <button class="j-primary" id="reminder-save" type="submit">Save reminder</button>
+  </form>
+</dialog>
+<dialog id="workspace-search" class="cockpit-dialog glass neon-frame local-panel" aria-labelledby="search-heading">
+  <div class="dialog-heading"><h2 id="search-heading">Search my workspace</h2><button data-close-dialog="workspace-search">Close</button></div>
+  <form id="workspace-query"><input required type="search" id="workspace-keywords" aria-label="Search terms" maxlength="160" placeholder="Search by keyword" autocomplete="off"><button type="submit" class="j-primary">Search</button></form>
+  <p id="workspace-hint" role="status"></p>
+  <div class="dialog-body" id="workspace-hits"></div>
+</dialog>
