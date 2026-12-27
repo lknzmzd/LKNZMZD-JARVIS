@@ -28,7 +28,7 @@ window.jarvisCenter = (() => {
     const personalOnly = signed && !['owner','admin'].includes(state.auth.role);
     document.documentElement.dataset.personalOnly = String(personalOnly);
     if(personalOnly){
-      setText('chat-route','Personal workspace · Type /help to see available shortcuts.');
+      setText('chat-route','Personal workspace · Alt + V for voice · /help for shortcuts.');
       $('chat-mode').value='auto';
     }
     $('logout-btn').hidden = !signed;
@@ -310,6 +310,8 @@ window.jarvisCenter = (() => {
     if (!session()) return $('open-login').click();
     if (state.busy) return toast('Finish the active request first.');
     switch (intent.kind) {
+      case 'voice': return window.jarvisVoice.open();
+      case 'bench': return window.jarvisBench.open();
       case 'brief': return void projectBrief(intent.query);
       case 'workshop': return window.jarvisWorkshop.open(intent);
       case 'today': return void brief();
@@ -317,7 +319,7 @@ window.jarvisCenter = (() => {
       case 'find': return openSearch(intent.query);
       case 'plan': return void window.jarvisPlans.open(intent.goal?intent:null);
       default:
-        logMessage('jarvis','**Local shortcuts**\n/today — your daily briefing\n/brief Rover — review a project and its sources\n/sources or /follow in 30 minutes — follow up on the latest briefing\n/parts — manage inventory · /build Rover — plan quantities · /missing — check shortages (owner or admin)\n/remind in 20 minutes to call home — review a reminder\n/find invoice — search your private workspace\n/plan Trip — add one step per line with Shift + Enter\n\nIn Auto, try “Xatırlat sabah saat 09:00 sənədləri yoxla” or “Remind me tomorrow at 9 am to call home”.');
+        logMessage('jarvis','**Local shortcuts**\n/voice — voice session · /bench — RGB simulator and USB bench\n/today — your daily briefing\n/brief Rover — review a project and its sources\n/sources or /follow in 30 minutes — follow up on the latest briefing\n/parts — manage inventory · /build Rover — plan quantities · /missing — check shortages (owner or admin)\n/remind in 20 minutes to call home — review a reminder\n/find invoice — search your private workspace\n/plan Trip — add one step per line with Shift + Enter\n\nIn Auto, try “Xatırlat sabah saat 09:00 sənədləri yoxla” or “Remind me tomorrow at 9 am to call home”.');
         $('terminal').scrollTop = $('terminal').scrollHeight;
     }
   }

@@ -42,6 +42,8 @@ function setAuthSession(session){
   state.auth = session || null;
   if(changed){
     dashboardPolls.reset();
+    window.jarvisVoice?.reset();
+    window.jarvisBench?.reset();
     window.jarvisCenter?.reset();
     window.jarvisWorkspaceShell?.reset();
     window.jarvisCouncil?.reset();

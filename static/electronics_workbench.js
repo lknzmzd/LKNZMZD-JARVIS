@@ -44,6 +44,86 @@ const SERVO_SKETCH = [
   '}',''
 ].join('\n');
 
+const BEACON_SKETCH = String.raw`// JARVIS bench v1. Espressif ESP32-C3-DevKitM-1 with onboard RGB only.
+// Disconnect every external load. No Wi-Fi, motors, relays or general pin writes.
+#include <Arduino.h>
+#include <esp_arduino_version.h>
+#if !defined(CONFIG_IDF_TARGET_ESP32C3) || ESP_ARDUINO_VERSION_MAJOR != 3
+#error Select ESP32C3 Dev Module, Arduino-ESP32 core 3.x
+#endif
+
+constexpr uint8_t RGB_PIN = 8;
+constexpr uint32_t LIGHT_MS = 3000;
+char frame[32];
+size_t offset = 0;
+bool discard = false;
+uint32_t litAt = 0, lastSample = 0;
+bool lit = false;
+
+void dark() {
+  rgbLedWrite(RGB_PIN, 0, 0, 0);
+  lit = false;
+}
+
+void handleFrame() {
+  // The host sends "J1 <eight hex digits> <verb>" and LF.
+  if (offset < 15 || strncmp(frame, "J1 ", 3) || frame[11] != ' ') return;
+  for (size_t i = 3; i < 11; ++i) if (!isxdigit(frame[i])) return;
+  const char *verb = frame + 12;
+  if (!strcmp(verb, "OFF")) dark();
+  else if (!strcmp(verb, "PING")) { /* no change */ }
+  else {
+    if (lit) return; // A second frame cannot prolong an active pulse.
+    if (!strcmp(verb, "CYAN")) rgbLedWrite(RGB_PIN, 0, 12, 16);
+    else if (!strcmp(verb, "GREEN")) rgbLedWrite(RGB_PIN, 0, 16, 0);
+    else if (!strcmp(verb, "AMBER")) rgbLedWrite(RGB_PIN, 17, 7, 0);
+    else return;
+    litAt = millis();
+    lit = true;
+  }
+  frame[11] = 0;
+  Serial.printf("J1 ACK %s %s\n", frame + 3, verb);
+}
+
+void setup() {
+  Serial.begin(115200);
+  dark();
+}
+
+void loop() {
+  const uint32_t now = millis();
+  if (lit && uint32_t(now - litAt) >= LIGHT_MS) dark();
+  if (uint32_t(now - lastSample) >= 500) {
+    lastSample = now;
+    Serial.printf("J1 C3M1 %lu %lu %u\n", (unsigned long)now,
+                  (unsigned long)ESP.getFreeHeap(), lit ? 1u : 0u);
+  }
+  for (unsigned i = 0; i < 48 && Serial.available(); ++i) {
+    const int c = Serial.read();
+    if (c == '\n') {
+      frame[offset] = 0;
+      if (!discard) handleFrame();
+      offset = 0;
+      discard = false;
+    } else if (c < 32 || c > 126 || offset >= sizeof(frame)-1) {
+      discard = true;
+    } else if (!discard) frame[offset++] = char(c);
+  }
+  delay(2);
+}
+`;
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {SERIAL_SKETCH, SERVO_SKETCH, BEACON_SKETCH};
+}
+
+function downloadBenchSketch(name,source) {
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([source],{type:'text/plain;charset=utf-8'}));
+  link.href=url;link.download=name+'.ino';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
 function evaluateBench(input){
   const board = ['c3','cam'].includes(input.board) && input.boardConfirmed===true;
   const servo = board && input.board==='c3' && input.serialPassed===true &&
@@ -80,8 +160,9 @@ function mountElectronics(d){
     n.serial.disabled=!valid()||!result.serial;
     n.servoTest.disabled=!valid()||!result.servo;
     n.code.textContent=kind?(kind==='serial'?SERIAL_SKETCH:SERVO_SKETCH):'';
-    n.instructions.textContent=kind==='serial'?'Disconnect external components. Select the exact board and port in Arduino IDE; for native USB on C3 check USB CDC On Boot. Compile, upload manually, open Serial Monitor at 115200. Expect JARVIS_SERIAL_OK once per second. ESP32-CAM requires its documented programmer and board-specific upload setup.':kind==='servo'?'With all power disconnected, verify exact pinout and servo connector from datasheets. Connect confirmed free GPIO4 to verified signal input; connect grounds. Use a separate correctly rated servo supply, never the board 3.3 V pin, and do not tie supply positive to USB/board power. Remove horn/load and secure the servo. Compile and upload manually with Arduino-ESP32 core 3.x. Open Serial Monitor at 115200, send CENTER with newline once. Movement is possible even at power-on; keep clear. PWM stops after 1.5 s; disconnect servo supply afterward.':'Select an eligible test. Firmware is a draft, not compiled or hardware-validated.';
+    n.instructions.textContent=kind==='serial'?'Disconnect external components. Select the exact board and port in Arduino IDE; for native USB on C3 check USB CDC On Boot. Compile, upload manually, open Serial Monitor at 115200. Expect JARVIS_SERIAL_OK once per second. ESP32-CAM requires its documented programmer and board-specific upload setup.':kind==='servo'?'With all power disconnected, verify exact pinout and servo connector from datasheets. Connect confirmed free GPIO4 to verified signal input; connect grounds. Use a separate correctly rated servo supply, never the board 3.3 V pin, and do not tie supply positive to USB/board power. Remove horn/load and secure the servo. Compile and upload manually with Arduino-ESP32 core 3.x. Open Serial Monitor at 115200, send CENTER with newline once. Movement is possible even at power-on; keep clear. PWM stops after 1.5 s; disconnect servo supply afterward.':'Select an eligible test. Verify your exact board and compile before any manual upload.';
     n.copy.disabled=!valid()||!kind;
+    if(n.download)n.download.disabled=n.copy.disabled;
     n.debug.disabled=!valid()||!kind||!n.log.value.trim()||n.log.value.length>4000;
   }
   function reset(){
@@ -102,6 +183,9 @@ function mountElectronics(d){
   n.serial.addEventListener('click',()=>{if(valid()&&evaluateBench(input()).serial){kind='serial';n.log.value='';render();}});
   n.servoTest.addEventListener('click',()=>{if(valid()&&evaluateBench(input()).servo){kind='servo';n.log.value='';render();}});
   n.log.addEventListener('input',render);
+  n.download?.addEventListener('click',()=>{
+    if(valid() && kind && evaluateBench(input())[kind])downloadBenchSketch('jarvis_'+kind,n.code.textContent);
+  });
   n.copy.addEventListener('click',()=>{if(valid()&&kind&&evaluateBench(input())[kind])void d.copy(n.code.textContent);});
   n.debug.addEventListener('click',()=>{
     if(!valid()||!kind||d.busy())return;
@@ -113,13 +197,14 @@ function mountElectronics(d){
 }
 
 (function(){
+  if(typeof document==='undefined')return;
   const by=id=>document.getElementById(id);
   const ids={open:'open-electronics',dialog:'electronics-dialog',identify:'electronics-identify',
     board:'electronics-board',servo:'electronics-servo',boardConfirmed:'electronics-board-confirmed',
     serialPassed:'electronics-serial-passed',servoConfirmed:'electronics-servo-confirmed',
     pinConfirmed:'electronics-pin-confirmed',powerConfirmed:'electronics-power-confirmed',unloaded:'electronics-unloaded',
     projects:'electronics-projects',serial:'electronics-serial',servoTest:'electronics-servo-test',
-    code:'electronics-code',instructions:'electronics-instructions',log:'electronics-log',copy:'electronics-copy',
+    code:'electronics-code',instructions:'electronics-instructions',log:'electronics-log',copy:'electronics-copy',download:'electronics-download',
     debug:'electronics-debug',status:'electronics-status'};
   const nodes=Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,by(id)]));
   if(Object.values(nodes).some(x=>!x))return;

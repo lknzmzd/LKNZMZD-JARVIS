@@ -1,0 +1,61 @@
+dialog.interaction{width:min(720px,96vw);max-height:94dvh;gap:14px}
+.interaction [hidden]{display:none!important}
+.interaction .dialog-body{min-height:0;overflow:auto;scrollbar-color:#34546a transparent;display:flex;flex-direction:column;gap:13px;padding:0 3px 4px;line-height:1.55}
+.interaction .dialog-body>*{flex:none}
+.interaction h2,.interaction h3,.interaction p{margin:0}
+.interaction h2{font-size:21px}
+.interaction h3,.interaction label,.usb-metrics,.interaction p{font-size:13px;color:var(--muted)}
+.interaction h3{margin:5px 0;letter-spacing:.04em}
+.interaction :is(button,select){min-height:37px;font-size:13px}
+.interaction button:disabled{opacity:.52}
+.interaction :is(textarea,select){min-width:0;max-width:100%}
+.interaction .j-actions{flex-wrap:wrap;gap:7px}
+.interaction-pair,.usb-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.interaction-pair select,.interaction textarea{display:block;width:100%;margin:4px 0}
+.session-bar,.usb-controls,.voice-exchange,.interaction details{border:1px solid var(--line);border-radius:14px;padding:14px;background:#0a1c2a}
+.session-bar{display:flex;align-items:center;gap:14px;background:linear-gradient(115deg,#11354a,#0c1928)}
+.session-bar div{flex:1}
+.session-bar strong,.usb-metrics strong,.interaction a,#bench-source-list a{color:var(--cyan);overflow-wrap:anywhere}
+.session-bar p,.interaction details p,.usb-controls p{margin:4px 0 8px}
+.session-bar p{margin-bottom:0}
+.voice-pulse{display:flex;justify-content:center;align-items:center;gap:4px;height:40px;width:42px}
+.voice-pulse i{height:8px;width:4px;border-radius:4px;background:var(--cyan)}
+.voice-pulse i:nth-child(even){height:18px;animation-delay:-.34s!important}
+.voice-pulse i:nth-child(3){height:28px;animation-delay:-.55s!important}
+#voice-room[data-active=true] .voice-pulse i{animation:voice-bars .72s ease-in-out infinite alternate}
+@keyframes voice-bars{from{transform:scaleY(.5)}to{transform:scaleY(1.4)}}
+@media(prefers-reduced-motion:reduce){#voice-room .voice-pulse i{animation:none!important}}
+#voice-answer{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:13em;overflow:auto}
+.voice-exchange .j-actions{margin:8px 0 14px}
+#usb-lamp{display:block;width:30px;height:30px;border-radius:50%;border:2px solid #46718b;background:#08121b}
+#usb-lamp[data-on=true]{background:currentColor;box-shadow:0 0 21px currentColor}
+#usb-lamp[data-color=CYAN]{color:#30d9ff}
+#usb-lamp[data-color=GREEN]{color:#54ffba}
+#usb-lamp[data-color=AMBER]{color:#ffb640}
+.usb-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.usb-metrics strong{display:block;font:16px var(--j-mono);padding-top:4px}
+#usb-events{max-height:108px;overflow:auto;margin:0;padding:0;list-style:none;font:12px/1.65 var(--j-mono);overflow-wrap:anywhere}
+.interaction .usb-check{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.interaction .usb-check input{flex:0 0 17px;width:17px;height:17px}
+#bench-source-list>div{border-bottom:1px solid var(--line);padding:10px 0}
+#bench-source-list button{display:block;margin-top:8px}
+@media(max-width:500px){
+  .interaction-pair{grid-template-columns:minmax(0,1fr)}
+  .usb-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .session-bar{flex-wrap:wrap;gap:8px}
+  .session-bar div{flex-basis:65%}
+  .interaction .dialog-body{padding:0}
+}
+.interaction .session-bar{flex-shrink:0}
+.interaction .session-bar p{margin:0;max-height:4.7em;overflow:auto}
+.interaction .dialog-body label{margin:1px 0}
+#voice-text{height:74px;min-height:60px;resize:vertical}
+#usb-color{width:125px;margin:0}
+#usb-confirmation{margin-top:12px}
+#usb-confirm{color:var(--amber);border-color:var(--amber)}
+@media(max-height:520px),(max-width:500px){
+  .interaction .session-bar{padding:9px;gap:6px}
+  .interaction .session-bar div{flex:1}
+  .interaction .session-bar p{font-size:12px}
+  .interaction .session-bar>span{display:none}
+}
