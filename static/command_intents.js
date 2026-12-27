@@ -58,6 +58,7 @@ const JarvisIntents = (() => {
   }
   function parse(input, now=new Date(), project=null) {
     const text = input.trim().replace(/^(?:hey\s+)?jarvis[\s,:]+/iu,'');
+    if (/^\/(voice|bench)$/i.test(text)) return {kind:text.slice(1).toLowerCase()};
     if (/^(?:\/today|brief me|daily briefing|what(?:'s| is) on my agenda(?: today)?|what(?:'s| is) due(?: today)?|günlük xülasə|günlük özet|tagesübersicht|планы на сегодня)[?.!]?$/iu.test(text)) return {kind:'today'};
     if (/^\/sources$/iu.test(text) || (project && /^(?:show (?:me )?(?:the )?sources|mənbələri göstər|quellen anzeigen|покажи источники|kaynakları göster)[?.!]?$/iu.test(text)))
       return project?{kind:'find',query:project}:{kind:'help'};

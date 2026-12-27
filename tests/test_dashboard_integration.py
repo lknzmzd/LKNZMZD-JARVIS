@@ -259,3 +259,16 @@ def test_workshop_and_project_search(client, monkeypatch, tmp_path):
                        id="no-such-build", entry=None)).status_code == 404
     assert client.post("/api/auth/logout", headers=owner).status_code == 200
     assert client.get(path, headers=owner).status_code == 401
+
+
+def test_usb_bench_requires_owner_and_explicit_startup(client,monkeypatch):
+    url="/api/bench/access"
+    assert client.get(url).status_code==401
+    owner=login(client,"test-owner")
+    assert client.get(url,headers=owner).json["live"] is False
+    monkeypatch.setitem(client.application.config,"BENCH_USB",True)
+    result=client.get(url,headers=owner)
+    assert result.json=={"ok":True,"live":True,"profile":"C3M1"}
+    assert "no-store" in result.headers["Cache-Control"]
+    assert client.post(url,headers=owner,json={"verb":"GREEN"}).status_code==405
+    assert client.get(url,headers=login(client,"test-guest")).status_code==403

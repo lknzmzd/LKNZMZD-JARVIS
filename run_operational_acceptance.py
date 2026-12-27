@@ -60,7 +60,10 @@ a.save_operator_auth(data)
             port=sock.getsockname()[1]
         # Ephemeral port selection has a small bind race; failure is not silently retried.
         with (Path(tmp)/"server.log").open("w+",encoding="utf-8") as log:
-            proc=subprocess.Popen([sys.executable,str(root/"dashboard.py"),"--port",str(port)],
+            command=[sys.executable,str(root/"dashboard.py"),"--port",str(port)]
+            if "--browser" in sys.argv:
+                command.append("--bench-usb")  # Disposable dashboard with mocked Web Serial.
+            proc=subprocess.Popen(command,
                                   cwd=tmp,env=env,stdout=log,stderr=subprocess.STDOUT)
             try:
                 with httpx.Client(base_url=f"http://127.0.0.1:{port}",timeout=10,trust_env=False,follow_redirects=False) as client:

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='workspace_shell.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='command_center.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='workshop.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interaction.css') }}">
 </head>
 {% from 'console_icons.html' import icon %}
 <body>
@@ -62,6 +63,8 @@
           <button type="button" id="open-documents">{{ icon('folder') }}Documents</button>
           <button type="button" id="open-knowledge-graph">{{ icon('graph') }}Knowledge graph</button>
           <span class="dock-section-label">Intelligence &amp; devices</span>
+          <button type="button" id="open-voice-room" aria-keyshortcuts="Alt+V">{{ icon('activity') }}Voice session</button>
+          <button type="button" id="open-usb-bench">{{ icon('cpu') }}USB bench</button>
           <button type="button" id="open-offline">{{ icon('local') }}Offline AI</button>
           <button type="button" id="open-agent-council">{{ icon('people') }}Agent council</button>
           <button type="button" id="open-image-analysis">{{ icon('image') }}Image analysis</button>
@@ -120,7 +123,7 @@
                   <button id="reload-thread" class="mini-btn">Load saved chat</button>
                 </div>
               </div>
-              <div class="chat-route-bar" id="chat-route">Auto may use cloud AI. Type /help for local shortcuts.</div>
+              <div class="chat-route-bar" id="chat-route">Auto may use cloud AI. Alt + V opens voice. Type /help for shortcuts.</div>
               <div id="terminal" class="terminal command-terminal" role="log" aria-live="polite"><div class="message jarvis"><b>JARVIS</b><span>Sign in to start a conversation.</span></div></div>
               <div class="j-actions" id="j-shortcuts">
                 <button data-intent="today">{{ icon('sun') }} Brief me</button>
@@ -652,6 +655,12 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
       <p class="muted-note">Identify components using an explicitly approved NVIDIA photo upload, then return here and confirm the exact hardware. The checklist resets on close. Only entries you save in the notebook persist. No automatic wiring, flashing, serial connection, or execution.</p>
       <div class="electronics-grid">
         <section>
+          <button type="button" id="bench-usb-link">Open RGB bench ↗</button>
+          <details id="bench-sources">
+            <summary>Manufacturer references</summary>
+            <p>Check your exact revision. Chip datasheets cannot confirm clone board routing. A reference never verifies a checkbox.</p>
+            <div id="bench-source-list"></div>
+          </details>
           <button type="button" id="bench-parts">Plan parts for a build ↗</button>
           <details id="bench-notebook">
             <summary>My bench notebook</summary>
@@ -687,6 +696,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
           <p id="electronics-instructions"></p>
           <pre id="electronics-code" aria-label="Draft Arduino sketch"></pre>
           <button type="button" id="electronics-copy" disabled>Copy sketch</button>
+          <button type="button" id="electronics-download" disabled>Download .ino</button>
           <h3>4 / Test and improve</h3>
           <label for="electronics-log">Paste Serial Monitor output, compiler error or observed behavior (no credentials)</label>
           <textarea id="electronics-log" maxlength="4000" rows="5"></textarea>
@@ -724,6 +734,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   </dialog>
    {% include 'command_dialogs.html' %}
    {% include 'workshop.html' %}
+   {% include 'interaction.html' %}
   <div id="login-overlay" class="overlay hidden"><div class="modal glass neon-frame auth-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
     <div class="login-art"><div class="brand-text">JARVIS</div><canvas class="j-orb" aria-hidden="true"></canvas><div class="j-kicker">LKNZMZD · {{ release.display_version }}</div></div>
     <div class="login-fields">
@@ -762,5 +773,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='command_center.js') }}"></script>
   <script src="{{ url_for('static', filename='orb.js') }}"></script>
   <script src="{{ url_for('static', filename='bench_log.js') }}"></script>
+  <script src="{{ url_for('static', filename='usb_bench.js') }}"></script>
+  <script src="{{ url_for('static', filename='voice_room.js') }}"></script>
 </body>
 </html>

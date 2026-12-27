@@ -1,4 +1,5 @@
 """Authenticated browser acceptance. Only run inside a disposable dashboard."""
+import json
 from pathlib import Path
 
 
@@ -14,6 +15,36 @@ def check_browser(origin, password, screenshots=None):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("request", lambda r: calls.append(r.url))
         page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
+        page.add_init_script(r"""
+            window.captures=0;
+            window.SpeechRecognition=class {
+                processLocally=false;
+                start(){window.captures++;window.localCapture=this.processLocally;window.capture=this;}
+                abort(){}
+            };
+            window.fakePhrase=text=>{
+                const row=[{transcript:text}];row.isFinal=true;
+                capture.onresult({results:[row]});capture.onend();
+            };
+            Object.defineProperty(window,'speechSynthesis',{value:{
+                cancel(){},speak(u){this.last=u;},
+                getVoices(){return [{lang:'en-US',name:'Local',localService:true,voiceURI:'local'}];}
+            }});
+            window.SpeechSynthesisUtterance=class{constructor(t){this.text=t;}};
+            window.ports=0;window.writes=[];window.portClosed=false;
+            Object.defineProperty(navigator,'serial',{value:{
+                requestPort:async()=>{
+                    window.ports++;
+                    return {
+                        open:async options=>{if(options.baudRate!==115200)throw Error('Incorrect baud rate');},
+                        close:async()=>{window.portClosed=true;clearInterval(window.heartbeat);},
+                        readable:new ReadableStream({start(c){window.fakeBytes=s=>c.enqueue(new TextEncoder().encode(s));}}),
+                        writable:new WritableStream({write(chunk){writes.push(new TextDecoder().decode(chunk));}})
+                    };
+                }
+            }});
+            window.fakeAck=()=>fakeBytes(writes.at(-1).replace(/^J1 /,'J1 ACK '));
+        """)
         def shot(name):
             if screenshots:
                 page.screenshot(path=str(Path(screenshots)/(name+".png")))
@@ -59,7 +90,10 @@ def check_browser(origin, password, screenshots=None):
             page.locator('button[aria-label="Complete Review the circuit design"]').click()
             expect(page.locator("#agenda-count")).to_contain_text("1 pending")
             page.locator("#open-electronics").click()
-            page.locator("#bench-notebook summary").first.click()
+            page.locator("#bench-sources summary").first.click()
+            page.locator("#bench-source-list button").first.click()
+            expect(page.locator("#bench-reference")).to_have_value("ESP32-C3 · chip datasheet https://documentation.espressif.com/esp32-c3_datasheet_en.pdf")
+            expect(page.locator("#electronics-board-confirmed")).not_to_be_checked()
             expect(page.locator("#bench-status")).to_contain_text("0 of 50")
             page.locator("#electronics-board").select_option("c3")
             page.locator("#electronics-board-confirmed").check()
@@ -118,6 +152,125 @@ def check_browser(origin, password, screenshots=None):
             send("Show sources")
             expect(page.locator("#workspace-hits")).to_contain_text("Motor drawing 5")
             page.keyboard.press("Escape")
+            # No real microphone, provider or USB port is requested by this test.
+            send("/voice")
+            expect(page.locator("#voice-room")).to_be_visible()
+            assert page.evaluate("window.captures===0")
+            page.locator("#voice-session").click()
+            expect(page.locator("#voice-phase")).to_have_text("Listening")
+            page.evaluate("fakePhrase('Brief me on Rover.')")
+            expect(page.locator("#voice-answer")).to_contain_text('Rover motor')
+            expect(page.locator("#voice-phase")).to_have_text("Speaking")
+            assert page.evaluate("captures===1 && localCapture")
+            page.evaluate("speechSynthesis.last.onend()")
+            expect(page.locator("#voice-phase")).to_have_text("Listening")
+            page.evaluate("fakePhrase('Show sources')")
+            expect(page.locator("#voice-answer")).to_contain_text('Rover motor')
+            page.locator("#voice-interrupt").click()
+            expect(page.locator("#voice-phase")).to_have_text("Listening")
+            page.locator("#voice-stop").click()
+            page.evaluate("fakePhrase('Light cyan')")
+            expect(page.locator("#voice-review")).to_be_hidden()
+            page.locator("#voice-mute").click()
+            page.locator("#voice-text").fill("Remind me in 5 minutes to check the light")
+            page.locator("#voice-ask").click()
+            page.locator("#voice-review").click()
+            expect(page.locator("#reminder-title")).to_have_value("check the light")
+            page.keyboard.press("Escape")
+            page.keyboard.press("Alt+v")
+            page.locator("#voice-mute").click()
+            page.locator("#voice-text").fill("What parts am I missing?")
+            page.locator("#voice-ask").click()
+            expect(page.locator("#voice-answer")).to_contain_text("1 short")
+            # Exercise the local model contract with no model server or provider access.
+            questions=[]
+            def mock_model(route):
+                if route.request.method=="GET":
+                    route.fulfill(json={"ok":True,"inventory":{"local_only_confirmed":True,"models":[{"name":"test:small"}]}})
+                else:
+                    questions.append(route.request.post_data_json)
+                    route.fulfill(json={"ok":True,"result":{"answer":"Light cyan"}})
+            page.route(origin+"/api/offline",mock_model)
+            page.locator("#voice-room summary").click()
+            page.locator("#voice-discover").click()
+            page.locator("#voice-model").select_option("test:small")
+            for question in ("Explain a resistor","Why does that matter"):
+                page.locator("#voice-text").fill(question)
+                page.locator("#voice-ask").click()
+                expect(page.locator("#voice-ask")).to_be_enabled()
+                expect(page.locator("#voice-answer")).to_have_text("Light cyan")
+                expect(page.locator("#voice-review")).to_be_hidden()
+            assert questions[1]["mode"]=="chat" and "Explain a resistor" in questions[1]["question"]
+            page.unroute(origin+"/api/offline",mock_model)
+            page.locator("#voice-room summary").click()
+            page.locator("#voice-text").fill("Light amber")
+            page.locator("#voice-ask").click()
+            shot("voice")
+            page.locator("#voice-review").click()
+            expect(page.locator("#usb-color")).to_have_value("AMBER")
+            expect(page.locator("#usb-send")).to_be_disabled()
+            page.locator("#usb-sim").click()
+            page.locator("#usb-ping").click()
+            page.locator("#usb-send").click()
+            expect(page.locator("#usb-led")).to_have_text("On")
+            shot("bench")
+            expect(page.locator("#usb-led")).to_have_text("Off")
+            expect(page.locator("#usb-observed")).to_be_disabled()
+            with page.expect_download() as downloaded:
+                page.locator("#usb-export").click()
+            simulated=json.loads(downloaded.value.path().read_text())
+            assert simulated["source"]=="simulator" and simulated["pulse"]["returnedAt"]
+            assert simulated["pulse"]["observedAt"] is None
+            page.locator("#usb-disconnect").click()
+            page.keyboard.press("Escape")
+            send("/bench")
+            page.locator("#usb-setup summary").click()
+            expect(page.locator("#usb-access")).to_contain_text("USB available")
+            assert page.evaluate("!ports && !writes.length")
+            expect(page.locator("#usb-connect")).to_be_disabled()
+            page.locator("#usb-check").check()
+            page.locator("#usb-connect").click()
+            expect(page.locator("#usb-status")).to_contain_text("Port open")
+            expect(page.locator("#usb-ping")).to_be_disabled()
+            page.evaluate(r'''() => {
+                let ms=0;
+                const sample=()=>fakeBytes('J1 C3M1 '+(ms+=500)+' 11200 0\n');
+                sample();window.heartbeat=setInterval(sample,500);
+            }''')
+            page.locator("#usb-ping").click()
+            page.wait_for_function("writes.length===1")
+            page.evaluate("fakeBytes('J1 ACK 11223344 PING\\n')")
+            expect(page.locator("#usb-send")).to_be_disabled()
+            page.evaluate("fakeAck()")
+            expect(page.locator("#usb-send")).to_be_enabled()
+            page.locator("#usb-voice").click()
+            page.locator("#voice-mute").click()
+            page.locator("#voice-text").fill("Board status")
+            page.locator("#voice-ask").click()
+            expect(page.locator("#voice-answer")).to_contain_text("Ping acknowledged")
+            page.keyboard.press("Escape")
+            page.locator("#usb-send").click()
+            expect(page.locator("#usb-confirm")).to_be_visible()
+            assert page.evaluate("writes.length===1")
+            page.locator("#usb-confirm").click()
+            page.wait_for_function("writes.length===2")
+            page.evaluate("clearInterval(heartbeat);fakeAck();fakeBytes('J1 C3M1 100000 11200 1\\nJ1 C3M1 103000 11200 0\\n')")
+            page.locator("#usb-observed").check()
+            assert page.evaluate("ports===1 && writes[1].endsWith(' CYAN\\n')")
+            with page.expect_download() as downloaded:
+                page.locator("#usb-export").click()
+            record=json.loads(downloaded.value.path().read_text())
+            assert record["source"]=="usb" and record["pulse"]["observedAt"]
+            page.keyboard.press("Escape")
+            page.wait_for_function("portClosed")
+            page.set_viewport_size({"width":320,"height":640})
+            for command, panel in [("/bench","#usb-bench"),("/voice","#voice-room")]:
+                send(command)
+                expect(page.locator(panel)).to_be_visible()
+                assert page.locator(panel+" .dialog-body").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+                shot(panel[1:]+"-mobile")
+                page.keyboard.press("Escape")
+            page.set_viewport_size({"width":1440,"height":900})
             page.set_viewport_size({"width":320,"height":640})
             send("/parts motor")
             expect(page.locator("#parts-results")).to_contain_text("Rack A")
@@ -139,6 +292,8 @@ def check_browser(origin, password, screenshots=None):
                 page.locator("#logout-btn").click()
             expect(page.locator("#login-overlay")).to_be_visible()
             login("accept-guest")
+            send("/bench")
+            expect(page.locator("#usb-bench")).not_to_be_visible()
             send("/parts")
             expect(planner).not_to_be_visible()
             send("/brief Rover")
