@@ -1,0 +1,46 @@
+<dialog id="parts-planner" class="cockpit-dialog glass local-panel" aria-labelledby="parts-title">
+  <div class="dialog-heading">
+    <div><span class="j-kicker">Local workshop</span><h2 id="parts-title">Parts planner</h2></div>
+    <div class="j-actions"><button id="parts-refresh">Refresh</button><button id="parts-close">Close</button></div>
+  </div>
+  <div id="parts-tabs" role="group" aria-label="Workshop views">
+    <button data-view="parts">Inventory <span id="parts-count"></span></button>
+    <button data-view="builds">Builds <span id="builds-count"></span></button>
+    <button data-view="missing">Missing <span id="missing-count"></span></button>
+  </div>
+  <p id="parts-status" role="status"></p>
+  <div class="dialog-body" id="parts-body">
+    <section id="parts-browse">
+      <div class="parts-row">
+        <input type="search" id="parts-filter" maxlength="160" placeholder="Find a part, reference or bin" aria-label="Filter records">
+        <button class="j-primary" id="parts-add">Add part</button>
+        <button id="parts-export">Export CSV</button>
+      </div>
+      <p id="parts-context"></p>
+      <div id="parts-results"></div>
+    </section>
+    <form id="part-form" hidden>
+      <h3 id="part-heading">Add part</h3>
+      <label>Part name or model<input id="part-name" required maxlength="100" placeholder="ESP32-C3 SuperMini"></label>
+      <div class="j-pair">
+        <label>On hand<input id="part-stock" type="number" min="0" max="999999" step="1" value="0" required></label>
+        <label>Storage location<input id="part-location" maxlength="80" placeholder="Shelf A · Bin 03"></label>
+      </div>
+      <label>Reference<input id="part-reference" maxlength="300" placeholder="Datasheet, revision or supplier code"></label>
+      <p>Use a quantity of zero for a part you still need. References are kept as text.</p>
+      <div class="j-actions"><button class="j-primary" id="save-part">Save part</button><button type="button" data-parts-cancel>Cancel</button></div>
+    </form>
+    <form id="build-form" hidden>
+      <h3 id="build-heading">New build</h3>
+      <div class="parts-row">
+        <label>Project<input id="build-name" required maxlength="100" placeholder="Rover"></label>
+        <label>Copies<input id="build-copies" type="number" min="1" max="999" step="1" value="1" required></label>
+      </div>
+      <p>Choose the quantity per copy. The preview compares this batch alone to your current stock.</p>
+      <div id="build-lines"></div>
+      <button type="button" id="add-line">＋ Add component</button>
+      <div id="build-preview" role="status"></div>
+      <div class="j-actions"><button class="j-primary" id="save-build">Save build</button><button type="button" data-parts-cancel>Cancel</button></div>
+    </form>
+  </div>
+</dialog>

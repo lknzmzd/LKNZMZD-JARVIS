@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='electronics_workbench.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='workspace_shell.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='command_center.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='workshop.css') }}">
 </head>
 {% from 'console_icons.html' import icon %}
 <body>
@@ -64,6 +65,7 @@
           <button type="button" id="open-offline">{{ icon('local') }}Offline AI</button>
           <button type="button" id="open-agent-council">{{ icon('people') }}Agent council</button>
           <button type="button" id="open-image-analysis">{{ icon('image') }}Image analysis</button>
+          <button type="button" id="open-workshop">{{ icon('cube') }}Parts planner</button>
           <button type="button" id="open-electronics">{{ icon('cpu') }}Electronics lab</button>
           <button type="button" id="open-handtrack">{{ icon('cube') }}Spatial workspace</button>
           <button type="button" id="open-diagnostics">{{ icon('activity') }}Diagnostics<span id="diagnostics-badge"></span></button>
@@ -650,6 +652,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
       <p class="muted-note">Identify components using an explicitly approved NVIDIA photo upload, then return here and confirm the exact hardware. The checklist resets on close. Only entries you save in the notebook persist. No automatic wiring, flashing, serial connection, or execution.</p>
       <div class="electronics-grid">
         <section>
+          <button type="button" id="bench-parts">Plan parts for a build ↗</button>
           <details id="bench-notebook">
             <summary>My bench notebook</summary>
             <p class="muted-note">Save the board family, servo model, reference and text in the observation box. Check for private details first. Saved notes cannot confirm hardware.</p>
@@ -720,6 +723,7 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
     </div>
   </dialog>
    {% include 'command_dialogs.html' %}
+   {% include 'workshop.html' %}
   <div id="login-overlay" class="overlay hidden"><div class="modal glass neon-frame auth-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
     <div class="login-art"><div class="brand-text">JARVIS</div><canvas class="j-orb" aria-hidden="true"></canvas><div class="j-kicker">LKNZMZD · {{ release.display_version }}</div></div>
     <div class="login-fields">
@@ -753,6 +757,8 @@ local chat: Explain recursion</pre><p class="muted-note">Enabling cloud context 
   <script src="{{ url_for('static', filename='personal_plans.js') }}"></script>
   <script src="{{ url_for('static', filename='agent_council.js') }}"></script>
   <script src="{{ url_for('static', filename='command_intents.js') }}"></script>
+  <script src="{{ url_for('static', filename='project_brief.js') }}"></script>
+  <script src="{{ url_for('static', filename='workshop.js') }}"></script>
   <script src="{{ url_for('static', filename='command_center.js') }}"></script>
   <script src="{{ url_for('static', filename='orb.js') }}"></script>
   <script src="{{ url_for('static', filename='bench_log.js') }}"></script>
