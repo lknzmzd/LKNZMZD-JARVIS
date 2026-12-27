@@ -20,3 +20,7 @@ V11.0 RC3 hotfix passed workflow 49782490459. User-directed V11.1 development pr
 ## V11.1 Alpha 2 progress
 
 A personal command center now connects manual tasks, plans, current facts and document excerpts. The electronics notebook retains operator-reported parts, references and observations with fresh confirmations on load. Next priorities include verified vendor references, firmware compilation checks, on-device voice testing and release acceptance with physical equipment. No automatic hardware control is enabled.
+
+## V11.1 Alpha 3 progress
+
+Local project briefings connect tasks, plans, notes, documents, facts and inventory. The parts planner compares batch demand to operator-entered stock. Vendor references are still user-supplied. Compiler integration, hardware checks and physical voice acceptance remain future work.
