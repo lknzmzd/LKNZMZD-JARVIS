@@ -1,5 +1,9 @@
 # Changelog
 
+### V11.2 Alpha 1 — Voice Sessions and USB Bench
+
+Adds bounded voice sessions, interruptible local playback, optional local model follow-ups, board telemetry, an RGB simulator and opt-in USB control for the ESP32-C3-DevKitM-1. Includes manufacturer links, Arduino sketch downloads and a four-target compile check. See [setup and limitations](README.md#voice-sessions-and-usb-bench).
+
 ### V11.1 Alpha 3 — Project Briefings and Parts Planner
 
 Ask for a project briefing, follow up on a matching task, and find bench notes through local search. Added operator-specific inventory, batch planning, combined shortages and CSV export. See [the workflow and rollback steps](README.md#project-briefings-and-parts-planning).

@@ -19,6 +19,7 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", default="5000")
     parser.add_argument("--open-browser", action="store_true", help="Open the local dashboard after binding")
+    parser.add_argument("--bench-usb", action="store_true", help="Offer browser USB access for the C3M1 RGB bench only")
     args = parser.parse_args()
     if args.mode == "release":
         print(json.dumps(release_info(), indent=2))
@@ -56,6 +57,8 @@ def main():
         if not args.port.isascii() or not args.port.isdecimal() or len(args.port)>5 or not 1024 <= int(args.port) <= 65535:
             parser.error("Choose a local dashboard port from 1024 to 65535.")
         command = [sys.executable, "dashboard.py", "--host", "127.0.0.1", "--port", str(args.port)]
+        if args.bench_usb:
+            command.append("--bench-usb")
         if args.open_browser:
             command.append("--open-browser")
         raise SystemExit(subprocess.call(command))

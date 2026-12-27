@@ -24,3 +24,7 @@ A personal command center now connects manual tasks, plans, current facts and do
 ## V11.1 Alpha 3 progress
 
 Local project briefings connect tasks, plans, notes, documents, facts and inventory. The parts planner compares batch demand to operator-entered stock. Vendor references are still user-supplied. Compiler integration, hardware checks and physical voice acceptance remain future work.
+
+## V11.2 Alpha 1
+
+[Voice sessions and USB bench](README.md#voice-sessions-and-usb-bench) add turn-taking, editable requests and a single RGB device profile. Before broadening hardware support, collect physical results on the named board, test reconnects and power loss, and compare reported LED transitions with operator observations. Measure microphone recognition, playback and local model response times on the target Windows installation. New boards need exact manufacturer references and their own verified profiles.

@@ -1611,6 +1611,22 @@ def api_personal_tasks():
         return _error("Local task storage unavailable.", status_code=503)
 
 
+@app.get("/api/bench/access")
+def api_bench_access():
+    """Session gate only. No serial port or command is exposed by Flask."""
+    try:
+        session = _verified_personal_session()
+    except PermissionError:
+        session = None
+    if not session:
+        return _error("Sign in to use the USB bench.", status_code=401)
+    if session.get("role") not in {"owner", "admin"}:
+        return _error("The USB bench requires an owner or admin.", status_code=403)
+    response = _ok(live=app.config.get("BENCH_USB") is True, profile="C3M1")
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/api/offline", methods=["GET", "POST"])
 def api_offline_workspace():
     from jarvis.intelligence.offline_workspace import discover, generate, Busy
@@ -2960,11 +2976,13 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=5000)
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--open-browser", action="store_true")
+    parser.add_argument("--bench-usb", action="store_true", help="Offer browser USB access for the C3M1 RGB bench only")
     args = parser.parse_args()
     if args.host not in ("127.0.0.1", "localhost") or args.debug:
         parser.error("Dashboard is localhost-only; debug mode is disabled.")
     if not 1024 <= args.port <= 65535:
         parser.error("Choose a local dashboard port from 1024 to 65535.")
+    app.config["BENCH_USB"] = args.bench_usb
     if args.open_browser:
         from werkzeug.serving import make_server
         # Bind successfully before opening an operator login in the default browser.

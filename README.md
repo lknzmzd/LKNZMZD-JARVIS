@@ -1,6 +1,6 @@
 # LKNZMZD JARVIS
 
-**Core V11.1 Alpha 3 — Project Briefings and Parts Planner (development preview)** | Experimental personal AI assistant
+**Core V11.2 Alpha 1 — Voice Sessions and USB Bench (development preview)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
 
@@ -19,9 +19,54 @@ Sign in, then try these in **Auto**. You can also use the buttons under the conv
 | `/parts` or `/parts ESP32` | Manage local inventory or filter by part, storage location or reference. |
 | `/build Rover` | Check an existing build or start a parts list with that name. |
 | `/missing` or `What parts am I missing?` | Show combined shortages across saved builds. |
+| `/voice` or Alt + V | Ask a question, interrupt speech and review drafts. |
+| `/bench` | Test simulated controls or explicitly connect a supported USB board. |
 | `/help` | Show local shortcuts. |
 
 These shortcuts need no AI key. Other Auto requests can use configured providers. See the [command guide](docs/releases/v11/V11_1_COMMAND_CENTER.md) for supported phrases, limitations and verification.
+
+## Voice sessions and USB bench
+
+After [setting up JARVIS](#quick-start-on-windows), sign in on localhost. No AI key, microphone or board is required to try the typed controls and simulator.
+
+### Have a conversation
+
+1. Open **Voice session** with **Alt + V** or `/voice`. Select the spoken language and a matching local playback voice. If none is installed, replies stay on screen. Spoken input and playback depend on browser and OS support. Most summaries are in English.
+2. Choose **Listen once** or **Start 5 turns**. The session stops after five phrases or 90 seconds, whichever comes first. Silence, permission failures and loss of tab visibility also stop capture. Listening pauses during answers. Press **Interrupt & listen** during playback to start a new turn, or **Stop** to end it.
+3. Try “What time is it?”, “Saat neçədir?”, “Brief me”, “Brief me on Rover”, “Show sources”, “What parts am I missing?” and “Repeat”. Say “Stop listening” when the mic is active. “Remind me in 15 minutes to check the board” opens a draft for review. Edit the transcript or type directly and use **Ask here**.
+4. For other questions, optionally disable Ollama cloud features, set `JARVIS_OLLAMA_LOCAL_ONLY=1` before launch, and choose an installed model under **Local AI & follow-ups**. Only the previous AI exchange is included, within a length limit. A model reply is display text and cannot trigger an action. Closing clears the voice panel. Moving text into normal chat leaves it unsent. Check your chat mode before sending.
+
+On-device recognition requires [browser support and a language pack](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/processLocally). If unavailable, type or explicitly opt into the browser service for a listening session. That service may transmit your audio to its provider and is disabled in Local Ollama mode. Browser audio services are separate from the Python voice integration. JARVIS does not run a background wake word listener here.
+
+### Try the simulator
+
+Sign in as an owner or admin, enter `/bench`, click **Run simulator**, then **Ping**. Pick a color and click **Pulse**. Use **Voice session** inside the bench to ask “Board status” or say “Light amber” and review the selection. Speech never opens a serial port or writes a command.
+
+### Connect a board
+
+The only live profile is the [Espressif ESP32-C3-DevKitM-1 with its onboard RGB LED on IO8](https://docs.espressif.com/projects/arduino-esp32/en/latest/boards/ESP32-C3-DevKitM-1.html). Use a bare, verified board with only its USB cable attached. **Do not use the beacon on a SuperMini, ESP32-CAM or an unknown variant.** No motors, relays, arbitrary pin writes or general serial console are enabled. Leave the existing hardware and simulation settings at their safe defaults.
+
+1. From the bench, download and review `jarvis_beacon.ino`. Manually load it in Arduino IDE with the **ESP32C3 Dev Module** profile, Arduino-ESP32 **3.3.7** and **USB CDC On Boot disabled**. Confirm the board and port before flashing, which replaces existing firmware. Close Serial Monitor.
+2. Restart from the project directory with `python launcher.py dashboard --bench-usb --open-browser`. Use a [Web Serial](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) capable browser on localhost. The startup flag only enables the dashboard controls. The browser manages its own device permission. Flask never opens a port.
+3. In `/bench`, expand **Connect an ESP32-C3-DevKitM-1**, confirm the setup and choose that board’s port. Opening a port may reset the board. Wait for fresh uptime and free heap samples, then click **Ping**. A matching reply tests the protocol. It cannot authenticate a board.
+4. Choose a color, press **Pulse**, then confirm within 12 seconds. The firmware limits a pulse to three seconds. **Light off** requests an early stop. Observe the actual light, wait for the reported on/off cycle and record your observation separately. Save the JSON test record before closing or starting another session. An acknowledgment alone cannot verify a physical result. Simulated evidence is labeled and cannot be marked as physically observed.
+5. Disconnect when finished. The session also ends on telemetry loss, missing acknowledgments, a board restart, hiding the page or after five minutes. Restart without `--bench-usb` to return to simulator-only mode. You can revoke serial permission in browser site settings.
+
+### Verify sketches without flashing
+
+With Node.js 20+ and Arduino CLI installed (tested with CLI 1.6.1), run these from the repository root. The ESP32 core download is large. The check compiles the exact exported sketches into temporary folders, verifies the binaries and removes them. No upload or device detection is performed.
+
+```sh
+arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core install esp32:esp32@3.3.7 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+node check_firmware.cjs
+```
+
+The four targets are `beacon`, `serial_c3`, `serial_cam` and `servo`. Pass individual names to limit the run. The two serial tests exercise compilation for ESP32-C3 and ESP32-CAM. The existing conditional servo sketch remains a manually reviewed, separate experiment. Compiling it does not validate servo compatibility.
+
+**Electronics lab → Manufacturer references** links to the [ESP32-C3](https://documentation.espressif.com/esp32-c3_datasheet_en.pdf) and [ESP32](https://documentation.espressif.com/esp32_datasheet_en.pdf) chip datasheets, [Ai-Thinker ESP32-CAM schematic](https://docs.ai-thinker.com/_media/esp32/docs/esp32_cam_sch.pdf), and TowerPro [analog](https://towerpro.com.tw/product/sg90-analog/), [digital](https://towerpro.com.tw/product/sg90-7/) and [continuous rotation](https://towerpro.com.tw/product/sg90-360-degree-continuous-rotation-servo/) SG90 variants. The continuous model is excluded from centering. Compare your exact revision, ratings and signal specifications. Adding a reference to a notebook draft leaves every verification step to the operator.
+
+For automated checks, run `python -m pytest -q tests`, `python run_browser_tests.py` and `python run_operational_acceptance.py --browser` in a disposable checkout with Playwright Chromium installed. With g++ and Node available, the tests exercise the firmware loop using synthetic serial input, time and RGB pins. The signed-in browser test uses simulated speech, model and Web Serial interfaces. These tests cannot assess microphone accuracy, actual playback, physical board behavior or a live local model.
 
 ## Project briefings and parts planning
 
