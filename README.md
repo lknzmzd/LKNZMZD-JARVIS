@@ -1,8 +1,23 @@
 # LKNZMZD JARVIS
 
-**Core V11.1 Alpha 1 — Electronics Intelligence Workbench (development preview)** | Experimental personal AI assistant
+**Core V11.1 Alpha 2 — Personal Command Center (development preview)** | Experimental personal AI assistant
 
 A modular Python personal assistant combining cloud reasoning, on-demand visual analysis, local operator memory and an interactive browser command center. Developed as part of the LKNZMZD engineering ecosystem.
+
+## Start with the assistant
+
+Sign in, then try these in **Auto**. You can also use the buttons under the conversation.
+
+| Request | What happens locally |
+|---|---|
+| `Brief me` or `/today` | Review deadlines, plans, checkpoints and the desktop reminder worker. |
+| `Remind me in 20 minutes to call home` | Edit the time, priority and repeat interval before saving. |
+| `Xatırlat sabah saat 09:00 sənədləri yoxla` | Review a reminder for tomorrow morning in your browser's local time. |
+| `/find circuit` or Ctrl/Cmd + K | Search your tasks, plans, memory and permitted document excerpts together. |
+| `/plan Prepare demo` | Add one step per line with Shift + Enter. Review dependencies before saving a draft. |
+| `/help` | Show local shortcuts. |
+
+These shortcuts need no AI key. Other Auto requests can use configured providers. See the [command guide](docs/releases/v11/V11_1_COMMAND_CENTER.md) for supported phrases, limitations and verification.
 
 ## Features
 
@@ -51,7 +66,11 @@ flowchart TD
   R --> T[Skills / approvals / simulation]
 ```
 
-## Quick start (Windows CMD)
+## Quick start on Windows
+
+Install Python 3.12 with the Windows Python launcher. Extract the full folder, then double-click **Start-JARVIS.cmd**. The first run creates a virtual environment, installs the core packages and asks you to create a local owner. Existing credentials and configuration stay in place. The dashboard opens after the local port is bound. Keep the command window open while you use JARVIS. Press Ctrl+C to stop it.
+
+### Manual setup (Windows CMD)
 
 From the repository root, using Python 3.12 (recommended for optional dependencies):
 

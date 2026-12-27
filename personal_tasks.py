@@ -52,9 +52,8 @@ class TaskStore:
         conn.execute("INSERT INTO reminder_events(task_id,at,event,due) VALUES(?,?,?,?)", (task_id,now,action,due))
         conn.execute("DELETE FROM reminder_events WHERE task_id=? AND seq NOT IN (SELECT seq FROM reminder_events WHERE task_id=? ORDER BY seq DESC LIMIT 50)", (task_id,task_id))
 
-    def create(self, session, body):
-        owner = self.owner(session)
-        now = int(self.clock())
+    @staticmethod
+    def validate(body, now):
         if not isinstance(body, dict) or set(body) != {"title","due","priority","recurrence"}:
             raise ValueError("Invalid task fields.")
         title, due, priority, recurrence = (body[k] for k in ("title","due","priority","recurrence"))
@@ -64,6 +63,12 @@ class TaskStore:
             raise ValueError("Deadline must be within the next year.")
         if not isinstance(priority,str) or priority not in PRIORITIES or not isinstance(recurrence,str) or recurrence not in PERIODS:
             raise ValueError("Invalid priority or recurrence.")
+        return title.strip(), due, priority, recurrence
+
+    def create(self, session, body):
+        owner = self.owner(session)
+        now = int(self.clock())
+        title, due, priority, recurrence = self.validate(body, now)
         task_id = uuid4().hex
         with closing(self.connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -76,10 +81,15 @@ class TaskStore:
     def change(self, session, body):
         owner = self.owner(session)
         now = int(self.clock())
-        if not isinstance(body,dict) or set(body)!={"id","revision","action"}:
+        if not isinstance(body, dict):
+            raise ValueError("Invalid task operation.")
+        fields = {"id", "revision", "action"}
+        if body.get("action") == "edit":
+            fields.add("task")
+        if set(body) != fields:
             raise ValueError("Invalid task operation.")
         task_id, rev, action = (body[k] for k in ("id","revision","action"))
-        if not isinstance(task_id,str) or len(task_id)!=32 or type(rev) is not int or rev<1 or action not in ("complete","snooze","cancel","delete"):
+        if not isinstance(task_id,str) or len(task_id)!=32 or type(rev) is not int or rev<1 or action not in ("complete","snooze","cancel","delete","edit"):
             raise ValueError("Invalid task operation.")
         with closing(self.connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -98,6 +108,15 @@ class TaskStore:
                 return
             if row["status"]!="pending":
                 raise ValueError("Task is already closed.")
+            if action == "edit":
+                title, due, priority, recurrence = self.validate(body["task"], now)
+                if due <= now:
+                    raise ValueError("Choose a future deadline when editing a task.")
+                self.event(conn, task_id, now, action, row["due"])
+                conn.execute("UPDATE reminders SET title=?, due=?, priority=?, recurrence=?, "
+                             "revision=revision+1 WHERE id=? AND owner=?",
+                             (title, due, priority, recurrence, task_id, owner))
+                return
             due,status=row["due"],"pending"
             self.event(conn,task_id,now,action,due)
             if action=="cancel":

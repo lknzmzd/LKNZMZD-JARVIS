@@ -16,3 +16,7 @@ RC2 extends the release candidate with bounded local login admission and actual 
 RC3 hardens dashboard session persistence and revocation. Stable release still requires its own CI and manual operational/security acceptance; camera/room features remain separate.
 
 V11.0 RC3 hotfix passed workflow 49782490459. User-directed V11.1 development preview prioritizes an electronics workbench: component identification, confirmed hardware, project recipes and an iterative code-test workflow. Stable V11.0 acceptance is not implied. Future work: persistent operator-scoped inventory, vendor datasheet provenance, more verified recipes, actual firmware compilation, explicit revision history and bench acceptance, then camera-assisted part localization and projector integration.
+
+## V11.1 Alpha 2 progress
+
+A personal command center now connects manual tasks, plans, current facts and document excerpts. The electronics notebook retains operator-reported parts, references and observations with fresh confirmations on load. Next priorities include verified vendor references, firmware compilation checks, on-device voice testing and release acceptance with physical equipment. No automatic hardware control is enabled.

@@ -1471,6 +1471,49 @@ def api_personal_plans():
         return _error("Local plan storage unavailable.", status_code=503)
 
 
+@app.route("/api/personal/bench", methods=["GET", "POST", "DELETE"])
+def api_personal_bench():
+    from jarvis.memory import bench_log
+    try:
+        session = _verified_personal_session()
+        if request.method in ("POST", "DELETE"):
+            if request.content_length is None or request.content_length > 65536:
+                return _error("Bench note exceeds limit.", status_code=413)
+            if request.method == "POST":
+                bench_log.save(session, _body())
+            else:
+                bench_log.remove(session, _body())
+        return _ok(notes=bench_log.notes(session))
+    except PermissionError:
+        return _error("Sign in to open your notebook.", status_code=401)
+    except LookupError:
+        return _error("Note not found.", status_code=404)
+    except ValueError as exc:
+        return _error(str(exc), status_code=400)
+    except (sqlite3.Error, OSError):
+        return _error("Local notebook unavailable.", status_code=503)
+
+
+@app.route("/api/personal/search", methods=["POST"])
+def api_personal_search():
+    from jarvis.memory.workspace_search import search_workspace
+    if request.content_length is None or request.content_length > 4096:
+        return _error("Search payload exceeds limit.", status_code=413)
+    body = _body()
+    if set(body) != {"query"}:
+        return _error("A search query is required.", status_code=400)
+    try:
+        session = _verified_personal_session()
+        result = search_workspace(session, body["query"])
+        if _verified_personal_session() != session:
+            raise PermissionError
+        return _ok(**result)
+    except PermissionError:
+        return _error("Sign in to search your workspace.", status_code=401)
+    except ValueError as exc:
+        return _error(str(exc), status_code=400)
+
+
 @app.route("/api/personal/briefing", methods=["GET"])
 def api_personal_briefing():
     from daily_briefing import build_briefing
@@ -2892,9 +2935,19 @@ if __name__ == "__main__":
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=5000)
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--open-browser", action="store_true")
     args = parser.parse_args()
     if args.host not in ("127.0.0.1", "localhost") or args.debug:
         parser.error("Dashboard is localhost-only; debug mode is disabled.")
     if not 1024 <= args.port <= 65535:
         parser.error("Choose a local dashboard port from 1024 to 65535.")
-    app.run(host="127.0.0.1", port=args.port, debug=False, use_reloader=False)
+    if args.open_browser:
+        from werkzeug.serving import make_server
+        # Bind successfully before opening an operator login in the default browser.
+        with make_server("127.0.0.1", args.port, app, threaded=True) as server:
+            url = f"http://127.0.0.1:{server.server_port}/"
+            print(f"JARVIS is listening on {url} (Ctrl+C to stop).", flush=True)
+            Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+            server.serve_forever()
+    else:
+        app.run(host="127.0.0.1", port=args.port, debug=False, use_reloader=False)

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 DATABASES = (
     "personal_tasks.sqlite3", "personal_plans.sqlite3",
     "personal_intelligence.sqlite3", "document_library.sqlite3",
-    "workspace_profiles.sqlite3",
+    "workspace_profiles.sqlite3", "bench_log.sqlite3",
 )
 MAX_BYTES = 512 * 1024 * 1024
 MAX_TOTAL = 1024 * 1024 * 1024

@@ -18,6 +18,7 @@ def main():
     parser.add_argument("mode", nargs="?", default="health", choices=["release", "health", "doctor", "text", "voice", "dashboard", "monitor", "jobs", "approvals", "skills", "brain", "reminders", "reminder-status", "reminder-stop"])
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", default="5000")
+    parser.add_argument("--open-browser", action="store_true", help="Open the local dashboard after binding")
     args = parser.parse_args()
     if args.mode == "release":
         print(json.dumps(release_info(), indent=2))
@@ -54,7 +55,10 @@ def main():
             parser.error("Dashboard is localhost-only.")
         if not args.port.isascii() or not args.port.isdecimal() or len(args.port)>5 or not 1024 <= int(args.port) <= 65535:
             parser.error("Choose a local dashboard port from 1024 to 65535.")
-        raise SystemExit(subprocess.call([sys.executable, "dashboard.py", "--host", "127.0.0.1", "--port", str(args.port)]))
+        command = [sys.executable, "dashboard.py", "--host", "127.0.0.1", "--port", str(args.port)]
+        if args.open_browser:
+            command.append("--open-browser")
+        raise SystemExit(subprocess.call(command))
 
     if args.mode == "jobs":
         from job_queue import job_summary
